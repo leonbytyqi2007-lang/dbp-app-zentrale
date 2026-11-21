@@ -1,7 +1,8 @@
+
 {
   "name": "dbp_live_data",
   "version": "0.1.0",
-  "description": "DBP Performance Live Data for BMW iDrive 7",
+  "description": "DBP Performance Live Data for BMW S58 and iDrive 7",
   "private": false,
   "main": "javascript/runner.js",
   "engines": {
@@ -10,5 +11,38 @@
   "author": "DBP Performance",
   "mguHmi": [
     "ID7"
-  ]
+  ],
+  "mguRequires": {
+    "mgu-deploy": "0.7.5"
+  },
+  "oapAppSettings": {
+    "maxDiskUsage": 10485760,
+    "cpuLimit": 50,
+    "memoryThresholdKB": 102400,
+    "priority": "PRIO_LOW",
+    "visibility": "FOREGROUND",
+    "latencyClass": "FOREGROUND",
+    "loggingId": "OA97",
+    "userLoginRequired": false,
+    "backgroundPriority": 150,
+    "someipManifest": "manifest.json"
+  },
+  "files": [
+    "icon.png",
+    "javascript",
+    "manifest.json",
+    "package.json",
+    "permissions.json",
+    "renderer",
+    "rhmiData",
+    "npm-shrinkwrap.json"
+  ],
+  "dependencies": {
+    "oap-sdk": "24.10.2"
+  },
+  "mguLocalOnly": true,
+  "productName": "DBP Live Data",
+  "store": {
+    "description": "DBPerformance live engine data for BMW S58: RPM, boost, power, torque, temperatures and diagnostic values."
+  }
 }
