@@ -7,7 +7,7 @@
     {
       "name": "engine",
       "kind": "gpu",
-      "title": "Car Data",
+      "title": "Live Data",
       "entry": true,
       "theme": "dbperformance",
       "bg": "theme",
