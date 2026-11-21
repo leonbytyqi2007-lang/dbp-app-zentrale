@@ -1,12 +1,11 @@
+
 'use strict';
+
 /**
- * themes.js - colour schemes for kit-drawn screens. Picked per app in its
- * settings ("theme"); unknown ids fall back to M Tricolour, the default.
- * oil = colour of oil temperature (red in M Tricolour, so it stands apart from the blue coolant).
- * bar = fill of the OEM-style bars, hang = their peak hold (default: the fill colour), sel = selected tab (selText = its name, default sel), marker = the '|' at the end of a bar / on a chart.
- * ramp = colours a bar runs through from low to high; hotRamp = a dial's arc, running
- * from the theme colour to red at the dial's limit (redline, max boost, ...).
+ * DBPerformance OEM Theme
+ * Based on the original M Tricolour theme.
  */
+
 const THEMES = {
     m_red: {
         name: 'M Red',
@@ -16,6 +15,7 @@ const THEMES = {
         glow: '#e1001a55', stripes: ['#e1001a'], oil: '#e1001a', bar: '#d7001a', sel: '#e1001a', marker: '#ffffff', ramp: ['#7a0010', '#e1001a', '#ff5a64'],
         hotRamp: ['#7a0010', '#b00016', '#e1001a', '#ff2030', '#ff5a64'],
     },
+
     m_tricolour: {
         name: 'M Tricolour',
         bg: '#04060a', panelTop: '#141a24', panelBottom: '#0a0d13', panelEdge: '#242c39',
@@ -25,6 +25,7 @@ const THEMES = {
         bar: '#a8101c', hang: '#ef2b2d', sel: '#ef2b2d', selText: '#ffffff', marker: '#ef2b2d',
         hotRamp: ['#1f5fd0', '#3d9bff', '#3d9bff', '#c04cdc', '#ef2b2d'],
     },
+
     ice: {
         name: 'Ice White',
         bg: '#050607', panelTop: '#1a1c20', panelBottom: '#0d0e10', panelEdge: '#2e3138',
@@ -33,6 +34,7 @@ const THEMES = {
         glow: '#e9f2ff40', stripes: ['#e9f2ff'], oil: '#e9f2ff', bar: '#c9d3df', sel: '#ffffff', marker: '#ffffff', ramp: ['#6d7785', '#c9d6e6', '#ffffff'],
         hotRamp: ['#6d7785', '#c9d6e6', '#e9f2ff', '#ff9a9a', '#ff4040'],
     },
+
     amber: {
         name: 'Night Amber',
         bg: '#060504', panelTop: '#1a1815', panelBottom: '#0d0c0a', panelEdge: '#2e2a24',
@@ -41,9 +43,41 @@ const THEMES = {
         glow: '#ff9d0050', stripes: ['#ff9d00'], oil: '#ff9d00', bar: '#ff9d00', sel: '#ff9d00', marker: '#ffe2b0', ramp: ['#8a4b00', '#ff9d00', '#ffd27a'],
         hotRamp: ['#8a4b00', '#ff9d00', '#ff9d00', '#ff6a1f', '#ff3b1f'],
     },
+
+    dbperformance: {
+        name: 'DBPerformance',
+        bg: '#050608',
+        panelTop: '#171a1f',
+        panelBottom: '#101216',
+        panelEdge: '#2b3038',
+        tab: '#d9dde3',
+        track: '#252a31',
+        tick: '#65707d',
+        text: '#f2f4f7',
+        dim: '#929ba6',
+        accent: '#4da3ff',
+        accent2: '#1b5fae',
+        ok: '#dce3eb',
+        warn: '#e6a23c',
+        crit: '#e32636',
+        cold: '#55baff',
+        glow: '#4da3ff30',
+        stripes: ['#55baff', '#1b5fae', '#e32636'],
+        oil: '#e32636',
+        bar: '#4d8fc9',
+        hang: '#e32636',
+        sel: '#4da3ff',
+        selText: '#ffffff',
+        marker: '#dce3eb',
+        ramp: ['#65707d', '#347dbb', '#55baff'],
+        hotRamp: ['#1b5fae', '#347dbb', '#55baff', '#e05b45', '#e32636'],
+    },
 };
 
-function theme(id) { return THEMES[id] || THEMES.m_tricolour; }
+function theme(id) {
+    return THEMES[id] || THEMES.m_tricolour;
+}
+
 const ids = () => Object.keys(THEMES);
 
 module.exports = { THEMES, theme, ids };
