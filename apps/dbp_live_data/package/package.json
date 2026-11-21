@@ -1,0 +1,14 @@
+{
+  "name": "dbp_live_data",
+  "version": "0.1.0",
+  "description": "DBP Performance Live Data for BMW iDrive 7",
+  "private": false,
+  "main": "javascript/runner.js",
+  "engines": {
+    "node": ">=8.7.0"
+  },
+  "author": "DBP Performance",
+  "mguHmi": [
+    "ID7"
+  ]
+}
