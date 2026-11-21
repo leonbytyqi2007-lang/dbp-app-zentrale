@@ -484,7 +484,7 @@ function startScreens(rhmiApp, hosts) {
     const { ScreenApp } = runtime('screenapp.js');
     const rlog = { info: log, warn: log, error: log };
     const gpu = new RenderClient('iteriodev_cardash', rlog);
-    screens = new ScreenApp(gpu, design, { view: 'id8', log: rlog });
+    screens = new ScreenApp(gpu, design, { view: 'id7', log: rlog });
     // a host state per screen: the HMI shows it -> the screen shows; BACK / HOME / popups through them
     screens.bindHosts(hosts, { open: (name) => showScreen(name), close: closeScreen });
     screens.on('show', activate);
