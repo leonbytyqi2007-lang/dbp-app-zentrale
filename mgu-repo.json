@@ -1,16 +1,12 @@
 {
   "schema": 1,
-  "apps": {
-    "path": "apps/*",
-    "manifest": "app.json",
-    "exclude": ["_template"],
-    "icon": "icon.png",
-    "mguHmi": ["ID7"],
-    "build": {
-      "python": "kit/tools/build.py",
-      "args": ["{id}"],
-      "sdk": "oap-sdk",
-      "output": "dist/{id}@{version}.tgz"
+  "components": [
+    {
+      "id": "dbp_live_data",
+      "kind": "app",
+      "path": "apps/dbp_live_data",
+      "build": "unit",
+      "mguHmi": ["ID7"]
     }
-  }
+  ]
 }
