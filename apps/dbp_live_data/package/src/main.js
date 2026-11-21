@@ -1,6 +1,6 @@
 'use strict';
 /*
- * iteriodev_cardash: live vehicle values (tile "Car Data").
+* DBPerformance Live Data: live vehicle values for BMW S58 and iDrive 7.
  * Screens (1.1.0): drawn by the GPU renderer (mgu-renderd, scripts/renderd), designed in the HMI UI builder:
  * apps/hmi-ui-builder/projects/car-data.json, exported into this folder (rhmiData/ = one empty RHMI host state
  * per screen, renderer/ = screens.json + the builder's runtime). A side menu on each screen:
