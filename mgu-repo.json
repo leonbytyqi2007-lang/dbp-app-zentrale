@@ -5,8 +5,7 @@
       "id": "dbp_live_data",
       "kind": "app",
       "path": "apps/dbp_live_data",
-      "build": "unit",
-      "mguHmi": ["ID7"]
+      "build": "unit"
     }
   ]
 }
