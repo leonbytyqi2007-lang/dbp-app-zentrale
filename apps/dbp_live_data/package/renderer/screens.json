@@ -1,0 +1,1279 @@
+{
+  "design": {
+    "w": 2880,
+    "h": 960
+  },
+  "screens": [
+    {
+      "name": "engine",
+      "kind": "gpu",
+      "title": "Car Data",
+      "entry": true,
+      "theme": "m_tricolour",
+      "bg": "theme",
+      "bgArea": "app",
+      "components": [
+        {
+          "name": "engineMenu",
+          "rtype": "gpu",
+          "gpu": "navRail",
+          "x": 13,
+          "y": 96,
+          "w": 245,
+          "h": 724,
+          "opts": {
+            "items": "Engine, Motordynamic\nDetails, Information\nSettings, Settings",
+            "sel": 0,
+            "direction": "vertical",
+            "panel": true,
+            "size": 22,
+            "color": ""
+          }
+        },
+        {
+          "name": "rpmBar",
+          "rtype": "gpu",
+          "gpu": "segBar",
+          "x": 302,
+          "y": 100,
+          "w": 1489,
+          "h": 280,
+          "opts": {
+            "label": "Engine speed",
+            "unit": "rpm",
+            "min": 0,
+            "max": 8000,
+            "value": 5200,
+            "decimals": 0,
+            "limit": 7200,
+            "panel": true,
+            "step": 500,
+            "scale": {
+              "size": 22,
+              "every": 1000,
+              "div": 1000
+            },
+            "ramp": "hot",
+            "peak": 5600
+          }
+        },
+        {
+          "name": "boostBar",
+          "rtype": "gpu",
+          "gpu": "segBar",
+          "x": 302,
+          "y": 396,
+          "w": 1489,
+          "h": 280,
+          "opts": {
+            "label": "Boost",
+            "unit": "bar",
+            "min": 0,
+            "max": 2.5,
+            "value": 1.12,
+            "decimals": 2,
+            "limit": 2.25,
+            "panel": true,
+            "step": 0.125,
+            "scale": {
+              "size": 22,
+              "every": 0.5,
+              "decimals": 1
+            },
+            "ramp": "hot",
+            "peak": 1.31
+          }
+        },
+        {
+          "name": "oilBar",
+          "rtype": "gpu",
+          "gpu": "bar",
+          "x": 302,
+          "y": 700,
+          "w": 339,
+          "h": 115,
+          "opts": {
+            "label": "Oil",
+            "unit": "°C",
+            "min": 40,
+            "max": 150,
+            "value": 104,
+            "decimals": 0,
+            "color": "",
+            "ramp": "hot"
+          }
+        },
+        {
+          "name": "coolantBar",
+          "rtype": "gpu",
+          "gpu": "bar",
+          "x": 685,
+          "y": 700,
+          "w": 339,
+          "h": 115,
+          "opts": {
+            "label": "Coolant",
+            "unit": "°C",
+            "min": 40,
+            "max": 130,
+            "value": 92,
+            "decimals": 0,
+            "color": "",
+            "ramp": "hot"
+          }
+        },
+        {
+          "name": "intakeBar",
+          "rtype": "gpu",
+          "gpu": "bar",
+          "x": 1069,
+          "y": 700,
+          "w": 339,
+          "h": 115,
+          "opts": {
+            "label": "Intake air",
+            "unit": "°C",
+            "min": -20,
+            "max": 80,
+            "value": 34,
+            "decimals": 0,
+            "color": "",
+            "ramp": "hot"
+          }
+        },
+        {
+          "name": "batteryBar",
+          "rtype": "gpu",
+          "gpu": "bar",
+          "x": 1452,
+          "y": 700,
+          "w": 339,
+          "h": 115,
+          "opts": {
+            "label": "Battery",
+            "unit": "V",
+            "min": 10,
+            "max": 16,
+            "value": 12.6,
+            "decimals": 1,
+            "color": "",
+            "ramp": "hot"
+          }
+        },
+        {
+          "name": "speedPanel",
+          "rtype": "gpu",
+          "gpu": "panel",
+          "x": 1836,
+          "y": 100,
+          "w": 988,
+          "h": 280,
+          "opts": {
+            "title": "Speed"
+          }
+        },
+        {
+          "name": "speed",
+          "rtype": "gpu",
+          "gpu": "readout",
+          "x": 1880,
+          "y": 190,
+          "w": 578,
+          "h": 170,
+          "opts": {
+            "label": "",
+            "value": 87,
+            "unit": "km/h",
+            "decimals": 0,
+            "size": 150,
+            "align": "left",
+            "color": ""
+          }
+        },
+        {
+          "name": "gear",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 2358,
+          "y": 168,
+          "w": 422,
+          "h": 180,
+          "opts": {
+            "text": "D3",
+            "size": 180,
+            "font": "bold",
+            "align": "right",
+            "color": "dim",
+            "wrap": false
+          }
+        },
+        {
+          "name": "powerBar",
+          "rtype": "gpu",
+          "gpu": "segBar",
+          "x": 1836,
+          "y": 396,
+          "w": 988,
+          "h": 200,
+          "opts": {
+            "label": "Power",
+            "unit": "hp",
+            "min": 0,
+            "max": 500,
+            "value": 312,
+            "decimals": 0,
+            "limit": 450,
+            "panel": true,
+            "step": 25,
+            "scale": {
+              "size": 22,
+              "every": 100
+            },
+            "ramp": "hot",
+            "peak": 334
+          }
+        },
+        {
+          "name": "torqueBar",
+          "rtype": "gpu",
+          "gpu": "segBar",
+          "x": 1836,
+          "y": 612,
+          "w": 988,
+          "h": 200,
+          "opts": {
+            "label": "Torque",
+            "unit": "Nm",
+            "min": 0,
+            "max": 700,
+            "value": 455,
+            "decimals": 0,
+            "limit": 630,
+            "panel": true,
+            "step": 50,
+            "scale": {
+              "size": 22,
+              "every": 100
+            },
+            "ramp": "hot",
+            "peak": 489
+          }
+        },
+        {
+          "name": "engineCredit",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 1090,
+          "y": 118,
+          "w": 1700,
+          "h": 28,
+          "opts": {
+            "text": "Developed by IterioDev and RobertNisipeanu",
+            "size": 22,
+            "color": "#6b7280",
+            "font": "label",
+            "align": "right",
+            "wrap": false
+          }
+        }
+      ],
+      "id7": {
+        "components": [
+          {
+            "name": "engineMenu",
+            "rtype": "gpu",
+            "gpu": "navRail",
+            "x": 96,
+            "y": 88,
+            "w": 200,
+            "h": 620,
+            "opts": {
+              "items": "Engine, Motordynamic\nDetails, Information\nSettings, Settings",
+              "sel": 0,
+              "direction": "vertical",
+              "panel": true,
+              "size": 22,
+              "color": ""
+            }
+          },
+          {
+            "name": "rpmBar",
+            "rtype": "gpu",
+            "gpu": "segBar",
+            "x": 312,
+            "y": 88,
+            "w": 1000,
+            "h": 192,
+            "opts": {
+              "label": "Engine speed",
+              "unit": "rpm",
+              "min": 0,
+              "max": 8000,
+              "value": 5200,
+              "decimals": 0,
+              "limit": 7200,
+              "panel": true,
+              "step": 500,
+              "scale": {
+                "size": 22,
+                "every": 1000,
+                "div": 1000
+              },
+              "ramp": "hot",
+              "peak": 5600
+            }
+          },
+          {
+            "name": "boostBar",
+            "rtype": "gpu",
+            "gpu": "segBar",
+            "x": 312,
+            "y": 292,
+            "w": 1000,
+            "h": 192,
+            "opts": {
+              "label": "Boost",
+              "unit": "bar",
+              "min": 0,
+              "max": 2.5,
+              "value": 1.12,
+              "decimals": 2,
+              "limit": 2.25,
+              "panel": true,
+              "step": 0.125,
+              "scale": {
+                "size": 22,
+                "every": 0.5,
+                "decimals": 1
+              },
+              "ramp": "hot",
+              "peak": 1.31
+            }
+          },
+          {
+            "name": "oilBar",
+            "rtype": "gpu",
+            "gpu": "bar",
+            "x": 312,
+            "y": 496,
+            "w": 476,
+            "h": 96,
+            "opts": {
+              "label": "Oil",
+              "unit": "°C",
+              "min": 40,
+              "max": 150,
+              "value": 104,
+              "decimals": 0,
+              "color": "",
+              "ramp": "hot"
+            }
+          },
+          {
+            "name": "coolantBar",
+            "rtype": "gpu",
+            "gpu": "bar",
+            "x": 836,
+            "y": 496,
+            "w": 476,
+            "h": 96,
+            "opts": {
+              "label": "Coolant",
+              "unit": "°C",
+              "min": 40,
+              "max": 130,
+              "value": 92,
+              "decimals": 0,
+              "color": "",
+              "ramp": "hot"
+            }
+          },
+          {
+            "name": "intakeBar",
+            "rtype": "gpu",
+            "gpu": "bar",
+            "x": 312,
+            "y": 612,
+            "w": 476,
+            "h": 96,
+            "opts": {
+              "label": "Intake air",
+              "unit": "°C",
+              "min": -20,
+              "max": 80,
+              "value": 34,
+              "decimals": 0,
+              "color": "",
+              "ramp": "hot"
+            }
+          },
+          {
+            "name": "batteryBar",
+            "rtype": "gpu",
+            "gpu": "bar",
+            "x": 836,
+            "y": 612,
+            "w": 476,
+            "h": 96,
+            "opts": {
+              "label": "Battery",
+              "unit": "V",
+              "min": 10,
+              "max": 16,
+              "value": 12.6,
+              "decimals": 1,
+              "color": "",
+              "ramp": "hot"
+            }
+          },
+          {
+            "name": "speedPanel",
+            "rtype": "gpu",
+            "gpu": "panel",
+            "x": 1328,
+            "y": 88,
+            "w": 580,
+            "h": 192,
+            "opts": {
+              "title": "Speed"
+            }
+          },
+          {
+            "name": "speed",
+            "rtype": "gpu",
+            "gpu": "readout",
+            "x": 1360,
+            "y": 159,
+            "w": 330,
+            "h": 120,
+            "opts": {
+              "label": "",
+              "value": 87,
+              "unit": "km/h",
+              "decimals": 0,
+              "size": 110,
+              "align": "left",
+              "color": ""
+            }
+          },
+          {
+            "name": "gear",
+            "rtype": "gpu",
+            "gpu": "text",
+            "x": 1608,
+            "y": 133,
+            "w": 270,
+            "h": 140,
+            "opts": {
+              "text": "D3",
+              "size": 140,
+              "font": "bold",
+              "align": "right",
+              "color": "dim",
+              "wrap": false
+            }
+          },
+          {
+            "name": "powerBar",
+            "rtype": "gpu",
+            "gpu": "segBar",
+            "x": 1328,
+            "y": 292,
+            "w": 580,
+            "h": 192,
+            "opts": {
+              "label": "Power",
+              "unit": "hp",
+              "min": 0,
+              "max": 500,
+              "value": 312,
+              "decimals": 0,
+              "limit": 450,
+              "panel": true,
+              "step": 25,
+              "scale": {
+                "size": 22,
+                "every": 100
+              },
+              "ramp": "hot",
+              "peak": 334
+            }
+          },
+          {
+            "name": "torqueBar",
+            "rtype": "gpu",
+            "gpu": "segBar",
+            "x": 1328,
+            "y": 496,
+            "w": 580,
+            "h": 212,
+            "opts": {
+              "label": "Torque",
+              "unit": "Nm",
+              "min": 0,
+              "max": 700,
+              "value": 455,
+              "decimals": 0,
+              "limit": 630,
+              "panel": true,
+              "step": 50,
+              "scale": {
+                "size": 22,
+                "every": 100
+              },
+              "ramp": "hot",
+              "peak": 489
+            }
+          },
+          {
+            "name": "engineCredit",
+            "rtype": "gpu",
+            "gpu": "text",
+            "x": 1340,
+            "y": 98,
+            "w": 548,
+            "h": 28,
+            "opts": {
+              "text": "Developed by IterioDev and RobertNisipeanu",
+              "size": 20,
+              "color": "#6b7280",
+              "font": "label",
+              "align": "right",
+              "wrap": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "details",
+      "kind": "gpu",
+      "title": "Details",
+      "entry": false,
+      "theme": "m_tricolour",
+      "bg": "theme",
+      "bgArea": "app",
+      "components": [
+        {
+          "name": "detailsMenu",
+          "rtype": "gpu",
+          "gpu": "navRail",
+          "x": 13,
+          "y": 96,
+          "w": 245,
+          "h": 724,
+          "opts": {
+            "items": "Engine, Motordynamic\nDetails, Information\nSettings, Settings",
+            "sel": 1,
+            "direction": "vertical",
+            "panel": true,
+            "size": 22,
+            "color": ""
+          }
+        },
+        {
+          "name": "details",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 324,
+          "y": 110,
+          "w": 2500,
+          "h": 700,
+          "opts": {
+            "text": "RPM 5200 RPM | gear 3 | boost 1.12 bar | 455 Nm | 312 hp | 87 km/h\ngear sources: ddsGear 22 ddsGearOld - ptGear - ptPos - viGear G3 viStage D gearMode - obd - est k=31.2\nFES: torque 2275 torquePct 64 powerPct 61 maxTorque - maxPower - sportBoost 112 sportBoostMax 150 | boost x0.01 1.12 bar\nengine: timing 12.5 ° | HPFP 180.0 bar | LPFP 5.2 bar | MAP 0x87 214.0 kPa\nmisfires (service 06): 6 cylinders counts 0,0,0,2,0,0\nbus: rpm 20800 ddsRpm 5200 speed 5568 latAcc 35585 lonAcc 30985 pedal 182 coolant 140 oil 152 outside 116\nOBD: throttleRel 64.0 pedalRel 71.0 iat 34.0 map 214.0 baro 101.0 | multi on\nOBD supported: DME 04 05 0B 0C 0D 0F 11 45 49 4A 87 | EGS A4\nchanges/s: rpm 19.8, speed 9.9, lat 9.8 | screen update 4 ms\nCDS ok | CDS2 ok | Vehicle2 ok | FES ok | DDS2 ok | TASU ok",
+            "size": 26,
+            "font": "label",
+            "align": "left",
+            "color": "dim",
+            "wrap": true
+          }
+        },
+        {
+          "name": "detailsCredit",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 1124,
+          "y": 120,
+          "w": 1700,
+          "h": 28,
+          "opts": {
+            "text": "Developed by IterioDev and RobertNisipeanu",
+            "size": 22,
+            "color": "#6b7280",
+            "font": "label",
+            "align": "right",
+            "wrap": false
+          }
+        }
+      ],
+      "id7": {
+        "components": [
+          {
+            "name": "detailsMenu",
+            "rtype": "gpu",
+            "gpu": "navRail",
+            "x": 96,
+            "y": 88,
+            "w": 200,
+            "h": 620,
+            "opts": {
+              "items": "Engine, Motordynamic\nDetails, Information\nSettings, Settings",
+              "sel": 1,
+              "direction": "vertical",
+              "panel": true,
+              "size": 22,
+              "color": ""
+            }
+          },
+          {
+            "name": "details",
+            "rtype": "gpu",
+            "gpu": "text",
+            "x": 312,
+            "y": 136,
+            "w": 1596,
+            "h": 572,
+            "opts": {
+              "text": "RPM 5200 RPM | gear 3 | boost 1.12 bar | 455 Nm | 312 hp | 87 km/h\ngear sources: ddsGear 22 ddsGearOld - ptGear - ptPos - viGear G3 viStage D gearMode - obd - est k=31.2\nFES: torque 2275 torquePct 64 powerPct 61 maxTorque - maxPower - sportBoost 112 sportBoostMax 150 | boost x0.01 1.12 bar\nengine: timing 12.5 ° | HPFP 180.0 bar | LPFP 5.2 bar | MAP 0x87 214.0 kPa\nmisfires (service 06): 6 cylinders counts 0,0,0,2,0,0\nbus: rpm 20800 ddsRpm 5200 speed 5568 latAcc 35585 lonAcc 30985 pedal 182 coolant 140 oil 152 outside 116\nOBD: throttleRel 64.0 pedalRel 71.0 iat 34.0 map 214.0 baro 101.0 | multi on\nOBD supported: DME 04 05 0B 0C 0D 0F 11 45 49 4A 87 | EGS A4\nchanges/s: rpm 19.8, speed 9.9, lat 9.8 | screen update 4 ms\nCDS ok | CDS2 ok | Vehicle2 ok | FES ok | DDS2 ok | TASU ok",
+              "size": 22,
+              "font": "label",
+              "align": "left",
+              "color": "dim",
+              "wrap": true
+            }
+          },
+          {
+            "name": "detailsCredit",
+            "rtype": "gpu",
+            "gpu": "text",
+            "x": 1208,
+            "y": 96,
+            "w": 700,
+            "h": 28,
+            "opts": {
+              "text": "Developed by IterioDev and RobertNisipeanu",
+              "size": 20,
+              "color": "#6b7280",
+              "font": "label",
+              "align": "right",
+              "wrap": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "settings",
+      "kind": "gpu",
+      "title": "Settings",
+      "entry": false,
+      "theme": "m_tricolour",
+      "bg": "theme",
+      "bgArea": "app",
+      "components": [
+        {
+          "name": "settingsMenu",
+          "rtype": "gpu",
+          "gpu": "navRail",
+          "x": 13,
+          "y": 96,
+          "w": 245,
+          "h": 724,
+          "opts": {
+            "items": "Engine, Motordynamic\nDetails, Information\nSettings, Settings",
+            "sel": 2,
+            "direction": "vertical",
+            "panel": true,
+            "size": 22,
+            "color": ""
+          }
+        },
+        {
+          "name": "perfTitle",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 302,
+          "y": 104,
+          "w": 1234,
+          "h": 36,
+          "opts": {
+            "text": "BAR ENDS · PERFORMANCE",
+            "size": 26,
+            "font": "bold",
+            "align": "left",
+            "color": "dim",
+            "wrap": false
+          }
+        },
+        {
+          "name": "rpmMax",
+          "rtype": "gpu",
+          "gpu": "row",
+          "x": 302,
+          "y": 150,
+          "w": 1234,
+          "h": 120,
+          "opts": {
+            "label": "Engine speed",
+            "sub": "Red zone from 7200 rpm",
+            "subColor": "",
+            "icon": "Motordynamic",
+            "control": "slider",
+            "on": true,
+            "text": "",
+            "min": 5000,
+            "max": 10000,
+            "value": 8000,
+            "unit": "rpm",
+            "buttonIcon": "Play",
+            "boxed": true,
+            "divider": false,
+            "size": 34,
+            "color": "",
+            "decimals": 0
+          }
+        },
+        {
+          "name": "boostMax",
+          "rtype": "gpu",
+          "gpu": "row",
+          "x": 302,
+          "y": 290,
+          "w": 1234,
+          "h": 120,
+          "opts": {
+            "label": "Boost",
+            "sub": "Red zone from 2.25 bar",
+            "subColor": "",
+            "icon": "MBoost",
+            "control": "slider",
+            "on": true,
+            "text": "",
+            "min": 0.5,
+            "max": 4,
+            "value": 2.5,
+            "unit": "bar",
+            "buttonIcon": "Play",
+            "boxed": true,
+            "divider": false,
+            "size": 34,
+            "color": "",
+            "decimals": 2
+          }
+        },
+        {
+          "name": "powerMax",
+          "rtype": "gpu",
+          "gpu": "row",
+          "x": 302,
+          "y": 430,
+          "w": 1234,
+          "h": 120,
+          "opts": {
+            "label": "Power",
+            "sub": "Red zone from 450 hp",
+            "subColor": "",
+            "icon": "Sport",
+            "control": "slider",
+            "on": true,
+            "text": "",
+            "min": 200,
+            "max": 1000,
+            "value": 500,
+            "unit": "hp",
+            "buttonIcon": "Play",
+            "boxed": true,
+            "divider": false,
+            "size": 34,
+            "color": "",
+            "decimals": 0
+          }
+        },
+        {
+          "name": "torqueMax",
+          "rtype": "gpu",
+          "gpu": "row",
+          "x": 302,
+          "y": 570,
+          "w": 1234,
+          "h": 120,
+          "opts": {
+            "label": "Torque",
+            "sub": "Red zone from 630 Nm",
+            "subColor": "",
+            "icon": "EngineSound",
+            "control": "slider",
+            "on": true,
+            "text": "",
+            "min": 300,
+            "max": 1200,
+            "value": 700,
+            "unit": "Nm",
+            "buttonIcon": "Play",
+            "boxed": true,
+            "divider": false,
+            "size": 34,
+            "color": "",
+            "decimals": 0
+          }
+        },
+        {
+          "name": "tempTitle",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 1591,
+          "y": 104,
+          "w": 1233,
+          "h": 36,
+          "opts": {
+            "text": "BAR ENDS · TEMPERATURES",
+            "size": 26,
+            "font": "bold",
+            "align": "left",
+            "color": "dim",
+            "wrap": false
+          }
+        },
+        {
+          "name": "oilMax",
+          "rtype": "gpu",
+          "gpu": "row",
+          "x": 1591,
+          "y": 150,
+          "w": 1233,
+          "h": 120,
+          "opts": {
+            "label": "Oil",
+            "sub": "Scale from 40 °C",
+            "subColor": "",
+            "icon": "OilTemperature",
+            "control": "slider",
+            "on": true,
+            "text": "",
+            "min": 100,
+            "max": 180,
+            "value": 150,
+            "unit": "°C",
+            "buttonIcon": "Play",
+            "boxed": true,
+            "divider": false,
+            "size": 34,
+            "color": "",
+            "decimals": 0
+          }
+        },
+        {
+          "name": "coolantMax",
+          "rtype": "gpu",
+          "gpu": "row",
+          "x": 1591,
+          "y": 290,
+          "w": 1233,
+          "h": 120,
+          "opts": {
+            "label": "Coolant",
+            "sub": "Scale from 40 °C",
+            "subColor": "",
+            "icon": "EngineTemperature",
+            "control": "slider",
+            "on": true,
+            "text": "",
+            "min": 100,
+            "max": 160,
+            "value": 130,
+            "unit": "°C",
+            "buttonIcon": "Play",
+            "boxed": true,
+            "divider": false,
+            "size": 34,
+            "color": "",
+            "decimals": 0
+          }
+        },
+        {
+          "name": "intakeMax",
+          "rtype": "gpu",
+          "gpu": "row",
+          "x": 1591,
+          "y": 430,
+          "w": 1233,
+          "h": 120,
+          "opts": {
+            "label": "Intake air",
+            "sub": "Scale from -20 °C",
+            "subColor": "",
+            "icon": "Fan",
+            "control": "slider",
+            "on": true,
+            "text": "",
+            "min": 40,
+            "max": 120,
+            "value": 80,
+            "unit": "°C",
+            "buttonIcon": "Play",
+            "boxed": true,
+            "divider": false,
+            "size": 34,
+            "color": "",
+            "decimals": 0
+          }
+        },
+        {
+          "name": "settingsNote",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 1591,
+          "y": 590,
+          "w": 1233,
+          "h": 80,
+          "opts": {
+            "text": "Saved on the head unit, used at once. The red zone is the last 10 % of each bar.",
+            "size": 26,
+            "font": "label",
+            "align": "left",
+            "color": "dim",
+            "wrap": true
+          }
+        },
+        {
+          "name": "resetBtn",
+          "rtype": "gpu",
+          "gpu": "button",
+          "x": 1591,
+          "y": 710,
+          "w": 1233,
+          "h": 96,
+          "opts": {
+            "text": "Restore defaults",
+            "icon": "Restart",
+            "style": "secondary",
+            "size": 32,
+            "radius": 16,
+            "color": ""
+          },
+          "onTap": "event:reset"
+        },
+        {
+          "name": "settingsCredit",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 1124,
+          "y": 108,
+          "w": 1700,
+          "h": 28,
+          "opts": {
+            "text": "Developed by IterioDev and RobertNisipeanu",
+            "size": 22,
+            "color": "#6b7280",
+            "font": "label",
+            "align": "right",
+            "wrap": false
+          }
+        }
+      ],
+      "id7": {
+        "components": [
+          {
+            "name": "settingsMenu",
+            "rtype": "gpu",
+            "gpu": "navRail",
+            "x": 96,
+            "y": 88,
+            "w": 200,
+            "h": 620,
+            "opts": {
+              "items": "Engine, Motordynamic\nDetails, Information\nSettings, Settings",
+              "sel": 2,
+              "direction": "vertical",
+              "panel": true,
+              "size": 22,
+              "color": ""
+            }
+          },
+          {
+            "name": "perfTitle",
+            "rtype": "gpu",
+            "gpu": "text",
+            "x": 312,
+            "y": 92,
+            "w": 790,
+            "h": 32,
+            "opts": {
+              "text": "BAR ENDS · PERFORMANCE",
+              "size": 24,
+              "font": "bold",
+              "align": "left",
+              "color": "dim",
+              "wrap": false
+            }
+          },
+          {
+            "name": "rpmMax",
+            "rtype": "gpu",
+            "gpu": "row",
+            "x": 312,
+            "y": 132,
+            "w": 790,
+            "h": 128,
+            "opts": {
+              "label": "Engine speed",
+              "sub": "Red zone from 7200 rpm",
+              "subColor": "",
+              "icon": "Motordynamic",
+              "control": "slider",
+              "on": true,
+              "text": "",
+              "min": 5000,
+              "max": 10000,
+              "value": 8000,
+              "unit": "rpm",
+              "buttonIcon": "Play",
+              "boxed": true,
+              "divider": false,
+              "size": 30,
+              "color": "",
+              "decimals": 0
+            }
+          },
+          {
+            "name": "boostMax",
+            "rtype": "gpu",
+            "gpu": "row",
+            "x": 312,
+            "y": 274,
+            "w": 790,
+            "h": 128,
+            "opts": {
+              "label": "Boost",
+              "sub": "Red zone from 2.25 bar",
+              "subColor": "",
+              "icon": "MBoost",
+              "control": "slider",
+              "on": true,
+              "text": "",
+              "min": 0.5,
+              "max": 4,
+              "value": 2.5,
+              "unit": "bar",
+              "buttonIcon": "Play",
+              "boxed": true,
+              "divider": false,
+              "size": 30,
+              "color": "",
+              "decimals": 2
+            }
+          },
+          {
+            "name": "powerMax",
+            "rtype": "gpu",
+            "gpu": "row",
+            "x": 312,
+            "y": 416,
+            "w": 790,
+            "h": 128,
+            "opts": {
+              "label": "Power",
+              "sub": "Red zone from 450 hp",
+              "subColor": "",
+              "icon": "Sport",
+              "control": "slider",
+              "on": true,
+              "text": "",
+              "min": 200,
+              "max": 1000,
+              "value": 500,
+              "unit": "hp",
+              "buttonIcon": "Play",
+              "boxed": true,
+              "divider": false,
+              "size": 30,
+              "color": "",
+              "decimals": 0
+            }
+          },
+          {
+            "name": "torqueMax",
+            "rtype": "gpu",
+            "gpu": "row",
+            "x": 312,
+            "y": 558,
+            "w": 790,
+            "h": 128,
+            "opts": {
+              "label": "Torque",
+              "sub": "Red zone from 630 Nm",
+              "subColor": "",
+              "icon": "EngineSound",
+              "control": "slider",
+              "on": true,
+              "text": "",
+              "min": 300,
+              "max": 1200,
+              "value": 700,
+              "unit": "Nm",
+              "buttonIcon": "Play",
+              "boxed": true,
+              "divider": false,
+              "size": 30,
+              "color": "",
+              "decimals": 0
+            }
+          },
+          {
+            "name": "tempTitle",
+            "rtype": "gpu",
+            "gpu": "text",
+            "x": 1118,
+            "y": 92,
+            "w": 790,
+            "h": 32,
+            "opts": {
+              "text": "BAR ENDS · TEMPERATURES",
+              "size": 24,
+              "font": "bold",
+              "align": "left",
+              "color": "dim",
+              "wrap": false
+            }
+          },
+          {
+            "name": "oilMax",
+            "rtype": "gpu",
+            "gpu": "row",
+            "x": 1118,
+            "y": 132,
+            "w": 790,
+            "h": 128,
+            "opts": {
+              "label": "Oil",
+              "sub": "Scale from 40 °C",
+              "subColor": "",
+              "icon": "OilTemperature",
+              "control": "slider",
+              "on": true,
+              "text": "",
+              "min": 100,
+              "max": 180,
+              "value": 150,
+              "unit": "°C",
+              "buttonIcon": "Play",
+              "boxed": true,
+              "divider": false,
+              "size": 30,
+              "color": "",
+              "decimals": 0
+            }
+          },
+          {
+            "name": "coolantMax",
+            "rtype": "gpu",
+            "gpu": "row",
+            "x": 1118,
+            "y": 274,
+            "w": 790,
+            "h": 128,
+            "opts": {
+              "label": "Coolant",
+              "sub": "Scale from 40 °C",
+              "subColor": "",
+              "icon": "EngineTemperature",
+              "control": "slider",
+              "on": true,
+              "text": "",
+              "min": 100,
+              "max": 160,
+              "value": 130,
+              "unit": "°C",
+              "buttonIcon": "Play",
+              "boxed": true,
+              "divider": false,
+              "size": 30,
+              "color": "",
+              "decimals": 0
+            }
+          },
+          {
+            "name": "intakeMax",
+            "rtype": "gpu",
+            "gpu": "row",
+            "x": 1118,
+            "y": 416,
+            "w": 790,
+            "h": 128,
+            "opts": {
+              "label": "Intake air",
+              "sub": "Scale from -20 °C",
+              "subColor": "",
+              "icon": "Fan",
+              "control": "slider",
+              "on": true,
+              "text": "",
+              "min": 40,
+              "max": 120,
+              "value": 80,
+              "unit": "°C",
+              "buttonIcon": "Play",
+              "boxed": true,
+              "divider": false,
+              "size": 30,
+              "color": "",
+              "decimals": 0
+            }
+          },
+          {
+            "name": "settingsNote",
+            "rtype": "gpu",
+            "gpu": "text",
+            "x": 1118,
+            "y": 558,
+            "w": 790,
+            "h": 56,
+            "opts": {
+              "text": "Saved on the head unit, used at once. The red zone is the last 10 % of each bar.",
+              "size": 22,
+              "font": "label",
+              "align": "left",
+              "color": "dim",
+              "wrap": true
+            }
+          },
+          {
+            "name": "resetBtn",
+            "rtype": "gpu",
+            "gpu": "button",
+            "x": 1118,
+            "y": 622,
+            "w": 790,
+            "h": 86,
+            "opts": {
+              "text": "Restore defaults",
+              "icon": "Restart",
+              "style": "secondary",
+              "size": 30,
+              "radius": 16,
+              "color": ""
+            },
+            "onTap": "event:reset"
+          },
+          {
+            "name": "settingsCredit",
+            "rtype": "gpu",
+            "gpu": "text",
+            "x": 1208,
+            "y": 94,
+            "w": 700,
+            "h": 28,
+            "opts": {
+              "text": "Developed by IterioDev and RobertNisipeanu",
+              "size": 20,
+              "color": "#6b7280",
+              "font": "label",
+              "align": "right",
+              "wrap": false
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
