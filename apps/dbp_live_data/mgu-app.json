@@ -4,9 +4,14 @@
   "version": "0.1.0",
   "tree": "package",
   "modules": [
-    "src/app.js"
+    "src/main.js",
+    "src/obd.js",
+    "src/tasu-guard.js",
+    "src/online-host.js"
   ],
   "sdk": [
-    "oap-sdk/src/core/OnlineApp.js"
+    "oap-sdk/src/core/OnlineApp.js",
+    "oap-sdk/src/logging/logging",
+    "oap-sdk/src/someip/someipBuilders"
   ]
 }
