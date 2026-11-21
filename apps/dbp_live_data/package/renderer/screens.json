@@ -9,7 +9,7 @@
       "kind": "gpu",
       "title": "Car Data",
       "entry": true,
-      "theme": "m_tricolour",
+      "theme": "dbperformance",
       "bg": "theme",
       "bgArea": "app",
       "components": [
@@ -550,7 +550,7 @@
       "kind": "gpu",
       "title": "Details",
       "entry": false,
-      "theme": "m_tricolour",
+      "theme": "dbperformance",
       "bg": "theme",
       "bgArea": "app",
       "components": [
@@ -667,7 +667,7 @@
       "kind": "gpu",
       "title": "Settings",
       "entry": false,
-      "theme": "m_tricolour",
+      "theme": "dbperformance",
       "bg": "theme",
       "bgArea": "app",
       "components": [
