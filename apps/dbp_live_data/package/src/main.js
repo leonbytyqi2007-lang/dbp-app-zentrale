@@ -60,7 +60,7 @@ const obd = require('./obd.js');
 const { createGuard } = require('./tasu-guard.js');
 const { createHost } = require('./online-host.js');
 
-const LOG = '[iteriodev_cardash]';
+const LOG = '[dbp_live_data]';
 
 // ---- calibration knobs: raw bus value -> unit
 const CAL = {
@@ -483,7 +483,7 @@ function startScreens(rhmiApp, hosts) {
     const { RenderClient } = runtime('kit/renderd.js');
     const { ScreenApp } = runtime('screenapp.js');
     const rlog = { info: log, warn: log, error: log };
-    const gpu = new RenderClient('iteriodev_cardash', rlog);
+    const gpu = new RenderClient('dbp_live_data', rlog);
     screens = new ScreenApp(gpu, design, { view: 'id7', log: rlog });
     // a host state per screen: the HMI shows it -> the screen shows; BACK / HOME / popups through them
     screens.bindHosts(hosts, { open: (name) => showScreen(name), close: closeScreen });
