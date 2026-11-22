@@ -10,4 +10,12 @@ for(const s of design.screens) {
  assert.strictEqual(header.opts.hu,'id7');
  assert(header.opts.sub.includes('Ambient lighting'));
 }
-console.log('PASS: Ambient Light shared DBPerformance OEM+ shell');
+const pkg=require('../package/package.json');
+const app=require('../app.json');
+const rhmi=require('../package/rhmiData/application.json');
+assert.strictEqual(pkg.name,'dbp_ambient');
+assert.strictEqual(pkg.productName,'DBPerformance Ambient Light');
+assert.strictEqual(app.id,'dbp_ambient');
+assert.strictEqual(rhmi.application.name,'dbp_ambient');
+assert.strictEqual(pkg.mguRequires['iteriodev-comfort'],'0.6.3');
+console.log('PASS: Ambient Light shared DBPerformance OEM+ shell and app identity');
