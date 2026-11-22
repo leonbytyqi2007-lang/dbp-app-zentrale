@@ -24,7 +24,8 @@
     "src/enet-hotspot-bind-policy.js",
     "src/enet-interface-inspector.js",
     "src/enet-interface-guard.js",
-    "src/enet-gateway-discovery-evidence.js"
+    "src/enet-gateway-discovery-evidence.js",
+    "src/enet-gateway-discovery-client.js"
   ],
   "sdk": [
     "oap-sdk/src/core/OnlineApp.js",
