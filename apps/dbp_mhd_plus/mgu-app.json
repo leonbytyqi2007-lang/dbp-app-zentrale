@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "dbp_mhd_plus",
-  "version": "0.5.0-ID7-SOURCE",
+  "version": "0.5.0",
   "tree": "package",
   "modules": [
     "src/main.js",
