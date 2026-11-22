@@ -1,0 +1,20 @@
+{
+  "id": "dbp_navigation",
+  "status": "upstream-evaluation",
+  "platform": "BMW iDrive 7 / MGU",
+  "upstream": {
+    "repository": "robertnisipeanu/idrive-apps",
+    "appPath": "apps/robertn_waze_cluster",
+    "rendererPath": "native/cluster-render",
+    "bridgePath": "native/waze-on-cluster",
+    "license": "GPL-3.0-or-later (with component exceptions)"
+  },
+  "features": {
+    "clusterMap": "upstream",
+    "hudMap": "experimental-upstream",
+    "carplay": "upstream",
+    "androidAuto": "upstream"
+  },
+  "installed": false,
+  "vehicleValidated": false
+}
