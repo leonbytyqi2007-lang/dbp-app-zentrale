@@ -1,0 +1,24 @@
+'use strict';
+const assert=require('assert');
+const fs=require('fs');
+const path=require('path');
+const root=path.resolve(__dirname,'..');
+assert.strictEqual(fs.readFileSync(path.join(root,'src/enet-transport-health.js'),'utf8'),
+  fs.readFileSync(path.join(root,'package/src/enet-transport-health.js'),'utf8'));
+const create=require('../src/enet-transport-health').createTransportHealth;
+const h=create();
+assert.strictEqual(h.snapshot().canStartProgramming,false);
+assert.throws(()=>h.markProgrammingObserved(),/not established/);
+assert.strictEqual(h.connected().connectionHealthy,true);
+assert.strictEqual(h.markProgrammingObserved().phase,'PROGRAMMING_OBSERVED');
+assert.strictEqual(h.transportLost('socket_closed').phase,'INTERRUPTED');
+assert.strictEqual(h.snapshot().requiresManualReview,true);
+assert.strictEqual(h.snapshot().canAutomaticallyResume,false);
+assert.throws(()=>h.connected(),/manual review/);
+assert.throws(()=>h.resetAfterManualReview(false),/confirmation/);
+assert.strictEqual(h.resetAfterManualReview(true).phase,'IDLE');
+assert.strictEqual(h.connected().phase,'CONNECTED');
+assert.strictEqual(h.transportLost('network_unreachable').phase,'DISCONNECTED');
+assert.strictEqual(h.connected().phase,'CONNECTED');
+assert.throws(()=>h.transportLost('unknown'),TypeError);
+console.log('PASS: customer-facing transport faults never claim ECU flash recovery or auto-resume');
