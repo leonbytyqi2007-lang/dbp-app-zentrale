@@ -1,0 +1,15 @@
+'use strict';
+const assert=require('assert');
+const {read,setDisplay}=require('../upstream-adapter');
+const sent=[];
+const control={connectedRender:()=>true,connectedPatch:()=>true,shownOn:()=> 'cluster',canChooseShownOn:()=>true,showOn:m=>sent.push(m)};
+assert.strictEqual(read(control).mode,'cluster');
+assert.strictEqual(setDisplay(control,'both').accepted,true);
+assert.deepStrictEqual(sent,['both']);
+assert.strictEqual(setDisplay(control,'hud').experimental,true);
+assert.strictEqual(setDisplay(control,'off').experimental,false);
+assert.strictEqual(setDisplay({...control,canChooseShownOn:()=>false},'cluster').accepted,false);
+assert.deepStrictEqual(sent,['both','hud','off']);
+assert.strictEqual(read(null).connected,false);
+assert.throws(()=>setDisplay(control,'invalid'),TypeError);
+console.log('PASS: DBPerformance Navigation upstream adapter');
