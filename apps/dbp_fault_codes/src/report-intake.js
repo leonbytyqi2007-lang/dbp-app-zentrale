@@ -19,7 +19,7 @@ function decodeReports(reports) {
     if (report.kind!=='UDS_19_02' && report.kind!=='OBD_03') throw Error('Unsupported diagnostic response type');
     const address=report.kind==='OBD_03'?'OBD':report.address;
     if (report.kind==='UDS_19_02' && (!Number.isInteger(address) || address<0 || address>255)) throw Error('Invalid ECU address');
-    if (seen.has(String(address)) throw Error('Duplicate ECU address');
+    if (seen.has(String(address))) throw Error('Duplicate ECU address');
     seen.add(String(address));
     const reply=bytes(report.reply);
     if (report.kind==='OBD_03') return obdEngine(reply);
