@@ -1689,7 +1689,7 @@
           "w": 360,
           "h": 104,
           "opts": {
-            "label": "Comfort",
+            "label": "Komfort",
             "sub": "",
             "icon": "",
             "control": "none",
@@ -1725,7 +1725,7 @@
           "w": 360,
           "h": 104,
           "opts": {
-            "label": "Comfort",
+            "label": "Komfort",
             "sub": "Plus",
             "icon": "",
             "control": "none",
@@ -1761,7 +1761,7 @@
           "w": 360,
           "h": 104,
           "opts": {
-            "label": "Comfort",
+            "label": "Komfort",
             "sub": "Individual",
             "icon": "",
             "control": "none",
@@ -1905,7 +1905,7 @@
           "w": 360,
           "h": 104,
           "opts": {
-            "label": "Adaptive",
+            "label": "Adaptiv",
             "sub": "",
             "icon": "",
             "control": "none",
@@ -1964,7 +1964,7 @@
             "icon": "",
             "control": "seg",
             "text": "",
-            "items": "Farbe, None",
+            "items": "Farbe, Keine",
             "sel": 0,
             "sw": 330
           }
@@ -2370,7 +2370,7 @@
             "w": 250,
             "h": 104,
             "opts": {
-              "label": "Comfort",
+              "label": "Komfort",
               "sub": "",
               "icon": "",
               "control": "none",
@@ -2406,7 +2406,7 @@
             "w": 250,
             "h": 104,
             "opts": {
-              "label": "Comfort",
+              "label": "Komfort",
               "sub": "Plus",
               "icon": "",
               "control": "none",
@@ -2442,7 +2442,7 @@
             "w": 250,
             "h": 104,
             "opts": {
-              "label": "Comfort",
+              "label": "Komfort",
               "sub": "Individual",
               "icon": "",
               "control": "none",
@@ -2586,7 +2586,7 @@
             "w": 250,
             "h": 104,
             "opts": {
-              "label": "Adaptive",
+              "label": "Adaptiv",
               "sub": "",
               "icon": "",
               "control": "none",
@@ -2645,7 +2645,7 @@
               "icon": "",
               "control": "seg",
               "text": "",
-              "items": "Farbe, None",
+              "items": "Farbe, Keine",
               "sel": 0,
               "sw": 240
             }
