@@ -1,7 +1,7 @@
 'use strict';
 /* Explicitly opt-in LOCALHOST TCP HSFZ observer for desktop integration tests.
  * Not a vehicle gateway: no hotspot bind, ECU access, replies or flash support.
- * No packet logging or storage. Run with DBP_ENET_LOOPBACK_TEST=1.
+ * No packet logging or storage. Only starts with explicit enabled:true.
  */
 const net=require('net');
 const createDecoder=require('./hsfz-stream-decoder').createDecoder;
@@ -21,8 +21,9 @@ function createLoopbackObserver(options) {
         client=socket;
         const decoder=createDecoder();
         socket.setNoDelay(true);
-        socket.setTimeout(10000);
-        socket.on('timeout',function(){socket.destroy();});
+        // Never impose an arbitrary idle timeout: a real programming session
+        // may legitimately wait for the ECU longer than a diagnostic poll.
+        // This observer does not forward or authorize programming.
         socket.on('data',function(chunk) {
           try {
             const observed=decoder.push(chunk);
