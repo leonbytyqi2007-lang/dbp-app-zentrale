@@ -376,11 +376,11 @@ function coolCard(c, t) {
 function render() {
     if (!screens) return;
     const m = T.mhd;
-    const chip = m.ok === false ? [['MHD not found', 'crit']]
-        : [[dmeOk === null ? 'DME not asked yet' : dmeFresh() ? 'DME answers' : 'DME offline or status stale', dmeFresh() ? 'ok' : 'warn']];
+    const chip = m.ok === false ? [['MHD nicht gefunden', 'crit']]
+        : [[dmeOk === null ? 'DME noch nicht abgefragt' : dmeFresh() ? 'DME antwortet' : 'DME offline oder Status veraltet', dmeFresh() ? 'ok' : 'warn']];
     // Two standalone pages; the first contains three controls. Navigation never writes to DME.
     STATES.forEach((name, i) => screens.set('dbpNav' + i, {
-        sel: i, title: ['Live Adjustments', 'MHD Connect'][i],
+        sel: i, title: ['Live-Anpassungen', 'MHD Connect'][i],
         sub: 'DBPerformance MHD+ · iDrive 7', chips: chip,
     }));
     slotCard('map', m, 'MAP', m.map, m.map === null ? -1 : m.map - 1);
@@ -388,23 +388,23 @@ function render() {
     coolCard('cool', m);
     // Noahbg OBD Bridge 1.0.0 is an independently installed BM3 read-only service.
     // Connection to its control socket proves only that the service answered.
-    screens.set('bridge0Value', { text: bridge.installed ? (bridge.enabled ? 'BRIDGE FOUND' : 'BRIDGE OFF') : 'NOT DETECTED', color: bridge.installed && bridge.enabled ? OK : AMBER });
-    screens.set('bridge0Sub', { text: bridge.installed ? ('Noahbg v' + bridge.version + ' / ' + bridge.state + (bridge.hotspotReady ? ' / Hotspot active' : ' / Hotspot inactive')) : 'Status unavailable: bridge absent, inaccessible or not responding', color: DIM });
+    screens.set('bridge0Value', { text: bridge.installed ? (bridge.enabled ? 'BRIDGE GEFUNDEN' : 'BRIDGE AUS') : 'NICHT ERKANNT', color: bridge.installed && bridge.enabled ? OK : AMBER });
+    screens.set('bridge0Sub', { text: bridge.installed ? ('Noahbg v' + bridge.version + ' / ' + bridge.state + (bridge.hotspotReady ? ' / Hotspot aktiv' : ' / Hotspot inaktiv')) : 'Status nicht verfügbar: Bridge fehlt, ist nicht erreichbar oder antwortet nicht', color: DIM });
     // A client on the BM3-only bridge is not an MHD client: never present it as MHD connected.
     const bridgeStage = bridgeStatus.connectionStage(bridge);
     const bridgeStageText = {
-        BRIDGE_NOT_DETECTED: ['MHD UNVERIFIED', 'Bridge unavailable; no MHD connection verified'],
-        BRIDGE_NOT_READY: ['BRIDGE NOT READY', 'Bridge is disabled or hotspot listener is inactive'],
-        AWAITING_DIAGNOSTIC_CLIENT: ['WAITING FOR CLIENT', 'BM3-only bridge ready; no diagnostic client detected'],
-        DIAGNOSTIC_CLIENT_UNKNOWN: ['DIAG CLIENT SEEN', 'A diagnostic client is attached; MHD identity is unverified']
+        BRIDGE_NOT_DETECTED: ['MHD NICHT BESTÄTIGT', 'Bridge nicht verfügbar; keine MHD-Verbindung bestätigt'],
+        BRIDGE_NOT_READY: ['BRIDGE NICHT BEREIT', 'Bridge deaktiviert oder Hotspot-Dienst inaktiv'],
+        AWAITING_DIAGNOSTIC_CLIENT: ['WARTE AUF CLIENT', 'Bridge nur für BM3 bereit; kein Diagnose-Client erkannt'],
+        DIAGNOSTIC_CLIENT_UNKNOWN: ['DIAGNOSE-CLIENT ERKANNT', 'Diagnose-Client verbunden; MHD-Zugehörigkeit nicht bestätigt']
     }[bridgeStage];
     screens.set('bridge1Value', { text: bridgeStageText[0], color: AMBER });
     screens.set('bridge1Sub', { text: bridgeStageText[1], color: DIM });
-    screens.set('bridge2Value', { text: 'FLASH DISABLED', color: CRIT });
+    screens.set('bridge2Value', { text: 'FLASHEN DEAKTIVIERT', color: CRIT });
     screens.set('bridge2Sub', { text: bridgeLastChecked
-        ? (bridgeLastError ? 'Status check failed · no diagnostic requests sent'
-            : 'Status checked · read-only, no programming requests')
-        : 'Waiting for first status check · read-only, no programming requests', color: DIM });
+        ? (bridgeLastError ? 'Statusprüfung fehlgeschlagen · keine Diagnosebefehle gesendet'
+            : 'Status geprüft · nur lesend, keine Programmierbefehle')
+        : 'Warte auf erste Statusprüfung · nur lesend, keine Programmierbefehle', color: DIM });
 }
 
 // a choice tapped (o: the segments' opts, sel = the part tapped); render() sets sel back to what the DME accepted
