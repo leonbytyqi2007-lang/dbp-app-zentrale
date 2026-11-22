@@ -38,7 +38,7 @@ for(const name of ['mapValue','mapSub','mapSeg','flapValue','flapSub','flapSeg',
 }
 for(const screen of screens){
   const nav=screen.components.find(c=>c.name==='dbpNav'+states.indexOf(screen.name));
-  assert.strictEqual(nav.opts.tabs,'Live-Anpassungen, MHD Connect','two-page navigation labels');
+  assert.strictEqual(nav.opts.tabs,i === 0 ? 'Live-Anpassungen, MHD Connect' : 'Live-Anpassungen, MHD Flashing','two-page navigation labels');
 }
 assert(main.includes("screens.st.name === 'connect') checkBridge(); else poll()"), 'connect page must use read-only bridge observer');
 assert(main.includes("FLASHEN DEAKTIVIERT"), 'bridge page must not imply ECU flashing is supported');
@@ -102,3 +102,10 @@ assert(mhdPackage.files.includes('icon.png'),
   'MHD+ must ship the branded launcher icon');
 assert(mhdPackage.store.description.includes('ECU flashing disabled'),
   'packaged store metadata must not claim MHD flashing works');
+
+// Flashing UI is a non-operational workflow until an authorized MHD transport exists.
+assert.strictEqual(connect.title, 'MHD Flashing');
+for (const name of ['flashHeading','flashSteps','flashSafety','flashHint'])
+  assert(connect.components.some(c => c.name === name), 'missing flashing workflow: '+name);
+assert(connect.components.some(c => c.name === 'flashSafety' && c.opts.text.includes('GESPERRT')));
+assert(!connect.components.some(c => c.name.startsWith('flash') && c.onTap), 'no flash actions without transport');
