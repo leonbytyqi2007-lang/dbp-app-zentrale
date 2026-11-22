@@ -13,13 +13,22 @@ const app = read('package/rhmiData/application.json').application;
 const errors = [];
 const check = (ok, msg) => { if (!ok) errors.push(msg); };
 check(config.id === pkg.name && lock.name === pkg.name, 'App/package/shrinkwrap names differ');
+check(config.version === pkg.version && lock.version === pkg.version, 'Source/package/shrinkwrap versions differ');
+check(config.schema === 1, 'Unsupported source manifest schema');
 check(config.tree === 'package', 'Unexpected source tree');
 check(Array.isArray(config.sdk) && config.sdk.length > 0, 'SDK build modules not declared');
 check(pkg.mguHmi?.includes('ID7'), 'ID7 target missing');
 check(pkg.main === 'javascript/runner.js', 'Unexpected generated entrypoint');
 check(Array.isArray(config.modules) && config.modules.length > 0, 'Source modules not declared');
+const seenModules = new Set();
 for (const mod of config.modules || []) {
-  check(fs.existsSync(path.join(dir, mod)), 'Missing source module: ' + mod);
+  const safe = typeof mod === 'string' && /^src\/[A-Za-z0-9_./-]+\.js$/.test(mod) &&
+    !mod.split('/').includes('..') && !mod.includes('//');
+  check(safe, 'Unsafe source module path: ' + mod);
+  if (!safe) continue;
+  check(!seenModules.has(mod), 'Duplicate source module: ' + mod);
+  seenModules.add(mod);
+  check(fs.existsSync(path.join(dir, mod)) && fs.statSync(path.join(dir, mod)).isFile(), 'Missing source module: ' + mod);
 }
 for (const name of ['icon.png','manifest.json','package.json','permissions.json','renderer','rhmiData','npm-shrinkwrap.json']) {
   check(fs.existsSync(path.join(dir, name)), 'Missing source asset: ' + name);
