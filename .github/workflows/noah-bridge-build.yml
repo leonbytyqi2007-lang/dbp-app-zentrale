@@ -168,49 +168,53 @@ jobs:
           print('Missing app runtime entries:', status['missingPackagedAppEntries'])
           PY
           ( cd dbp-id7-staging && sha256sum -c SHA256SUMS )
-      - name: Export MHD+ source package in upstream oap_link format
+      - name: Package MHD+ using pinned upstream MGU Store OAP source linker
         shell: bash
         run: |
           set -euo pipefail
+          # Use the actual upstream packSource implementation rather than an
+          # independently maintained approximation of its archive format.
+          upstream=d878bed5ce5848d0c1ce852be23fac539e434a0b
+          mkdir -p upstream-oap-tools dbp-oap-source/src dbp-oap-source/package
+          curl --fail --location --silent --show-error --retry 3 \\
+            "https://raw.githubusercontent.com/robertnisipeanu/mgu-store/$upstream/tools/oap_pack.js" \\
+            -o upstream-oap-tools/oap_pack.js
+          curl --fail --location --silent --show-error --retry 3 \\
+            "https://raw.githubusercontent.com/robertnisipeanu/mgu-store/$upstream/tools/oap_link.js" \\
+            -o upstream-oap-tools/oap_link.js
+          cp apps/dbp_mhd_plus/mgu-app.json dbp-oap-source/mgu-app.json
+          cp apps/dbp_mhd_plus/package/src/*.js dbp-oap-source/src/
+          cp -a dbp-id7-staging/apps/dbp_mhd_plus/. dbp-oap-source/package/
+          # The upstream linker creates javascript/app.js from source modules
+          # and a donor SDK; a source-backed runner is not that compiled entry.
           python3 - <<'PY'
-          import json, pathlib, tarfile
-          source = pathlib.Path('apps/dbp_mhd_plus')
-          staged = pathlib.Path('dbp-id7-staging/apps/dbp_mhd_plus')
-          manifest = json.loads((source/'mgu-app.json').read_text())
-          assert manifest['tree'] == 'package'
-          package = json.loads((staged/'package.json').read_text())
-          assert manifest['id'] == package['name']
-          assert manifest['version'] == package['version']
-          assert (staged/package['main']).is_file()
-          assert all((staged/name).exists() for name in package['files'])
-          # robertnisipeanu/mgu-store tools/oap_link.js packSource() expects
-          # mgu-app.json, src/* modules, and package/* staged tree at root.
-          entries = {'mgu-app.json': source/'mgu-app.json'}
-          for module in manifest['modules']:
-              assert module.startswith('src/') and '..' not in pathlib.PurePosixPath(module).parts
-              entries[module] = source/module
-          for file in staged.rglob('*'):
-              if file.is_file():
-                  relative = file.relative_to(staged).as_posix()
-                  if relative in ('javascript/app.js', 'javascript/build.json'):
-                      continue
-                  entries['package/'+relative] = file
-          output = pathlib.Path('dbp-mhd-plus-source-id7.tar.gz')
-          with tarfile.open(output, 'w:gz', format=tarfile.USTAR_FORMAT) as tar:
-              for name, file in sorted(entries.items()):
-                  info = tar.gettarinfo(str(file), arcname=name)
-                  info.uid = info.gid = 0
-                  info.uname = info.gname = ''
-                  info.mtime = 0
-                  info.mode = 0o644
-                  with file.open('rb') as stream:
-                      tar.addfile(info, stream)
-          with tarfile.open(output, 'r:gz') as tar:
-              names = set(tar.getnames())
-              assert {'mgu-app.json', 'src/main.js', 'package/package.json',
-                      'package/javascript/runner.js'} <= names
-          print('Upstream-compatible source layout exported:', len(entries), 'files')
+          import json, pathlib, shutil
+          root = pathlib.Path('dbp-oap-source/package')
+          shutil.rmtree(root/'javascript')
+          pkg_path = root/'package.json'
+          pkg = json.loads(pkg_path.read_text())
+          pkg['main'] = 'javascript/app.js'
+          pkg_path.write_text(json.dumps(pkg, indent=2) + chr(10))
+          manifest = json.loads(pathlib.Path('dbp-oap-source/mgu-app.json').read_text())
+          assert manifest['modules'][0] == 'src/main.js'
+          assert all((pathlib.Path('dbp-oap-source')/name).is_file() for name in manifest['modules'])
           PY
+          node - <<'JS'
+          const fs = require('fs');
+          const link = require('./upstream-oap-tools/oap_link.js');
+          const files = link.packSource('dbp-oap-source', 'dbp-mhd-plus-source-id7.tar.gz');
+          if (!files.includes('mgu-app.json') || !files.includes('src/main.js') ||
+              !files.includes('package/package.json')) throw Error('Incomplete OAP source package');
+          const first = fs.readFileSync('dbp-mhd-plus-source-id7.tar.gz');
+          link.packSource('dbp-oap-source', 'dbp-mhd-plus-source-id7-repeat.tar.gz');
+          if (!first.equals(fs.readFileSync('dbp-mhd-plus-source-id7-repeat.tar.gz')))
+              throw Error('Non-reproducible OAP source archive');
+          console.log('PASS: pinned upstream OAP packSource, deterministic:', files.length, 'files');
+          JS
+          tar -tzf dbp-mhd-plus-source-id7.tar.gz | grep -Fx 'package/package.json'
+          tar -tzf dbp-mhd-plus-source-id7.tar.gz | grep -Fx 'src/main.js'
+          # No donor BMW SDK bundle is available in CI. Do not claim that
+          # this source archive is a compiled or installable vehicle package.
       - name: Upload MHD+ source package (not installable)
         uses: actions/upload-artifact@v4
         with:
