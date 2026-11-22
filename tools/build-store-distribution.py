@@ -7,6 +7,8 @@ import argparse
 import hashlib
 import json
 import shutil
+import re
+import tarfile
 from pathlib import Path
 
 FILES = {'catalog': 'catalog.json', 'preview': 'index.html', 'mhdSource': 'mhd-plus-source.tgz'}
@@ -19,7 +21,8 @@ def digest(path):
 def verify(directory):
     root = Path(directory)
     manifest = json.loads((root / 'distribution.json').read_text(encoding='utf-8'))
-    if manifest.get('schema') != 1 or manifest.get('installable') is not False:
+    if (manifest.get('schema') != 1 or manifest.get('installable') is not False
+            or manifest.get('vehicleTested') is not False or manifest.get('mhdFlashing') is not False):
         raise ValueError('Invalid distribution safety metadata')
     if set(manifest['files']) != set(FILES):
         raise ValueError('Unexpected distribution entries')
@@ -32,11 +35,20 @@ def verify(directory):
     catalog = json.loads((root / FILES['catalog']).read_text(encoding='utf-8'))
     if catalog['catalogType'] != 'informational-not-installable':
         raise ValueError('Distribution is not a preview catalog')
-    if len(catalog['apps']) != 5 or any(app['installable'] or app['vehicleTested'] for app in catalog['apps']):
+    if (len(catalog['apps']) != 5 or any(app['installable'] is not False
+            or app['vehicleTested'] is not False for app in catalog['apps'])):
         raise ValueError('Unsafe app readiness metadata')
     html = (root / FILES['preview']).read_text(encoding='utf-8')
-    if html.count('data-app-id=') != len(catalog['apps']):
-        raise ValueError('HTML and catalog app counts differ')
+    ids = re.findall(r'data-app-id="([a-z0-9_]+)"', html)
+    catalog_ids = [app['id'] for app in catalog['apps']]
+    if ids != catalog_ids or len(set(ids)) != len(ids):
+        raise ValueError('HTML app identifiers differ from catalog')
+    with tarfile.open(root / FILES['mhdSource'], 'r:gz') as archive:
+        names = {item.name for item in archive.getmembers()}
+    if not {'mgu-app.json', 'src/main.js', 'package/package.json'} <= names:
+        raise ValueError('MHD source archive missing required source files')
+    if 'package/javascript/app.js' in names:
+        raise ValueError('Unexpected compiled OAP in source distribution')
     return manifest
 
 
