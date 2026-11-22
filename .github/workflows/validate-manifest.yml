@@ -64,6 +64,13 @@ jobs:
                               errors.append(f"{app_id}: app.json id does not match manifest")
                           if "ID7" not in metadata.get("mguHmi", []):
                               errors.append(f"{app_id}: app.json does not declare ID7")
+                          if not isinstance(metadata.get("version"), str) or not metadata["version"]:
+                              errors.append(f"{app_id}: missing app version")
+                          if not isinstance(metadata.get("title"), str) or not metadata["title"].strip():
+                              errors.append(f"{app_id}: missing app title")
+                          if metadata.get("status") == "prototype" and metadata.get("needs"):
+                              print(f"NOTICE {app_id}: prototype has declared dependencies; not a vehicle validation")
+
           if errors:
               raise SystemExit("\n".join(errors))
           print(f"Validated {len(components)} DBPerformance app entries")
