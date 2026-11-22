@@ -133,8 +133,8 @@ const msgs = {};                  // card -> { text, color, at }
 // greyed until the page opens again. map / burbles: what the DME last accepted (this app's press); cooling Off until a
 // press (user: Off is the default). cols: the tab's columns (element name prefixes, generator).
 const T = {
-    mhd: { label: 'MHD', sub: 'Engine map, exhaust flap and max cooling', cols: ['map', 'flap', 'cool'], slots: 4,
-        none: 'The DME has no MHD map. Flash one with MHD to use this.', ok: null, map: null, cooling: 'OFF',
+    mhd: { label: 'MHD', sub: 'Motorkennfeld, Abgasklappe und maximale Kühlung', cols: ['map', 'flap', 'cool'], slots: 4,
+        none: 'Keine MHD-Map auf diesem Steuergerät erkannt. Zuerst eine Map mit MHD flashen.', ok: null, map: null, cooling: 'OFF',
         sendMap: (n) => sendMhd([0x01, n - 1]), sendCooling: (on) => sendMhd([0x03, on ? 0x01 : 0x00]) },
     mgf: { label: 'MG Flasher', sub: 'Engine map, burbles, exhaust flap and max cooling · Custom Code 6.9 or later',
         cols: ['mgMap', 'mgBurb', 'mgFlap', 'mgCool'], slots: 5, burbleSlots: 6,
@@ -215,8 +215,8 @@ function sendMhd(data) {
         // Only explicit unsupported-service/subfunction codes mark MHD unavailable.
         // Busy, pending, invalid conditions and transient faults must remain retryable.
         if (u && u[0] === 0x7F && [0x11, 0x12].indexOf(u[2]) >= 0) T.mhd.ok = false;
-        if (u && u[0] === 0x7F) throw new Error('DME refused request (NRC ' + hex(u[2]) + ') · no change confirmed');
-        throw new Error('No matching DME acknowledgement · no change confirmed');
+        if (u && u[0] === 0x7F) throw new Error('DME hat Anfrage abgelehnt (NRC ' + hex(u[2]) + ') · no change confirmed');
+        throw new Error('Keine passende DME-Bestätigung · Änderung nicht bestätigt');
     });
 }
 
@@ -238,28 +238,28 @@ function say(card, text, color) { msgs[card] = { text, color, at: Date.now() }; 
 
 /** One command at a time; the card's line shows what the DME said, or why nothing was sent */
 function run(card, label, fn) {
-    if (busy || !diag) { if (!diag) say(card, 'No diagnostic link yet', AMBER); return Promise.resolve(); }
+    if (busy || !diag) { if (!diag) say(card, 'Noch keine Diagnoseverbindung', AMBER); return Promise.resolve(); }
     // A proxy being attached does not prove the ECU is responding.
     // Refuse all write requests until a successful diagnostic read has completed.
     if (!dmeFresh()) {
-        say(card, 'DME status missing or stale · nothing sent', AMBER);
+        say(card, 'DME-Status fehlt oder ist veraltet · nichts gesendet', AMBER);
         return Promise.resolve();
     }
     busy = card;
-    say(card, `Sending ${label}...`, DIM);
+    say(card, `Sende ${label} ...`, DIM);
     return Promise.resolve().then(fn)
         .then((t) => say(card, t, OK), (e) => { log(label, 'failed:', errText(e)); say(card, errText(e), AMBER); })
         .then(() => { busy = null; render(); });
 }
 
 function setMap(card, n) {
-    if (!dmeFresh()) { say(card, 'DME status missing or stale · wait for status check', AMBER); return Promise.resolve(); }
+    if (!dmeFresh()) { say(card, 'DME-Status fehlt oder ist veraltet · Statusprüfung abwarten', AMBER); return Promise.resolve(); }
     const t = T[tuneOf(card)];
     // Only an exact, supported map number may reach the DME (reject fractions and coerced strings).
     if (!Number.isInteger(n) || n < 1 || n > t.slots) return Promise.resolve();
-    return run(card, `map ${n}`, () => t.sendMap(n).then(() => {
+    return run(card, `Map ${n}`, () => t.sendMap(n).then(() => {
         t.map = n;
-        return `Map ${n} · DME acknowledged (active map not verified)`;
+        return `Map ${n} · DME hat bestätigt (aktive Map nicht verifiziert)`;
     }, (e) => {
         // A failed or ambiguous write cannot establish which map is active.
         t.map = null;
@@ -275,11 +275,11 @@ function setBurbles(slot) {
 
 function setCooling(card, on) {
     const t = T[tuneOf(card)];
-    return run(card, `Max Cooling ${on ? 'on' : 'off'}`, () => (on ? readRpm() : Promise.resolve()).then(() => {   // fresh rpm for On
-        if (on && !rpmKnown()) throw new Error('Engine speed unknown · nothing sent');
-        if (on && engineStopped()) throw new Error('Start the engine first');
+    return run(card, `Maximale Kühlung ${on ? 'ein' : 'aus'}`, () => (on ? readRpm() : Promise.resolve()).then(() => {   // fresh rpm for On
+        if (on && !rpmKnown()) throw new Error('Motordrehzahl unbekannt · nichts gesendet');
+        if (on && engineStopped()) throw new Error('Zuerst Motor starten');
         return t.sendCooling(on);
-    }).then(() => { t.cooling = on ? 'ON' : 'OFF'; return `Max Cooling ${on ? 'on' : 'off'} · accepted by the DME`; }));
+    }).then(() => { t.cooling = on ? 'ON' : 'OFF'; return `Maximale Kühlung ${on ? 'ein' : 'aus'} · von DME bestätigt`; }));
 }
 
 /** MHD's flap control: 'mhd' when the tune holds it, null when this DME has none (then BMW's job) */
@@ -297,7 +297,7 @@ function mhdFlap(k) {
 /** BMW's own flap job (a diagnostic override: the DME drops it when the car moves or after ~20 s) */
 function bmwFlap(k) {
     return (flapKind ? Promise.resolve() : readFlap()).then(() => {
-        if (!flapKind) throw new Error('Flap not read yet · nothing sent');
+        if (!flapKind) throw new Error('Klappenstellung noch nicht ausgelesen · nichts gesendet');
         return diag.physical(DME, 0x2F, flap.command(flapKind, k), 3000);
     }).then((u) => {
         log('flap', flapKind, k, '->', bytes(u));
@@ -312,7 +312,7 @@ function setFlap(card, k) {
     return run(card, `flap ${k}`, () => (tuneOf(card) === 'mhd' ? mhdFlap(k) : Promise.resolve(null)).then((via) => via || bmwFlap(k)).then((via) => {
         override = k === 'oem' ? null : k;
         overrideUntil = via === 'mhd' ? Infinity : Date.now() + OVERRIDE_MS;
-        return readFlap().then(() => (k === 'oem' ? 'Handed back to the DME'
+        return readFlap().then(() => (k === 'oem' ? 'Steuerung an DME zurückgegeben'
             : `${k === 'open' ? 'Open' : 'Closed'} · ${via === 'mhd' ? 'held by MHD' : 'accepted by the DME'}`));
     }));
 }
@@ -343,10 +343,10 @@ function slotCard(c, t, word, v, sel) {
     const disconnected = waitingForDme;
     // A previous positive write response is historical, not evidence of the current map.
     // Do not leave a selected map highlighted while DME communication is lost.
-    screens.set(`${c}Value`, { text: none ? '--' : disconnected ? 'MAP UNKNOWN' : v === null ? 'MAP --' : 'LAST MAP ' + v, color: none ? FAINT : disconnected ? AMBER : v === null ? DIM : TEXT })
+    screens.set(`${c}Value`, { text: none ? '--' : disconnected ? 'MAP UNBEKANNT' : v === null ? 'MAP --' : 'LETZTE MAP ' + v, color: none ? FAINT : disconnected ? AMBER : v === null ? DIM : TEXT })
         .set(`${c}Sub`, none ? { text: t.none, color: CRIT }
-            : disconnected ? { text: 'DME status missing or stale · map state unverified', color: AMBER }
-            : line(c, v === null ? `Tap a ${word.toLowerCase()}: sends a change request` : 'Last DME-acknowledged request · active map unverified', v === null ? DIM : AMBER))
+            : disconnected ? { text: 'DME-Status fehlt oder veraltet · aktive Map nicht bestätigt', color: AMBER }
+            : line(c, v === null ? `Tap a ${word.toLowerCase()}: sends a change request` : 'Letzte von DME bestätigte Anfrage · aktive Map nicht verifiziert', v === null ? DIM : AMBER))
         .set(`${c}Note`, { hidden: tuneOf(c) !== tune || none })
         .set(`${c}Seg`, { sel: none || disconnected || v === null ? -1 : sel, disabled: !!busy || none || waitingForDme });
 }
@@ -357,10 +357,10 @@ function flapCard(c) {
     const left = override && !held ? Math.max(0, Math.ceil((overrideUntil - Date.now()) / 1000)) : 0;
     const pos = flap.state(flapPct), none = flapFound === false;
     screens.set(`${c}Value`, { text: none ? 'NONE' : pos || '--', color: pos === 'OPEN' ? AMBER : pos ? TEXT : DIM })
-        .set(`${c}Sub`, none ? { text: 'This DME has no electric exhaust flap', color: DIM }
+        .set(`${c}Sub`, none ? { text: 'Dieses Steuergerät hat keine elektrische Abgasklappe', color: DIM }
             : line(c, held ? `${override === 'open' ? 'Open' : 'Closed'} · MHD holds it until you change it`
                 : left ? `${override === 'open' ? 'Open' : 'Closed'} for ${left} s more, then the DME decides`
-                    : flapPct === null ? 'Flap position not read yet' : `The DME drives the flap: ${flapPct} %`, held || left ? OK : DIM))
+                    : flapPct === null ? 'Klappenstellung noch nicht ausgelesen' : `DME steuert die Klappe: ${flapPct} %`, held || left ? OK : DIM))
         .set(`${c}Seg`, { sel: override === 'open' ? 0 : override === 'close' ? 1 : flapFound === true ? 2 : -1, disabled: !!busy || none });
 }
 
@@ -368,7 +368,7 @@ function flapCard(c) {
 function coolCard(c, t) {
     const none = t.ok === false;
     screens.set(`${c}Value`, { text: none ? '--' : t.cooling, color: none ? FAINT : t.cooling === 'ON' ? AMBER : TEXT })
-        .set(`${c}Sub`, none ? { text: t.none, color: CRIT } : line(c, engineStopped() ? 'Engine stopped · On needs it running' : '', AMBER))
+        .set(`${c}Sub`, none ? { text: t.none, color: CRIT } : line(c, engineStopped() ? 'Motor steht · zum Einschalten muss er laufen' : '', AMBER))
         .set(`${c}Note`, { hidden: tuneOf(c) !== tune || none })
         .set(`${c}Seg`, { sel: none ? -1 : t.cooling === 'ON' ? 0 : 1, disabled: !!busy || none });
 }
