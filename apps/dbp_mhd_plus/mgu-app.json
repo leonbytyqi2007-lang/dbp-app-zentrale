@@ -11,7 +11,8 @@
     "src/online-host.js",
     "src/bridge-status.js",
     "src/flash-workflow.js",
-    "src/map-catalog.js"
+    "src/map-catalog.js",
+    "src/flash-selection.js"
   ],
   "sdk": [
     "oap-sdk/src/core/OnlineApp.js",
