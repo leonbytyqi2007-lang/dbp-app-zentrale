@@ -1,0 +1,201 @@
+{
+  "design": {
+    "w": 2880,
+    "h": 960
+  },
+  "screens": [
+    {
+      "name": "recorder",
+      "kind": "gpu",
+      "title": "Drive Recorder",
+      "entry": true,
+      "bg": "#050607",
+      "bgArea": "app",
+      "components": [
+        {
+          "name": "dbpHeader",
+          "rtype": "gpu",
+          "gpu": "teleShell",
+          "x": 0,
+          "y": 76,
+          "w": 2880,
+          "h": 172,
+          "opts": {
+            "app": "DBPerformance",
+            "icon": "engineGear",
+            "tabs": "Drive Recorder",
+            "sel": 0,
+            "chips": [
+              [
+                "OFFLINE PROTOTYPE",
+                "warn"
+              ]
+            ],
+            "title": "Drive Recorder",
+            "sub": "DBPerformance Drive Recorder · iDrive 7",
+            "back": false,
+            "hu": "id7"
+          }
+        },
+        {
+          "name": "notice",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 40,
+          "y": 260,
+          "w": 2800,
+          "h": 60,
+          "opts": {
+            "text": "No verified vehicle data · Read-only",
+            "size": 32,
+            "font": "bold",
+            "align": "left",
+            "color": "#ffb020",
+            "wrap": false
+          }
+        },
+        {
+          "name": "accent0",
+          "rtype": "gpu",
+          "gpu": "rect",
+          "x": 40,
+          "y": 350,
+          "w": 890,
+          "h": 4,
+          "opts": {
+            "color": "#69C9F0",
+            "radius": 0
+          }
+        },
+        {
+          "name": "label0",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 40,
+          "y": 395,
+          "w": 890,
+          "h": 48,
+          "opts": {
+            "text": "RECORDER STATUS",
+            "size": 30,
+            "font": "bold",
+            "align": "left",
+            "color": "#8b9099",
+            "wrap": false
+          }
+        },
+        {
+          "name": "value0",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 40,
+          "y": 470,
+          "w": 890,
+          "h": 125,
+          "opts": {
+            "text": "--",
+            "size": 110,
+            "font": "bold",
+            "align": "left",
+            "color": "#f2f2f2",
+            "wrap": false
+          }
+        },
+        {
+          "name": "accent1",
+          "rtype": "gpu",
+          "gpu": "rect",
+          "x": 990,
+          "y": 350,
+          "w": 890,
+          "h": 4,
+          "opts": {
+            "color": "#253B8E",
+            "radius": 0
+          }
+        },
+        {
+          "name": "label1",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 990,
+          "y": 395,
+          "w": 890,
+          "h": 48,
+          "opts": {
+            "text": "SAVED CLIPS",
+            "size": 30,
+            "font": "bold",
+            "align": "left",
+            "color": "#8b9099",
+            "wrap": false
+          }
+        },
+        {
+          "name": "value1",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 990,
+          "y": 470,
+          "w": 890,
+          "h": 125,
+          "opts": {
+            "text": "--",
+            "size": 110,
+            "font": "bold",
+            "align": "left",
+            "color": "#f2f2f2",
+            "wrap": false
+          }
+        },
+        {
+          "name": "accent2",
+          "rtype": "gpu",
+          "gpu": "rect",
+          "x": 1940,
+          "y": 350,
+          "w": 890,
+          "h": 4,
+          "opts": {
+            "color": "#E33136",
+            "radius": 0
+          }
+        },
+        {
+          "name": "label2",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 1940,
+          "y": 395,
+          "w": 890,
+          "h": 48,
+          "opts": {
+            "text": "LAST RECORDING",
+            "size": 30,
+            "font": "bold",
+            "align": "left",
+            "color": "#8b9099",
+            "wrap": false
+          }
+        },
+        {
+          "name": "value2",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 1940,
+          "y": 470,
+          "w": 890,
+          "h": 125,
+          "opts": {
+            "text": "--",
+            "size": 110,
+            "font": "bold",
+            "align": "left",
+            "color": "#f2f2f2",
+            "wrap": false
+          }
+        }
+      ]
+    }
+  ]
+}
