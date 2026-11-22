@@ -30,6 +30,12 @@
       "kind": "app",
       "path": "apps/dbp_navigation",
       "build": "unit"
+    },
+    {
+      "id": "dbp_service",
+      "kind": "app",
+      "path": "apps/dbp_service",
+      "build": "unit"
     }
   ]
 }
