@@ -7,7 +7,8 @@
     "appPath": "apps/robertn_waze_cluster",
     "rendererPath": "native/cluster-render",
     "bridgePath": "native/waze-on-cluster",
-    "license": "GPL-3.0-or-later (with component exceptions)"
+    "license": "GPL-3.0-or-later (with component exceptions)",
+    "commit": "159e160d2573758d7a097758372eaeff4a54cd34"
   },
   "features": {
     "clusterMap": "upstream",
