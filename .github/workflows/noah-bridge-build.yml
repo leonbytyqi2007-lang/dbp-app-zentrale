@@ -290,7 +290,7 @@ jobs:
           assert 'dbp_navigation' in html
           assert html.count('data-app-id=') == 5
           assert 'Preview only' in html
-          assert '<script' not in html
+          assert '<script>' in html\n          assert 'id="search"' in html\n          assert html.count('data-search=') == 5\n          assert 'card.hidden = !match' in html
           print('PASS: five-app static Store preview generated')
           PY
       - name: Upload Store preview HTML (not installable)
