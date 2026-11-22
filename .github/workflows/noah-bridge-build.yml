@@ -277,6 +277,11 @@ jobs:
               'dbp_mhd_plus', 'dbp_navigation'}
           print('PASS: Store catalog metadata validated:', len(catalog['apps']), 'apps')
           PY
+      - name: Run Store catalog and preview regression tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s tools/tests -p 'test_store.py' -v
       - name: Render DBPerformance Store offline preview
         shell: bash
         run: |
