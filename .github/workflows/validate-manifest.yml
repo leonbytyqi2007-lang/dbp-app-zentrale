@@ -1,0 +1,57 @@
+name: Validate DBPerformance app manifest
+
+on:
+  push:
+    branches:
+      - develop/dbp-mhd-plus-id7
+    paths:
+      - mgu-repo.json
+      - apps/**
+      - .github/workflows/validate-manifest.yml
+  pull_request:
+    paths:
+      - mgu-repo.json
+      - apps/**
+      - .github/workflows/validate-manifest.yml
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate manifest and app paths
+        shell: python
+        run: |
+          import json
+          from pathlib import Path
+
+          root = Path.cwd().resolve()
+          manifest = json.loads(Path("mgu-repo.json").read_text(encoding="utf-8"))
+          assert manifest.get("schema") == 1, "Unsupported manifest schema"
+          components = manifest.get("components")
+          assert isinstance(components, list) and components, "No components listed"
+          ids = set()
+          errors = []
+          for component in components:
+              app_id = component.get("id")
+              path = component.get("path")
+              if not isinstance(app_id, str) or not app_id:
+                  errors.append("Missing app id")
+                  continue
+              if app_id in ids:
+                  errors.append(f"Duplicate id: {app_id}")
+              ids.add(app_id)
+              if component.get("kind") != "app":
+                  errors.append(f"{app_id}: unsupported kind")
+              if not isinstance(path, str) or not path.startswith("apps/"):
+                  errors.append(f"{app_id}: invalid path")
+                  continue
+              target = (root / path).resolve()
+              if not target.is_relative_to(root / "apps"):
+                  errors.append(f"{app_id}: path escapes apps directory")
+              elif not target.is_dir():
+                  errors.append(f"{app_id}: missing directory {path}")
+          if errors:
+              raise SystemExit("\n".join(errors))
+          print(f"Validated {len(components)} DBPerformance app entries")
