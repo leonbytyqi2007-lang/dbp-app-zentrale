@@ -1,0 +1,16 @@
+{
+  "id": "dbp_navigation",
+  "version": "0.1.0",
+  "title": "DBPerformance Navigation",
+  "description": "Prototype integration for Maps on cluster by Robert Nisipeanu. Not installable or vehicle-tested.",
+  "mguHmi": [
+    "ID7"
+  ],
+  "upstream": {
+    "repository": "robertnisipeanu/idrive-apps",
+    "commit": "159e160d2573758d7a097758372eaeff4a54cd34",
+    "app": "robertn_waze_cluster",
+    "requiresSeparateInstallation": true
+  },
+  "status": "prototype"
+}
