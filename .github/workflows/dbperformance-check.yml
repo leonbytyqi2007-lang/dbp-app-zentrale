@@ -73,6 +73,7 @@ jobs:
           node apps/dbp_mhd_plus/tests/test_bridge_status.js
           node apps/dbp_mhd_plus/tests/check_package_ready.js
           node apps/dbp_mhd_plus/tests/enet-evidence.test.js
+          node apps/dbp_mhd_plus/tests/enet-trace-summary.test.js
 
       - name: Test read-only Fault Codes decoder
         run: |
