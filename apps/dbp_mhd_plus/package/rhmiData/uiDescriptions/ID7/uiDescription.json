@@ -29,42 +29,6 @@
         }
       }
     },
-    "4000": {
-      "type": "state",
-      "name": "valves",
-      "components": {
-        "4220": {
-          "type": "title",
-          "name": "colourTitle",
-          "rows": [
-            {
-              "Text": {
-                "value": "SID_0",
-                "type": "StringId"
-              }
-            }
-          ]
-        }
-      }
-    },
-    "5000": {
-      "type": "state",
-      "name": "cooling",
-      "components": {
-        "5220": {
-          "type": "title",
-          "name": "colourTitle",
-          "rows": [
-            {
-              "Text": {
-                "value": "SID_0",
-                "type": "StringId"
-              }
-            }
-          ]
-        }
-      }
-    },
     "6000": {
       "type": "state",
       "name": "connect",
