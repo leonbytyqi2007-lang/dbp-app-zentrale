@@ -1,11 +1,11 @@
 # DBPerformance MHD+ — installation readiness (iDrive 7)
 
-**Status: SOURCE-ONLY / NOT VEHICLE-VALIDATED.** The repository already contains an offline OAP linker at `apps/dbp_mhd_plus/scripts/link-oap.js` and its implementation at `tools/upstream-oap/oap_link.js`. This was overlooked in the earlier readiness note. No compiled archive or on-car installation has been verified.
+**Status: SOURCE UNIT PACKAGE READY FOR BUILD ATTEMPT / NOT VEHICLE-VALIDATED.** The repository already contains an offline OAP linker at `apps/dbp_mhd_plus/scripts/link-oap.js` and its implementation at `tools/upstream-oap/oap_link.js`. This was overlooked in the earlier readiness note. No compiled archive or on-car installation has been verified.
 
 ## Actual available build path
 
-1. Prepare the authorized MHD+ source bundle with `mgu-app.json` and entry module `src/main.js` (the linker validates these).
-2. Supply a **locally held, authorized OAP SDK donor bundle**. The linker intentionally refuses to compile without one. Do not commit, upload, or publish the donor.
+1. The repository already contains `apps/dbp_mhd_plus/mgu-app.json` and the `package/` source tree. `mgu-repo.json` declares `build: "unit"`, so MGU Store can attempt the unit build on the head unit using its locally available SDK donor. Run `node apps/dbp_mhd_plus/tests/check_package_ready.js` before packaging.
+2. **Alternative private offline link:** supply a locally held, authorized OAP SDK donor bundle. The local linker refuses to compile without one. Do not commit, upload, or publish the donor.
 3. Run offline, replacing the placeholders with real local paths:
 
    ```sh
@@ -17,7 +17,7 @@
 
 ## Blockers and gates
 
-- **DONOR / BUILD:** no authorized donor supplied or reproducible compiled artifact validated in CI.
+- **BUILD:** unit-build source is staged, but no generated installable archive is verified. The optional private offline linker needs an authorized donor.
 - **HARDWARE:** no iDrive 7 installation, startup, HMI navigation or permissions validated.
 - **MHD iOS:** no real iPhone discovery or DME read confirmed.
 - **FLASH:** disabled; Noah's read-only bridge protections must not be bypassed.
