@@ -22,7 +22,8 @@
     "src/enet-lease.js",
     "src/enet-transport-health.js",
     "src/enet-hotspot-bind-policy.js",
-    "src/enet-interface-inspector.js"
+    "src/enet-interface-inspector.js",
+    "src/enet-interface-guard.js"
   ],
   "sdk": [
     "oap-sdk/src/core/OnlineApp.js",
