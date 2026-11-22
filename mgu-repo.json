@@ -42,6 +42,12 @@
       "kind": "app",
       "path": "apps/dbp_seats",
       "build": "unit"
+    },
+    {
+      "id": "dbp_drive_recorder",
+      "kind": "app",
+      "path": "apps/dbp_drive_recorder",
+      "build": "unit"
     }
   ]
 }
