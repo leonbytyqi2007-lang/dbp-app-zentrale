@@ -30,6 +30,39 @@ jobs:
         shell: bash
         run: |
           bash apps/dbp_mhd_plus/scripts/build-noah-bridge.sh 3853c99c99c1e610ae0dee3547a1429b0c097300
+      - name: Stage DBPerformance ID7 integration bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dbp-id7-staging/apps/dbp_mhd_plus dbp-id7-staging/services/mgu-obd-adapter
+          cp -a apps/dbp_mhd_plus/package/. dbp-id7-staging/apps/dbp_mhd_plus/
+          cp -a noah-bridge-build/. dbp-id7-staging/services/mgu-obd-adapter/
+          python3 - <<'PY'
+          import json, pathlib
+          root = pathlib.Path('dbp-id7-staging')
+          app = json.loads((root/'apps/dbp_mhd_plus/package.json').read_text())
+          bridge = json.loads((root/'services/mgu-obd-adapter/component.json').read_text())
+          assert 'ID7' in app['mguHmi'] and 'ID7' in bridge['mguHmi']
+          assert app['name'] == 'dbp_mhd_plus' and bridge['id'] == 'mgu-obd-adapter'
+          (root/'STAGING-STATUS.json').write_text(json.dumps({
+              'kind': 'source-and-service-staging-only',
+              'installable': False,
+              'vehicleTested': False,
+              'mhdFlashing': False,
+              'bridgeProtocol': 'BM3 read-only diagnostics',
+              'app': {'id': app['name'], 'version': app['version']},
+              'service': {'id': bridge['id'], 'version': bridge['version']},
+              'note': 'Not a Store installer. App requires the official packaging toolchain.'
+          }, indent=2) + '\\n')
+          print('PASS: ID7 app/service staging metadata; not installable')
+          PY
+      - name: Upload ID7 integration staging bundle (not installable)
+        uses: actions/upload-artifact@v4
+        with:
+          name: dbperformance-id7-staging-not-installable
+          path: dbp-id7-staging/
+          if-no-files-found: error
+          retention-days: 7
       - name: Upload uninstalled build artifact
         uses: actions/upload-artifact@v4
         with:
