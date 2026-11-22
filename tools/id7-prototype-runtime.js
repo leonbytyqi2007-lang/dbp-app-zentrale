@@ -16,6 +16,8 @@ function createPrototypeRuntime({appId, packageRoot, createHost, RenderClient, S
   if (typeof createHost !== 'function' || typeof RenderClient !== 'function' ||
       typeof ScreenApp !== 'function' || typeof attachHost !== 'function')
     throw new TypeError('Authorized host, renderer and adapter required');
+  if (typeof packageRoot !== 'string' || !packageRoot) throw new TypeError('Prototype packageRoot required');
+  if (onAdapter !== undefined && typeof onAdapter !== 'function') throw new TypeError('onAdapter callback required');
   const root = path.resolve(packageRoot);
   const design = JSON.parse(fs.readFileSync(path.join(root, 'renderer/screens.json'), 'utf8'));
   if (design.screens.length !== 1 || design.screens[0].name !== config.state)
@@ -36,21 +38,25 @@ function createPrototypeRuntime({appId, packageRoot, createHost, RenderClient, S
       if (stopped) return;
       if (screen) throw new Error('ID7 host already initialized');
       if (!hosts || !hosts[config.state]) throw new Error('Missing RHMI state');
-      gpu = new RenderClient(appId, {info:log || (()=>{}), warn:log || (()=>{}), error:log || (()=>{})});
-      screen = new ScreenApp(gpu, design, {view:'id7',log:{info:log || (()=>{})}});
-      adapter = attachHost(screen, rhmi, hosts[config.state]);
-      // The transport owner can connect only after verified vehicle capability discovery.
-      // Never automatically mark data connected merely because the HMI started.
-      if (onAdapter) {
-        if (typeof onAdapter !== 'function') throw new TypeError('onAdapter callback required');
-        onAdapter(adapter);
-      }
-      screen.on('closed', why => {
-        if (why !== 'hmi') Promise.resolve().then(() => rhmi.closeState(config.state)).catch(e => {
-          if (log) log('RHMI close failed: ' + String(e));
+      try {
+        gpu = new RenderClient(appId, {info:log || (()=>{}), warn:log || (()=>{}), error:log || (()=>{})});
+        screen = new ScreenApp(gpu, design, {view:'id7',log:{info:log || (()=>{})}});
+        adapter = attachHost(screen, rhmi, hosts[config.state]);
+        // A verified transport owner must explicitly connect; HMI readiness is not vehicle readiness.
+        if (onAdapter) onAdapter(adapter);
+        screen.on('closed', why => {
+          if (why !== 'hmi') Promise.resolve().then(() => rhmi.closeState(config.state)).catch(e => {
+            if (log) log('RHMI close failed: ' + String(e));
+          });
         });
-      });
-      gpu.connect();
+        gpu.connect();
+      } catch (error) {
+        // Failed initialization must not leave renderd sockets or stale vehicle values behind.
+        try { shutdown(); } catch (cleanupError) {
+          if (log) log('ID7 cleanup failed: ' + String(cleanupError));
+        }
+        throw error;
+      }
     },
     onHidden: disconnect,
     onShutdown: shutdown
