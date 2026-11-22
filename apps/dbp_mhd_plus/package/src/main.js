@@ -334,13 +334,13 @@ const PARTS = ['Hair', 'Label', 'Value', 'Sub', 'Seg'];      // every column's e
 /** a column of slots (engine map, burbles): what the DME last accepted; greyed with the reason without the tune */
 function slotCard(c, t, word, v, sel) {
     const none = t.ok === false;
-    const disconnected = dmeOk === false || (dmeOk === true && !dmeFresh());
     const waitingForDme = !dmeFresh();
+    const disconnected = waitingForDme;
     // A previous positive write response is historical, not evidence of the current map.
     // Do not leave a selected map highlighted while DME communication is lost.
     screens.set(`${c}Value`, { text: none ? '--' : disconnected ? 'MAP UNKNOWN' : v === null ? 'MAP --' : 'LAST MAP ' + v, color: none ? FAINT : disconnected ? AMBER : v === null ? DIM : TEXT })
         .set(`${c}Sub`, none ? { text: t.none, color: CRIT }
-            : disconnected ? { text: 'DME not responding · previous map request not current status', color: AMBER }
+            : disconnected ? { text: 'DME status missing or stale · map state unverified', color: AMBER }
             : line(c, v === null ? `Tap a ${word.toLowerCase()}: sends a change request` : 'Last DME-acknowledged request · active map unverified', v === null ? DIM : AMBER))
         .set(`${c}Note`, { hidden: tuneOf(c) !== tune || none })
         .set(`${c}Seg`, { sel: none || disconnected || v === null ? -1 : sel, disabled: !!busy || none || waitingForDme });
