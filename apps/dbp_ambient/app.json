@@ -1,0 +1,17 @@
+
+{
+  "id": "dbp_ambient",
+  "version": "1.4.3",
+  "title": "DBPerformance Ambient Light",
+  "description": "Ambient lighting control for BMW iDrive 7. Custom RGB colors, individual lighting zones, brightness control, six presets and drive mode colors. Based on IterioDev Ambient Light 1.4.3. Requires the IterioDev Comfort tool.",
+  "mguHmi": [
+    "ID7"
+  ],
+  "needs": [
+    "renderer"
+  ],
+  "requires": {
+    "iteriodev-comfort": "0.6.3",
+    "mgu-deploy": "0.7.5"
+  }
+}
