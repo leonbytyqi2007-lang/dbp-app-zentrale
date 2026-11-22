@@ -13,6 +13,12 @@ function stage(destination) {
   const root = path.resolve(destination);
   if (root === ROOT || ROOT.startsWith(root + path.sep) || root.startsWith(ROOT + path.sep))
     throw new Error('Destination must be outside repository');
+  const sharedRenderer = path.join(ROOT, 'apps/dbp_mhd_plus/package/renderer');
+  const requiredRuntime = ['screenapp.js', 'gpu.js', 'controller.js', 'kit', 'public',
+    'widgets.js', 'tele-widgets.js', 'tele-clipgrid.js', 'tele-comfort.js', 'store-widgets.js'];
+  for (const entry of requiredRuntime) {
+    if (!fs.existsSync(path.join(sharedRenderer, entry))) throw new Error('Missing renderer runtime: ' + entry);
+  }
   const logo = fs.readFileSync(path.join(ROOT, 'design/assets/dbperformance-logo.png'));
   const digest = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
   for (const app of APPS) {
@@ -25,13 +31,19 @@ function stage(destination) {
     const target = path.join(root, app);
     fs.mkdirSync(path.join(target, 'renderer'), {recursive:true});
     fs.mkdirSync(path.join(target, 'rhmiData/uiDescriptions/ID7'), {recursive:true});
+    // Copy the same renderer runtime used by MHD+; prototype-specific screens replace its design.
+    // This is staging only; renderer lifecycle/compatibility on BMW hardware remains unverified.
+    for (const entry of requiredRuntime) {
+      fs.cpSync(path.join(sharedRenderer, entry), path.join(target, 'renderer', entry), {recursive:true});
+    }
     fs.copyFileSync(path.join(source, 'renderer/screens.json'), path.join(target, 'renderer/screens.json'));
     fs.copyFileSync(path.join(source, 'rhmiData/uiDescriptions/ID7/uiDescription.json'), path.join(target, 'rhmiData/uiDescriptions/ID7/uiDescription.json'));
     fs.writeFileSync(path.join(target, 'icon.png'), logo);
     if (digest(fs.readFileSync(path.join(target, 'icon.png'))) !== digest(logo)) throw new Error('Logo mismatch');
     fs.writeFileSync(path.join(target, 'SOURCE_ONLY.json'), JSON.stringify({
       app, hmi:'ID7', screens, canonicalLogoSha256:digest(logo),
-      installable:false, missing:['BMW OAP SDK donor','renderer runtime','vehicle transport validation']
+      installable:false, rendererRuntimeStaged:true,
+      missing:['BMW OAP SDK donor','OAP application lifecycle/runner','vehicle transport validation','hardware testing']
     }, null, 2) + '\n');
   }
 }
