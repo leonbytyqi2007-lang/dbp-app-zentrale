@@ -67,6 +67,31 @@ jobs:
           assert (root/'services/mgu-obd-adapter/hu-obd-adapter').is_file()
           print('PASS: ID7 app/service staging metadata; not installable')
           PY
+      - name: Verify staged bundle integrity
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, pathlib
+          root = pathlib.Path('dbp-id7-staging')
+          status = json.loads((root/'STAGING-STATUS.json').read_text())
+          assert status['installable'] is False
+          assert status['mhdFlashing'] is False
+          assert status['bridgeProtocol'] == 'BM3 read-only diagnostics'
+          inventory = {}
+          for path in sorted(root.rglob('*')):
+              if path.is_file() and path.name != 'SHA256SUMS':
+                  relative = path.relative_to(root).as_posix()
+                  inventory[relative] = hashlib.sha256(path.read_bytes()).hexdigest()
+          assert 'STAGING-STATUS.json' in inventory
+          assert 'services/mgu-obd-adapter/UPSTREAM_COMMIT' in inventory
+          assert 'apps/dbp_mhd_plus/package.json' in inventory
+          (root/'SHA256SUMS').write_text(''.join(
+              f'{digest}  {name}\\n' for name, digest in inventory.items()))
+          print('Verified staged files:', len(inventory))
+          print('Missing app runtime entries:', status['missingPackagedAppEntries'])
+          PY
+          ( cd dbp-id7-staging && sha256sum -c SHA256SUMS )
       - name: Upload ID7 integration staging bundle (not installable)
         uses: actions/upload-artifact@v4
         with:
