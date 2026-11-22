@@ -148,7 +148,17 @@ const bytes = (u) => (u ? u.map((b) => hex(b)).join(' ') : 'no reply');
 
 function readRpm() {
     return diag.physical(DME, 0x01, [0x0C], 1200, (u) => (u[0] === 0x41 && u[1] === 0x0C) || (u[0] === 0x7F && u[1] === 0x01))
-        .then((u) => { if (u && u[0] === 0x41 && u.length >= 4) { rpm = ((u[2] << 8) | u[3]) / 4; rpmAt = Date.now(); } return !!u; }, () => false);
+        .then((u) => {
+            if (u && u[0] === 0x41 && u.length >= 4) {
+                rpm = ((u[2] << 8) | u[3]) / 4;
+                rpmAt = Date.now();
+                return true;
+            }
+            // A negative or malformed reply must not leave an old RPM reading looking fresh.
+            rpm = null;
+            rpmAt = 0;
+            return false;
+        }, () => { rpm = null; rpmAt = 0; return false; });
 }
 const rpmKnown = () => rpm !== null && Date.now() - rpmAt <= FRESH_MS;
 const engineStopped = () => rpmKnown() && rpm <= MIN_COOLING_RPM;
