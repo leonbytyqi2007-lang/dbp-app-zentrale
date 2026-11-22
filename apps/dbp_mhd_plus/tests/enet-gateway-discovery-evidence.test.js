@@ -17,6 +17,10 @@ assert.throws(()=>mod.evaluateDiscovery(Object.assign({},base,{explicitConsent:f
 assert.strictEqual(mod.sameSubnet('192.168.8.2','192.168.8.9','255.255.255.0'),true);
 assert.strictEqual(mod.sameSubnet('192.168.8.2','192.168.9.9','255.255.255.0'),false);
 assert.throws(()=>mod.sameSubnet('192.168.8.2','192.168.8.9','255.0.255.0'),/non-contiguous/);
+assert.strictEqual(mod.usablePeer('192.168.8.2','192.168.8.0','255.255.255.0'),false);
+assert.strictEqual(mod.usablePeer('192.168.8.2','192.168.8.255','255.255.255.0'),false);
+assert.strictEqual(mod.usablePeer('192.168.8.2','192.168.8.2','255.255.255.0'),false);
+assert.strictEqual(mod.usablePeer('192.168.8.2','192.168.8.1','255.255.255.0'),true);
 const good=mod.evaluateDiscovery(Object.assign({},base,{replies:[reply('192.168.8.1')]}));
 assert.strictEqual(good.gatewayAddress,'192.168.8.1');
 assert.strictEqual(good.discoveryEvidenceValid,true);
@@ -30,6 +34,6 @@ assert.strictEqual(ambiguous.ambiguous,true);
 const invalid=reply('192.168.8.1','INVALIDVIN1234567');
 assert.strictEqual(mod.validIdentification(invalid.data),false);
 const rejected=mod.evaluateDiscovery(Object.assign({},base,{replies:[
-  reply('192.168.9.1'),Object.assign({},reply('192.168.8.1'),{sourcePort:9999}),invalid]}));
+  reply('192.168.9.1'),reply('192.168.8.0'),reply('192.168.8.255'),reply('192.168.8.2'),Object.assign({},reply('192.168.8.1'),{sourcePort:9999}),invalid]}));
 assert.strictEqual(rejected.gatewayCandidates,0);
 console.log('PASS: ENET gateway evidence validates subnet, VIN framing, ambiguity without ECU access');
