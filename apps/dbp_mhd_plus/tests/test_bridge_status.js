@@ -14,6 +14,7 @@ const server = http.createServer((req, res) => {
     if (mode === 'httpError') { res.writeHead(503); res.end('{}'); return; }
     if (mode === 'badJson') { res.end('not json'); return; }
     if (mode === 'tooLarge') { res.end('x'.repeat(20000)); return; }
+    if (mode === 'tooLargeUtf8') { res.end('ä'.repeat(10000)); return; }
     res.setHeader('Content-Type', 'application/json');
     res.end(JSON.stringify({ version: '1.0.0', state: 'listening_unverified', enabled: true,
         address: '192.0.2.2:6801', clientConnected: mode === 'connected' || mode === 'spoofedMhd',
@@ -36,7 +37,7 @@ const server = http.createServer((req, res) => {
         assert.strictEqual(st.mhdCompatible, false);
         assert.strictEqual(st.canFlash, false);
         assert.strictEqual(st.installed, true);
-        for (const m of ['httpError', 'badJson', 'tooLarge']) {
+        for (const m of ['httpError', 'badJson', 'tooLarge', 'tooLargeUtf8']) {
             mode = m;
             await assert.rejects(bridge.readStatus({socketPath:socket}));
         }
