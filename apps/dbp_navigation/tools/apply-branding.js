@@ -59,5 +59,5 @@ for(const [name,label] of [['wocHeadGeneral','DBPerformance · General'],['wocHe
   if(!item||item.type!=='label'||!item.rows?.[0]?.Text)throw Error('Missing RHMI heading '+name);
   item.rows[0].Text.value=label;
 }
-fs.writeFileSync(uiPath,JSON.stringify(ui,null,2)+'\\n');
+fs.writeFileSync(uiPath,JSON.stringify(ui,null,2)+'\n');
 console.log('Branded '+changed+' locale titles. Original upstream app ID and native services unchanged.');
