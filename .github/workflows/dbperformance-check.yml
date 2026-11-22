@@ -120,6 +120,8 @@ jobs:
       - name: Build upstream source package
         working-directory: dist/dbp-navigation-upstream/apps/robertn_waze_cluster
         run: node tools/build.js
+      - name: Verify source archive contents and upstream license
+        run: node apps/dbp_navigation/tools/check-source-package.js
       - name: Upload original source build (not DBPerformance branded)
         uses: actions/upload-artifact@v4
         with:
