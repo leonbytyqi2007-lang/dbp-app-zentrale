@@ -1,0 +1,21 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {createSeatSession} = require('../src/live-session');
+test('disconnected, stale, and out-of-order seat data are never shown', () => {
+  let now = 10000;
+  const session = createSeatSession({maxAgeMs:1000,clock:()=>now});
+  const packet = {sequence:1,receivedAt:now,seats:[{side:'driver',heating:2}]};
+  assert.equal(session.accept(packet),false);
+  session.connect();
+  assert.equal(session.accept(packet),true);
+  assert.equal(session.snapshot().seats[0].heating,2);
+  assert.equal(session.accept(packet),false);
+  now += 1001;
+  assert.equal(session.snapshot().status,'unavailable');
+  session.disconnect();
+  assert.equal(session.snapshot().seats.length,0);
+  session.connect();
+  assert.equal(session.snapshot().status,'unavailable');
+  assert.equal(session.accept({...packet,receivedAt:now+1}),false);
+});
