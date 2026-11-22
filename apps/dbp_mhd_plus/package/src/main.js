@@ -97,6 +97,8 @@ const guard = Object.assign({}, still, { check: (sid, d) => (anySpeed(sid, d) ? 
 
 let diag = null;                  // Diag over TASU
 let dmeOk = null;                 // the DME answered the last poll (null = not asked yet)
+let dmeLastOk = 0;               // last successful read, not merely a connected TASU proxy
+const dmeFresh = () => dmeOk === true && dmeLastOk > 0 && Date.now() - dmeLastOk <= FRESH_MS;
 let rpm = null, rpmAt = 0;        // OBD engine speed and when it was read
 let flapPct = null;               // where the DME drives the flap, %
 let flapFound = null;             // false: the DME has no electric flap
@@ -181,6 +183,7 @@ function invalidateDmeReadings() {
     flapPct = null;
     // A reconnection does not establish which map is active. Require a new acknowledged request.
     T.mhd.map = null;
+    dmeLastOk = 0;
 }
 
 function poll() {
@@ -189,7 +192,8 @@ function poll() {
     return Promise.all([readRpm(), readFlap()])
         .then((r) => {
             dmeOk = !!(r[0] || r[1]);
-            if (!dmeOk) invalidateDmeReadings();
+            if (dmeOk) dmeLastOk = Date.now();
+            else invalidateDmeReadings();
         }, (e) => {
             dmeOk = false;
             invalidateDmeReadings();
@@ -232,8 +236,8 @@ function run(card, label, fn) {
     if (busy || !diag) { if (!diag) say(card, 'No diagnostic link yet', AMBER); return Promise.resolve(); }
     // A proxy being attached does not prove the ECU is responding.
     // Refuse all write requests until a successful diagnostic read has completed.
-    if (dmeOk !== true) {
-        say(card, 'Waiting for a successful DME status check · nothing sent', AMBER);
+    if (!dmeFresh()) {
+        say(card, 'DME status missing or stale · nothing sent', AMBER);
         return Promise.resolve();
     }
     busy = card;
@@ -244,7 +248,7 @@ function run(card, label, fn) {
 }
 
 function setMap(card, n) {
-    if (dmeOk !== true) { say(card, 'DME not confirmed online · wait for status check', AMBER); return Promise.resolve(); }
+    if (!dmeFresh()) { say(card, 'DME status missing or stale · wait for status check', AMBER); return Promise.resolve(); }
     const t = T[tuneOf(card)];
     // Only an exact, supported map number may reach the DME (reject fractions and coerced strings).
     if (!Number.isInteger(n) || n < 1 || n > t.slots) return Promise.resolve();
@@ -330,8 +334,8 @@ const PARTS = ['Hair', 'Label', 'Value', 'Sub', 'Seg'];      // every column's e
 /** a column of slots (engine map, burbles): what the DME last accepted; greyed with the reason without the tune */
 function slotCard(c, t, word, v, sel) {
     const none = t.ok === false;
-    const disconnected = dmeOk === false;
-    const waitingForDme = dmeOk !== true;
+    const disconnected = dmeOk === false || (dmeOk === true && !dmeFresh());
+    const waitingForDme = !dmeFresh();
     // A previous positive write response is historical, not evidence of the current map.
     // Do not leave a selected map highlighted while DME communication is lost.
     screens.set(`${c}Value`, { text: none ? '--' : disconnected ? 'MAP UNKNOWN' : v === null ? 'MAP --' : 'LAST MAP ' + v, color: none ? FAINT : disconnected ? AMBER : v === null ? DIM : TEXT })
@@ -368,7 +372,7 @@ function render() {
     if (!screens) return;
     const m = T.mhd;
     const chip = m.ok === false ? [['MHD not found', 'crit']]
-        : [[dmeOk === null ? 'DME not asked yet' : dmeOk ? 'DME answers' : 'DME not answering', dmeOk ? 'ok' : 'warn']];
+        : [[dmeOk === null ? 'DME not asked yet' : dmeFresh() ? 'DME answers' : 'DME offline or status stale', dmeFresh() ? 'ok' : 'warn']];
     // Two standalone pages; the first contains three controls. Navigation never writes to DME.
     STATES.forEach((name, i) => screens.set('dbpNav' + i, {
         sel: i, title: ['Live Adjustments', 'MHD Connect'][i],
