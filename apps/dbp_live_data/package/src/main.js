@@ -316,6 +316,8 @@ function nextRequest() {
         }
     }
     const fast = fastPids();
+    // No supported fast PIDs: never issue an empty request or send undefined as a PID.
+    if (!fast.length) return null;
     return { target: DME, pids: multi ? fast : [fast[obdCount % fast.length]] };
 }
 
@@ -355,6 +357,7 @@ const guard = createGuard();
 function obdTick() {
     if (!tasu || pending || Date.now() > activeUntil) return;
     const req = nextRequest();
+    if (!req || !req.pids.length) return;
     pending = Object.assign({ timer: setTimeout(() => finishObd({ err: 'timeout' }), OBD_TIMEOUT_MS) }, req);
     const g = guard.check(0x01, req.pids);
     if (!g.ok) { finishObd({ err: `blocked: ${g.why}` }); return; }
