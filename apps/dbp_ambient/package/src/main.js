@@ -131,15 +131,30 @@ function connect() {
     s.setEncoding('utf8');
     s.on('connect', () => { busy = false; sock = s; log('tool connected'); });
     s.on('data', (d) => {
+        if (sock !== s) return; // ignore late data from a superseded connection
         buf += d;
+        // Bound memory if a broken peer sends an unterminated JSON line.
+        if (buf.length > 256 * 1024 && buf.indexOf('\n') < 0) {
+            buf = '';
+            log('tool: oversized response discarded');
+            return;
+        }
         for (let n; (n = buf.indexOf('\n')) >= 0; buf = buf.slice(n + 1)) {
+            const line = buf.slice(0, n);
+            if (line.length > 256 * 1024) continue;
             let m;
-            try { m = JSON.parse(buf.slice(0, n)); } catch (e) { continue; }
-            if (m.state) { tool = m.state; render(); }
+            try { m = JSON.parse(line); } catch (e) { continue; }
+            if (m && m.state && typeof m.state === 'object') { tool = m.state; render(); }
         }
     });
     s.on('error', (e) => { if (!/ENOENT|ECONNREFUSED/.test(e.code)) log('tool:', e.message); });
-    s.on('close', () => { busy = false; sock = null; tool = null; pend = null; render(); setTimeout(connect, RETRY_MS); });
+    s.on('close', () => {
+        if (sock && sock !== s) return;
+        busy = false; sock = null; tool = null; pend = null;
+        if (sendTimer) { clearTimeout(sendTimer); sendTimer = null; }
+        render();
+        setTimeout(connect, RETRY_MS);
+    });
 }
 const send = (q) => { if (sock) sock.write(`${JSON.stringify(q)}\n`); };
 
