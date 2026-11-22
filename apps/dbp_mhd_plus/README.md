@@ -73,6 +73,14 @@ The [MHD Universal adapter](https://mhdtuning.com/pages/mhd-wireless-adapter/100
 
 **Current blocker:** no verified MGU hotspot-to-vehicle ENET route or documented MHD-compatible adapter discovery on this setup. This is a transport compatibility research task, not a UI/CI failure.
 
+## Observed vehicle test: MHD 5.44 on iPhone (2026-11-22)
+
+User-supplied MHD Flasher screenshots show **Connected**, ENET transport, ECU software identifiers and a successful read of DME fault-code information on a BMW X3 M. The report identifies MHD 5.44 and `OBD: UNI 3.86_3.25 ENET`. **Crucially, the user confirmed that an external MHD OBD WiFi adapter was plugged in for this test.** This validates the existing supported MHD-adapter diagnostic path only; it does **not** validate a connection through the MGU's built-in hotspot or the DBPerformance/Noahbg bridge.
+
+The user also reports that MHD does not connect without the OBD adapter. Treat that as a **reported negative adapterless test**, not a captured protocol trace or proof that a bridge is impossible. Never promote the screenshot's `Connected` label to a DBPerformance bridge success state.
+
+**Implementation gate:** Before writing any adapterless relay, obtain a documented/authorized MHD-compatible ENET discovery and diagnostic transport specification, plus a verified route from MGU WiFi clients to the vehicle diagnostic network. Noahbg's BM3-only status socket cannot satisfy either requirement. Do not add flashing writes or relax its allowlist based on this evidence. The first meaningful validation after transport implementation is a read-only DME identity/code query, with the external adapter physically unplugged.
+
 ## Packaging and safety boundary
 
 The deployed source tree is under `package/`, including `package/src/main.js` and `package/renderer/screens.json`. The sibling `src/` directory and `design/four-pages-DRAFT.json` are not evidence that those screens are packaged. A green GitHub Actions result validates offline structure and tests only, not a compiled MGU installation or real DME responses. MHD Connect reports the status of an optional BM3-only bridge; it does not establish an MHD connection.
