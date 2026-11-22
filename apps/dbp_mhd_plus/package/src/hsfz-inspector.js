@@ -13,7 +13,7 @@ function inspect(buffer) {
   if ((type === 1 || type === 2) && length < 2)
     return Object.freeze({valid:false,reason:'missing_addresses'});
   return Object.freeze({valid:true,type:type,payloadLength:length,
-    kind:type === 1 ? 'diagnostic_request' : type === 2 ? 'diagnostic_response' : 'control'});
+    kind:type === 1 ? 'diagnostic_request' : type === 2 ? 'transfer_acknowledgement' : 'control'});
 }
 function discoveryProbe(buffer) {
   return Buffer.isBuffer(buffer) && buffer.length === 6 &&
