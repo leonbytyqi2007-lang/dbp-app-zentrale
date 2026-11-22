@@ -14,7 +14,8 @@
     "src/map-catalog.js",
     "src/flash-selection.js",
     "src/phone-bridge-readiness.js",
-    "src/hsfz-inspector.js"
+    "src/hsfz-inspector.js",
+    "src/hsfz-stream-decoder.js"
   ],
   "sdk": [
     "oap-sdk/src/core/OnlineApp.js",
