@@ -7,7 +7,7 @@
     {
       "name": "engine",
       "kind": "gpu",
-      "title": "Live Data",
+      "title": "Live-Daten",
       "entry": true,
       "theme": "dbperformance",
       "bg": "#050607",
@@ -22,7 +22,7 @@
           "w": 245,
           "h": 724,
           "opts": {
-            "items": "Engine, Motordynamic\nDetails, Information\nSettings, Settings",
+            "items": "Motor, Motordynamik\nDetails, Informationen\nEinstellungen, Einstellungen",
             "sel": 0,
             "direction": "vertical",
             "panel": true,
@@ -39,7 +39,7 @@
           "w": 1489,
           "h": 280,
           "opts": {
-            "label": "Engine speed",
+            "label": "Motordrehzahl",
             "unit": "rpm",
             "min": 0,
             "max": 8000,
@@ -66,7 +66,7 @@
           "w": 1489,
           "h": 280,
           "opts": {
-            "label": "Boost",
+            "label": "Ladedruck",
             "unit": "bar",
             "min": 0,
             "max": 2.5,
@@ -288,7 +288,7 @@
             "w": 200,
             "h": 620,
             "opts": {
-              "items": "Engine, Motordynamic\nDetails, Information\nSettings, Settings",
+              "items": "Motor, Motordynamik\nDetails, Informationen\nEinstellungen, Einstellungen",
               "sel": 0,
               "direction": "vertical",
               "panel": true,
@@ -305,7 +305,7 @@
             "w": 1000,
             "h": 192,
             "opts": {
-              "label": "Engine speed",
+              "label": "Motordrehzahl",
               "unit": "rpm",
               "min": 0,
               "max": 8000,
@@ -332,7 +332,7 @@
             "w": 1000,
             "h": 192,
             "opts": {
-              "label": "Boost",
+              "label": "Ladedruck",
               "unit": "bar",
               "min": 0,
               "max": 2.5,
@@ -563,7 +563,7 @@
           "w": 245,
           "h": 724,
           "opts": {
-            "items": "Engine, Motordynamic\nDetails, Information\nSettings, Settings",
+            "items": "Motor, Motordynamik\nDetails, Informationen\nEinstellungen, Einstellungen",
             "sel": 1,
             "direction": "vertical",
             "panel": true,
@@ -617,7 +617,7 @@
             "w": 200,
             "h": 620,
             "opts": {
-              "items": "Engine, Motordynamic\nDetails, Information\nSettings, Settings",
+              "items": "Motor, Motordynamik\nDetails, Informationen\nEinstellungen, Einstellungen",
               "sel": 1,
               "direction": "vertical",
               "panel": true,
@@ -665,7 +665,7 @@
     {
       "name": "settings",
       "kind": "gpu",
-      "title": "Settings",
+      "title": "Einstellungen",
       "entry": false,
       "theme": "dbperformance",
       "bg": "#050607",
@@ -680,7 +680,7 @@
           "w": 245,
           "h": 724,
           "opts": {
-            "items": "Engine, Motordynamic\nDetails, Information\nSettings, Settings",
+            "items": "Motor, Motordynamik\nDetails, Informationen\nEinstellungen, Einstellungen",
             "sel": 2,
             "direction": "vertical",
             "panel": true,
@@ -714,7 +714,7 @@
           "w": 1234,
           "h": 120,
           "opts": {
-            "label": "Engine speed",
+            "label": "Motordrehzahl",
             "sub": "Red zone from 7200 rpm",
             "subColor": "",
             "icon": "Motordynamic",
@@ -742,7 +742,7 @@
           "w": 1234,
           "h": 120,
           "opts": {
-            "label": "Boost",
+            "label": "Ladedruck",
             "sub": "Red zone from 2.25 bar",
             "subColor": "",
             "icon": "MBoost",
@@ -982,7 +982,7 @@
             "w": 200,
             "h": 620,
             "opts": {
-              "items": "Engine, Motordynamic\nDetails, Information\nSettings, Settings",
+              "items": "Motor, Motordynamik\nDetails, Informationen\nEinstellungen, Einstellungen",
               "sel": 2,
               "direction": "vertical",
               "panel": true,
@@ -1016,7 +1016,7 @@
             "w": 790,
             "h": 128,
             "opts": {
-              "label": "Engine speed",
+              "label": "Motordrehzahl",
               "sub": "Red zone from 7200 rpm",
               "subColor": "",
               "icon": "Motordynamic",
@@ -1044,7 +1044,7 @@
             "w": 790,
             "h": 128,
             "opts": {
-              "label": "Boost",
+              "label": "Ladedruck",
               "sub": "Red zone from 2.25 bar",
               "subColor": "",
               "icon": "MBoost",
