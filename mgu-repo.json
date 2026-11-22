@@ -1,3 +1,4 @@
+
 {
   "schema": 1,
   "components": [
@@ -5,6 +6,12 @@
       "id": "dbp_live_data",
       "kind": "app",
       "path": "apps/dbp_live_data",
+      "build": "unit"
+    },
+    {
+      "id": "dbp_ambient",
+      "kind": "app",
+      "path": "apps/dbp_ambient",
       "build": "unit"
     }
   ]
