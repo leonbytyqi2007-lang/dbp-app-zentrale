@@ -336,7 +336,7 @@ function render() {
 // a choice tapped (o: the segments' opts, sel = the part tapped); render() sets sel back to what the DME accepted
 const CHOICES = {
     mapSeg: (i) => setMap('map', i + 1),
-    flapSeg: (i) => setFlap('flap', FLAPS[i]),
+    flapSeg: (i) => Number.isInteger(i) && i >= 0 && i < FLAPS.length ? setFlap('flap', FLAPS[i]) : Promise.resolve(),
     coolSeg: (i) => setCooling('cool', i === 0),
 };
 const navigationPage = (name) => {
