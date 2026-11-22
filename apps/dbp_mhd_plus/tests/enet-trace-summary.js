@@ -23,11 +23,13 @@ function analyze(records) {
         tcpRequestObserved: false, tcpResponseObserved: false,
         mhdIdentityVerified: false, ecuResponseVerified: false, flashingVerified: false };
     let pendingDiagnosticRequest = null;
+    let pendingSession = null;
     for (const r of records) {
         if (!r || typeof r !== 'object' || Array.isArray(r)) throw Error('invalid packet record');
         if (!['phone_to_car','car_to_phone'].includes(r.direction)) throw Error('invalid direction');
         if (!['udp','tcp'].includes(r.transport)) throw Error('invalid transport');
         if (!Number.isInteger(r.port) || r.port < 1 || r.port > 65535) throw Error('invalid port');
+        if (r.session !== undefined && (typeof r.session !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(r.session))) throw Error('invalid session');
         if (typeof r.bytes !== 'string' || r.bytes.length > MAX_PACKET_BYTES * 2 ||
             r.bytes.length % 2 || !/^[0-9a-fA-F]*$/.test(r.bytes)) throw Error('invalid hex bytes');
         if (r.transport === 'udp' && r.port === 6811) summary.udp6811++;
@@ -44,12 +46,15 @@ function analyze(records) {
                 // Match reply addressing in reverse; do not retain or report payloads.
                 const raw = Buffer.from(r.bytes, 'hex');
                 pendingDiagnosticRequest = [raw[6], raw[7]];
+                pendingSession = r.session === undefined ? null : r.session;
             }
             if (r.direction === 'car_to_phone' && frame.type === 2 && pendingDiagnosticRequest) {
                 const raw = Buffer.from(r.bytes, 'hex');
-                if (raw[6] === pendingDiagnosticRequest[1] && raw[7] === pendingDiagnosticRequest[0]) {
+                if (raw[6] === pendingDiagnosticRequest[1] && raw[7] === pendingDiagnosticRequest[0] &&
+                    (pendingSession === null || r.session === undefined || r.session === pendingSession)) {
                     summary.tcpResponseObserved = true;
                     pendingDiagnosticRequest = null;
+                    pendingSession = null;
                 }
             }
         }
