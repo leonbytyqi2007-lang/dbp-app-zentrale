@@ -135,6 +135,10 @@ jobs:
           }
           console.log('PASS: DBPerformance Navigation title in ' + locales.length + ' languages');
           NODE
+      - name: Verify branded RHMI page source and syntax
+        run: |
+          node --check dist/dbp-navigation-upstream/apps/robertn_waze_cluster/src/robertn_waze_cluster.js
+          grep -Fq "DBPerformance · " dist/dbp-navigation-upstream/apps/robertn_waze_cluster/src/robertn_waze_cluster.js
       - name: Build upstream source package
         working-directory: dist/dbp-navigation-upstream/apps/robertn_waze_cluster
         run: node tools/build.js
