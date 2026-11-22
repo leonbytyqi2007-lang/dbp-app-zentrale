@@ -33,7 +33,8 @@ function readStatus(options) {
     options = options || {};
     const socketPath = options.socketPath || DEFAULT_SOCKET;
     const transport = options.http || http;
-    const timeoutMs = options.timeoutMs || 2500;
+    const timeoutMs = Number.isFinite(options.timeoutMs) && options.timeoutMs > 0
+        ? options.timeoutMs : 2500;
     return new Promise((resolve, reject) => {
         let done = false;
         let req;
@@ -48,11 +49,13 @@ function readStatus(options) {
                 headers: { 'Accept': 'application/json' } }, res => {
                 if (res.statusCode !== 200) { res.resume(); finish(new Error('bridge status unavailable')); return; }
                 let data = '';
+                let receivedBytes = 0;
                 res.setEncoding('utf8');
                 res.on('data', chunk => {
-                    data += chunk;
-                    if (data.length > MAX_BYTES) {
-                        req.destroy(); finish(new Error('oversized bridge status'));
+                    receivedBytes += Buffer.byteLength(chunk, 'utf8');
+                    if (receivedBytes > MAX_BYTES) {
+                        finish(new Error('oversized bridge status'));
+                        req.destroy();
                     }
                 });
                 res.on('error', finish);
