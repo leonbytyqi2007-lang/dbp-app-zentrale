@@ -11,6 +11,18 @@ This is the planning scope, not a claim that all apps are installed or vehicle-t
 | DBP Fault Codes | Read DTCs, inspect details, optional clear | Clear requires explicit confirmation and supported diagnostic session |
 | DBP Navigation | Phone map in cluster, experimental HUD | Pinned Robert Nisipeanu upstream, source-only packaging; on-car test pending |
 
+## Verified upstream reuse and branding boundaries
+
+| App | Upstream / status | DBPerformance changes allowed next |
+| --- | --- | --- |
+| MHD+ Live Adjustments | IterioDev / cauliflowermossgrape existing TASU controls | Labels, M-colour accents, logo; preserve diagnostic behavior |
+| MHD Connect | Noahbg OBD Bridge 1.0.0: BM3-only, read-oriented diagnostic relay | Build separately verified MHD transport; never call BM3 status an MHD connection |
+| Ambient Light | IterioDev Ambient Light 1.4.3 | Replace temporary header and entry-point icons using `design/assets/dbperformance-logo.png`; retain comfort-service dependency |
+| Navigation | Robert Nisipeanu Maps on cluster; DBP prototype only | Branded frontend only after upstream interface/license review; no new native map streamer |
+| Live Data / Fault Codes | Workstreams present; vehicle tests pending | Brand existing UI, show only confirmed vehicle values and diagnostic results |
+
+**Branding checklist for every app:** retain original author/license notices, use the official DBPerformance logo source, OEM+ dark background, restrained silver labels and M blue/navy/red accents. Do not claim the asset is installed in a package until the actual icon file and entry-point reference are changed and tested.
+
 ## Next planned apps — research first
 | App | Intended scope | Prerequisites |
 | --- | --- | --- |
