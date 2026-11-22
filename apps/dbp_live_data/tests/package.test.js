@@ -34,3 +34,28 @@ test('Live Data retains native ID7 layouts and telemetry controls', () => {
     assert(names.has(name), 'Missing ID7 telemetry component: ' + name);
   }
 });
+
+test('Live Data details never display fake sample diagnostics before first update', () => {
+  const details = json('package/renderer/screens.json').screens.find(screen => screen.name === 'details');
+  assert(details);
+  for (const components of [details.components, details.id7.components]) {
+    const field = components.find(component => component.name === 'details');
+    assert(field && field.opts.text.includes('Waiting for vehicle readings'));
+    assert(!field.opts.text.includes('RPM 5200'), 'Remove static simulated telemetry');
+  }
+});
+
+test('Live Data retains upstream credit in both UI layouts', () => {
+  const screens = json('package/renderer/screens.json').screens;
+  for (const screen of screens) {
+    for (const components of [screen.components, screen.id7.components]) {
+      for (const item of components) {
+        if (item.name.endsWith('Credit')) {
+          assert.match(item.opts.text, /DBPerformance/);
+          assert.match(item.opts.text, /IterioDev/);
+          assert.match(item.opts.text, /RobertNisipeanu/);
+        }
+      }
+    }
+  }
+});
