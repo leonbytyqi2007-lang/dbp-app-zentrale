@@ -98,6 +98,9 @@ jobs:
       - name: Validate prototype RHMI host state contracts
         run: python3 -m unittest discover -s tools/tests -p test_id7_host_contracts.py -v
 
+      - name: Test ID7 prototype startup lifecycle
+        run: node --test tools/tests/id7-prototype-runtime.test.js
+
       - name: Stage branded ID7 prototype source assets
         run: |
           node tools/build-id7-prototype-assets.js /tmp/dbp-id7-prototype-assets
