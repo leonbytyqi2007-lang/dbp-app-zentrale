@@ -29,7 +29,7 @@ for(const [i,s] of screens.entries()){
   assert.strictEqual(nav.opts.tabs.split(',').length,2);
 }
 for(const name of ['mapSeg','flapSeg','coolSeg']) assert(screens[0].components.some(c=>c.name===name));
-assert(!screens.find(s=>s.name==='connect').components.some(c=>c.gpu==='teleSeg'));
+assert(screens.find(s=>s.name==='connect').components.filter(c=>c.gpu==='teleSeg').every(c=>c.name==='flashStepSeg'), 'only informational segment navigation is allowed on flashing page');
 const live=screens.find(s=>s.name==='mapswitch');
 const connect=screens.find(s=>s.name==='connect');
 for(const name of ['mapValue','mapSub','mapSeg','flapValue','flapSub','flapSeg','coolValue','coolSub','coolSeg']){
