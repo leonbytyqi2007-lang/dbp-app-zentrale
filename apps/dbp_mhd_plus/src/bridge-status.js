@@ -25,8 +25,8 @@ function checkStatus(value) {
         version: clean(value.version, 16),
         state: clean(value.state, 48),
         enabled: value.enabled,
-        hotspotReady: typeof value.address === 'string' && value.address.length > 0 && value.enabled,
-        clientConnected: value.clientConnected === true && value.enabled,
+        hotspotReady: typeof value.address === 'string' && value.address.trim().length > 0 && value.enabled && value.state === 'running',
+        clientConnected: value.clientConnected === true && value.enabled && value.state === 'running',
         // Source release 1.0.0 supports BM3 read protocol only; never label as MHD.
         mhdCompatible: false,
         canFlash: false
