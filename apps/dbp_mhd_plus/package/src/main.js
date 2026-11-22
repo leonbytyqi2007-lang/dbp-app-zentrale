@@ -227,6 +227,12 @@ function say(card, text, color) { msgs[card] = { text, color, at: Date.now() }; 
 /** One command at a time; the card's line shows what the DME said, or why nothing was sent */
 function run(card, label, fn) {
     if (busy || !diag) { if (!diag) say(card, 'No diagnostic link yet', AMBER); return Promise.resolve(); }
+    // A proxy being attached does not prove the ECU is responding.
+    // Refuse all write requests until a successful diagnostic read has completed.
+    if (dmeOk !== true) {
+        say(card, 'Waiting for a successful DME status check · nothing sent', AMBER);
+        return Promise.resolve();
+    }
     busy = card;
     say(card, `Sending ${label}...`, DIM);
     return Promise.resolve().then(fn)
@@ -235,7 +241,7 @@ function run(card, label, fn) {
 }
 
 function setMap(card, n) {
-    if (dmeOk === false) { say(card, 'DME offline · wait for a successful status check', AMBER); return Promise.resolve(); }
+    if (dmeOk !== true) { say(card, 'DME not confirmed online · wait for status check', AMBER); return Promise.resolve(); }
     const t = T[tuneOf(card)];
     // Only an exact, supported map number may reach the DME (reject fractions and coerced strings).
     if (!Number.isInteger(n) || n < 1 || n > t.slots) return Promise.resolve();
@@ -315,6 +321,7 @@ const PARTS = ['Hair', 'Label', 'Value', 'Sub', 'Seg'];      // every column's e
 function slotCard(c, t, word, v, sel) {
     const none = t.ok === false;
     const disconnected = dmeOk === false;
+    const waitingForDme = dmeOk !== true;
     // A previous positive write response is historical, not evidence of the current map.
     // Do not leave a selected map highlighted while DME communication is lost.
     screens.set(`${c}Value`, { text: none ? '--' : disconnected ? 'MAP UNKNOWN' : v === null ? 'MAP --' : 'LAST MAP ' + v, color: none ? FAINT : disconnected ? AMBER : v === null ? DIM : TEXT })
@@ -322,7 +329,7 @@ function slotCard(c, t, word, v, sel) {
             : disconnected ? { text: 'DME not responding · previous map request not current status', color: AMBER }
             : line(c, v === null ? `Tap a ${word.toLowerCase()}: sends a change request` : 'Last DME-acknowledged request · active map unverified', v === null ? DIM : AMBER))
         .set(`${c}Note`, { hidden: tuneOf(c) !== tune || none })
-        .set(`${c}Seg`, { sel: none || disconnected || v === null ? -1 : sel, disabled: !!busy || none || disconnected });
+        .set(`${c}Seg`, { sel: none || disconnected || v === null ? -1 : sel, disabled: !!busy || none || waitingForDme });
 }
 
 /** the flap (any speed): where the DME drives it, our override's countdown while it runs */
