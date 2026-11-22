@@ -1,0 +1,73 @@
+'use strict';
+/**
+ * DBPerformance diagnostic-bridge *status observer*, for Noahbg OBD Bridge 1.0.0.
+ * GET /status on its documented, local Unix control socket ONLY. No vehicle
+ * frames, no HTTP listener, no enable/probe/flash requests, no modifications to
+ * Noahbg's service. This cannot establish MHD client compatibility.
+ * Target: Node 8+ (BMW ID7 runtime); exported for offline loopback tests.
+ */
+const http = require('http');
+const DEFAULT_SOCKET = '/run/mgu-obd-adapter/control.sock';
+const MAX_BYTES = 16384;
+
+function clean(value, size) {
+    return typeof value === 'string' ? value.replace(/[^a-zA-Z0-9_. -]/g, '').slice(0, size || 60) : '';
+}
+function checkStatus(value) {
+    if (!value || typeof value !== 'object' || Array.isArray(value) || typeof value.version !== 'string' ||
+        typeof value.state !== 'string' || typeof value.enabled !== 'boolean')
+        throw new Error('invalid bridge status response');
+    return {
+        installed: true,
+        version: clean(value.version, 16),
+        state: clean(value.state, 48),
+        enabled: value.enabled,
+        hotspotReady: !!value.address && value.enabled,
+        clientConnected: value.clientConnected === true,
+        // Source release 1.0.0 supports BM3 read protocol only; never label as MHD.
+        mhdCompatible: false,
+        canFlash: false
+    };
+}
+function readStatus(options) {
+    options = options || {};
+    const socketPath = options.socketPath || DEFAULT_SOCKET;
+    const transport = options.http || http;
+    const timeoutMs = options.timeoutMs || 2500;
+    return new Promise((resolve, reject) => {
+        let done = false;
+        let req;
+        function finish(err, result) {
+            if (done) return;
+            done = true;
+            if (err) reject(err);
+            else resolve(result);
+        }
+        try {
+            req = transport.request({ socketPath, method: 'GET', path: '/status',
+                headers: { 'Accept': 'application/json' } }, res => {
+                if (res.statusCode !== 200) { res.resume(); finish(new Error('bridge status unavailable')); return; }
+                let data = '';
+                res.setEncoding('utf8');
+                res.on('data', chunk => {
+                    data += chunk;
+                    if (data.length > MAX_BYTES) {
+                        req.destroy(); finish(new Error('oversized bridge status'));
+                    }
+                });
+                res.on('error', finish);
+                res.on('end', () => {
+                    if (done) return;
+                    try { finish(null, checkStatus(JSON.parse(data))); }
+                    catch (e) { finish(e); }
+                });
+            });
+            req.on('error', finish);
+            req.setTimeout(timeoutMs, () => {
+                req.destroy(); finish(new Error('bridge status timeout'));
+            });
+            req.end();
+        } catch (e) { finish(e); }
+    });
+}
+module.exports = { DEFAULT_SOCKET, checkStatus, readStatus };

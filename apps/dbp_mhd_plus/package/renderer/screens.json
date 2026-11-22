@@ -1,0 +1,567 @@
+{
+  "design": {
+    "w": 2880,
+    "h": 960
+  },
+  "screens": [
+    {
+      "name": "mapswitch",
+      "kind": "gpu",
+      "title": "MapSwitch",
+      "entry": true,
+      "bg": "#000000",
+      "bgArea": "app",
+      "components": [
+        {
+          "name": "dbpNav0",
+          "rtype": "gpu",
+          "gpu": "teleShell",
+          "x": 0,
+          "y": 76,
+          "w": 2880,
+          "h": 172,
+          "opts": {
+            "app": "DBPerformance",
+            "icon": "engineGear",
+            "tabs": "MapSwitch, Valves, Cooling, MHD Connect",
+            "sel": 0,
+            "chips": [
+              [
+                "DME not asked yet",
+                "warn"
+              ]
+            ],
+            "title": "MapSwitch",
+            "sub": "DBPerformance MHD+ \u00b7 iDrive 7",
+            "back": false,
+            "credit": "MHD Live Adjustments based on IterioDev (MIT)",
+            "hu": "id7"
+          }
+        },
+        {
+          "name": "mapHair",
+          "rtype": "gpu",
+          "gpu": "rect",
+          "x": 40,
+          "y": 248,
+          "w": 900,
+          "h": 2,
+          "opts": {
+            "color": "#22272f",
+            "radius": 0
+          }
+        },
+        {
+          "name": "mapLabel",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 40,
+          "y": 273,
+          "w": 900,
+          "h": 31,
+          "opts": {
+            "text": "ENGINE MAP",
+            "size": 24,
+            "font": "bold",
+            "spacing": 2,
+            "align": "left",
+            "color": "#8b9099",
+            "wrap": false
+          }
+        },
+        {
+          "name": "mapValue",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 40,
+          "y": 340,
+          "w": 900,
+          "h": 160,
+          "opts": {
+            "text": "--",
+            "size": 160,
+            "font": "bold",
+            "align": "left",
+            "color": "#f2f2f2",
+            "wrap": false
+          }
+        },
+        {
+          "name": "mapSub",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 40,
+          "y": 501,
+          "w": 900,
+          "h": 31,
+          "opts": {
+            "text": "Not read / not requested yet",
+            "size": 24,
+            "font": "label",
+            "align": "left",
+            "color": "#5bd68a",
+            "wrap": false
+          }
+        },
+        {
+          "name": "mapNote",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 40,
+          "y": 547,
+          "w": 900,
+          "h": 62,
+          "opts": {
+            "text": "The engine light may flash while the map changes, that is normal",
+            "size": 24,
+            "font": "label",
+            "align": "left",
+            "color": "#8b9099",
+            "wrap": true
+          }
+        },
+        {
+          "name": "mapSeg",
+          "rtype": "gpu",
+          "gpu": "teleSeg",
+          "x": 40,
+          "y": 720,
+          "w": 900,
+          "h": 96,
+          "opts": {
+            "items": "Map 1, Map 2, Map 3, Map 4",
+            "sel": -1,
+            "disabled": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "valves",
+      "kind": "gpu",
+      "title": "Valves Control",
+      "entry": false,
+      "bg": "#000000",
+      "bgArea": "app",
+      "components": [
+        {
+          "name": "dbpNav1",
+          "rtype": "gpu",
+          "gpu": "teleShell",
+          "x": 0,
+          "y": 76,
+          "w": 2880,
+          "h": 172,
+          "opts": {
+            "app": "DBPerformance",
+            "icon": "engineGear",
+            "tabs": "MapSwitch, Valves, Cooling, MHD Connect",
+            "sel": 1,
+            "chips": [
+              [
+                "DME not asked yet",
+                "warn"
+              ]
+            ],
+            "title": "Valves Control",
+            "sub": "DBPerformance MHD+ \u00b7 iDrive 7",
+            "back": false,
+            "credit": "MHD Live Adjustments based on IterioDev (MIT)",
+            "hu": "id7"
+          }
+        },
+        {
+          "name": "flapHair",
+          "rtype": "gpu",
+          "gpu": "rect",
+          "x": 40,
+          "y": 248,
+          "w": 900,
+          "h": 2,
+          "opts": {
+            "color": "#22272f",
+            "radius": 0
+          }
+        },
+        {
+          "name": "flapLabel",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 40,
+          "y": 273,
+          "w": 900,
+          "h": 31,
+          "opts": {
+            "text": "EXHAUST FLAP",
+            "size": 24,
+            "font": "bold",
+            "spacing": 2,
+            "align": "left",
+            "color": "#8b9099",
+            "wrap": false
+          }
+        },
+        {
+          "name": "flapValue",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 40,
+          "y": 340,
+          "w": 900,
+          "h": 160,
+          "opts": {
+            "text": "--",
+            "size": 160,
+            "font": "bold",
+            "align": "left",
+            "color": "#ffb020",
+            "wrap": false
+          }
+        },
+        {
+          "name": "flapSub",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 40,
+          "y": 501,
+          "w": 900,
+          "h": 31,
+          "opts": {
+            "text": "Not read / not requested yet",
+            "size": 24,
+            "font": "label",
+            "align": "left",
+            "color": "#5bd68a",
+            "wrap": false
+          }
+        },
+        {
+          "name": "flapSeg",
+          "rtype": "gpu",
+          "gpu": "teleSeg",
+          "x": 40,
+          "y": 720,
+          "w": 900,
+          "h": 96,
+          "opts": {
+            "items": "Open, Close, OEM",
+            "sel": -1,
+            "disabled": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "cooling",
+      "kind": "gpu",
+      "title": "Max Cooling",
+      "entry": false,
+      "bg": "#000000",
+      "bgArea": "app",
+      "components": [
+        {
+          "name": "dbpNav2",
+          "rtype": "gpu",
+          "gpu": "teleShell",
+          "x": 0,
+          "y": 76,
+          "w": 2880,
+          "h": 172,
+          "opts": {
+            "app": "DBPerformance",
+            "icon": "engineGear",
+            "tabs": "MapSwitch, Valves, Cooling, MHD Connect",
+            "sel": 2,
+            "chips": [
+              [
+                "DME not asked yet",
+                "warn"
+              ]
+            ],
+            "title": "Max Cooling",
+            "sub": "DBPerformance MHD+ \u00b7 iDrive 7",
+            "back": false,
+            "credit": "MHD Live Adjustments based on IterioDev (MIT)",
+            "hu": "id7"
+          }
+        },
+        {
+          "name": "coolHair",
+          "rtype": "gpu",
+          "gpu": "rect",
+          "x": 40,
+          "y": 248,
+          "w": 900,
+          "h": 2,
+          "opts": {
+            "color": "#22272f",
+            "radius": 0
+          }
+        },
+        {
+          "name": "coolLabel",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 40,
+          "y": 273,
+          "w": 900,
+          "h": 31,
+          "opts": {
+            "text": "MAX COOLING",
+            "size": 24,
+            "font": "bold",
+            "spacing": 2,
+            "align": "left",
+            "color": "#8b9099",
+            "wrap": false
+          }
+        },
+        {
+          "name": "coolValue",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 40,
+          "y": 340,
+          "w": 900,
+          "h": 160,
+          "opts": {
+            "text": "--",
+            "size": 160,
+            "font": "bold",
+            "align": "left",
+            "color": "#ffb020",
+            "wrap": false
+          }
+        },
+        {
+          "name": "coolSub",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 40,
+          "y": 501,
+          "w": 900,
+          "h": 31,
+          "opts": {
+            "text": "Not read / not requested yet",
+            "size": 24,
+            "font": "label",
+            "align": "left",
+            "color": "#5bd68a",
+            "wrap": false
+          }
+        },
+        {
+          "name": "coolNote",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 40,
+          "y": 547,
+          "w": 900,
+          "h": 62,
+          "opts": {
+            "text": "Fans and pump at full, engine above 500 rpm",
+            "size": 24,
+            "font": "label",
+            "align": "left",
+            "color": "#8b9099",
+            "wrap": true
+          }
+        },
+        {
+          "name": "coolSeg",
+          "rtype": "gpu",
+          "gpu": "teleSeg",
+          "x": 40,
+          "y": 720,
+          "w": 900,
+          "h": 96,
+          "opts": {
+            "items": "On, Off",
+            "sel": -1,
+            "disabled": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "connect",
+      "kind": "gpu",
+      "title": "MHD Connect",
+      "entry": false,
+      "bg": "#000000",
+      "bgArea": "app",
+      "components": [
+        {
+          "name": "dbpNav3",
+          "rtype": "gpu",
+          "gpu": "teleShell",
+          "x": 0,
+          "y": 76,
+          "w": 2880,
+          "h": 172,
+          "opts": {
+            "app": "DBPerformance",
+            "icon": "engineGear",
+            "tabs": "MapSwitch, Valves, Cooling, MHD Connect",
+            "sel": 3,
+            "chips": [
+              [
+                "DME not asked yet",
+                "warn"
+              ]
+            ],
+            "title": "MHD Connect",
+            "sub": "DBPerformance MHD+ \u00b7 iDrive 7",
+            "back": false,
+            "credit": "MHD Live Adjustments based on IterioDev (MIT)",
+            "hu": "id7"
+          }
+        },
+        {
+          "name": "bridge0Label",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 40,
+          "y": 280,
+          "w": 870,
+          "h": 42,
+          "opts": {
+            "text": "CONNECTION",
+            "size": 25,
+            "font": "bold",
+            "color": "#8b9099",
+            "wrap": false
+          }
+        },
+        {
+          "name": "bridge0Value",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 40,
+          "y": 350,
+          "w": 870,
+          "h": 100,
+          "opts": {
+            "text": "UNAVAILABLE",
+            "size": 57,
+            "font": "bold",
+            "color": "#f2f2f2",
+            "wrap": false
+          }
+        },
+        {
+          "name": "bridge0Sub",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 40,
+          "y": 475,
+          "w": 870,
+          "h": 75,
+          "opts": {
+            "text": "No verified MHD connection over the vehicle hotspot",
+            "size": 24,
+            "font": "label",
+            "color": "#8b9099",
+            "wrap": true
+          }
+        },
+        {
+          "name": "bridge1Label",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 980,
+          "y": 280,
+          "w": 870,
+          "h": 42,
+          "opts": {
+            "text": "MHD STATUS",
+            "size": 25,
+            "font": "bold",
+            "color": "#8b9099",
+            "wrap": false
+          }
+        },
+        {
+          "name": "bridge1Value",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 980,
+          "y": 350,
+          "w": 870,
+          "h": 100,
+          "opts": {
+            "text": "UNVERIFIED",
+            "size": 57,
+            "font": "bold",
+            "color": "#f2f2f2",
+            "wrap": false
+          }
+        },
+        {
+          "name": "bridge1Sub",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 980,
+          "y": 475,
+          "w": 870,
+          "h": 75,
+          "opts": {
+            "text": "Noahbg Bridge v1.0.0 supports BM3 diagnostics only",
+            "size": 24,
+            "font": "label",
+            "color": "#8b9099",
+            "wrap": true
+          }
+        },
+        {
+          "name": "bridge2Label",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 1920,
+          "y": 280,
+          "w": 870,
+          "h": 42,
+          "opts": {
+            "text": "FLASHING",
+            "size": 25,
+            "font": "bold",
+            "color": "#8b9099",
+            "wrap": false
+          }
+        },
+        {
+          "name": "bridge2Value",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 1920,
+          "y": 350,
+          "w": 870,
+          "h": 100,
+          "opts": {
+            "text": "DISABLED",
+            "size": 57,
+            "font": "bold",
+            "color": "#f2f2f2",
+            "wrap": false
+          }
+        },
+        {
+          "name": "bridge2Sub",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 1920,
+          "y": 475,
+          "w": 870,
+          "h": 75,
+          "opts": {
+            "text": "No ECU flashing capability in this version",
+            "size": 24,
+            "font": "label",
+            "color": "#8b9099",
+            "wrap": true
+          }
+        }
+      ]
+    }
+  ]
+}

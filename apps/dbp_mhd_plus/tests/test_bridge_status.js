@@ -1,0 +1,42 @@
+'use strict';
+const assert = require('assert');
+const fs = require('fs');
+const http = require('http');
+const os = require('os');
+const path = require('path');
+const bridge = require('../src/bridge-status');
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dbp-bridge-'));
+const socket = path.join(dir, 'mock.sock');
+let mode = 'ok';
+const server = http.createServer((req, res) => {
+    assert.strictEqual(req.method, 'GET');
+    assert.strictEqual(req.url, '/status');
+    if (mode === 'httpError') { res.writeHead(503); res.end('{}'); return; }
+    if (mode === 'badJson') { res.end('not json'); return; }
+    if (mode === 'tooLarge') { res.end('x'.repeat(20000)); return; }
+    res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify({ version: '1.0.0', state: 'listening_unverified', enabled: true,
+        address: '192.0.2.2:6801', clientConnected: mode === 'connected' }));
+});
+(async () => {
+    try {
+        await new Promise((resolve, reject) => server.listen(socket, e => e ? reject(e) : resolve()));
+        let st = await bridge.readStatus({socketPath:socket});
+        assert.strictEqual(st.installed, true);
+        assert.strictEqual(st.hotspotReady, true);
+        assert.strictEqual(st.mhdCompatible, false);
+        assert.strictEqual(st.canFlash, false);
+        mode = 'connected'; st = await bridge.readStatus({socketPath:socket});
+        assert.strictEqual(st.clientConnected, true);
+        assert.strictEqual(st.mhdCompatible, false);
+        for (const m of ['httpError', 'badJson', 'tooLarge']) {
+            mode = m;
+            await assert.rejects(bridge.readStatus({socketPath:socket}));
+        }
+        await assert.rejects(bridge.readStatus({socketPath:path.join(dir,'missing.sock')}));
+        console.log('PASS: read-only status, connected client, BM3-only limitations, failure handling');
+    } finally {
+        await new Promise(resolve => server.close(resolve));
+        fs.rmSync ? fs.rmSync(dir,{recursive:true,force:true}) : fs.rmdirSync(dir,{recursive:true});
+    }
+})().catch(e => { console.error(e); process.exitCode=1; server.close(); });
