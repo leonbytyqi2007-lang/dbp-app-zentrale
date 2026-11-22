@@ -20,6 +20,7 @@ function analyze(records) {
     const summary = { observed: records.length, discoveryProbes: 0, hsfzFrames: 0,
         invalidFrames: 0, unknownFrames: 0, udp6811: 0, tcp6801: 0,
         discoveryObserved: false, tcpTransportObserved: false,
+        tcpRequestObserved: false, tcpResponseObserved: false,
         mhdIdentityVerified: false, ecuResponseVerified: false, flashingVerified: false };
     for (const r of records) {
         if (!r || typeof r !== 'object' || Array.isArray(r)) throw Error('invalid packet record');
@@ -33,12 +34,17 @@ function analyze(records) {
         const frame = classifyDatagram(Buffer.from(r.bytes, 'hex'));
         if (frame.kind === 'ENET_DISCOVERY_PROBE' && r.transport === 'udp' &&
             r.port === 6811 && r.direction === 'phone_to_car') summary.discoveryProbes++;
-        else if (frame.kind === 'HSFZ_FRAME' && r.transport === 'tcp' && r.port === 6801) summary.hsfzFrames++;
+        else if (frame.kind === 'HSFZ_FRAME' && r.transport === 'tcp' && r.port === 6801) {
+            summary.hsfzFrames++;
+            if (r.direction === 'phone_to_car') summary.tcpRequestObserved = true;
+            if (r.direction === 'car_to_phone') summary.tcpResponseObserved = true;
+        }
         else if (frame.kind.startsWith('INVALID_')) summary.invalidFrames++;
         else summary.unknownFrames++;
     }
     summary.discoveryObserved = summary.discoveryProbes > 0;
-    summary.tcpTransportObserved = summary.hsfzFrames > 0;
+    // A one-way packet is not evidence of an established bidirectional transport.
+    summary.tcpTransportObserved = summary.tcpRequestObserved && summary.tcpResponseObserved;
     return summary;
 }
 if (require.main === module) {
