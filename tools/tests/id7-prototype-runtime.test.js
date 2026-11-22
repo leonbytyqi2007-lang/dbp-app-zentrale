@@ -6,7 +6,7 @@ const {createPrototypeRuntime}=require('../id7-prototype-runtime');
 for(const [appId,state] of [['dbp_seats','seats'],['dbp_drive_recorder','recorder']]){
  test(appId+' startup uses ID7 host, read-only adapter and disconnect lifecycle',()=>{
   let options,screen,adapter,exposed,connected=0,disconnected=0,closed=0;
-  class GPU {connect(){connected++}disconnect(){disconnected++}}
+  class GPU {connect(){connected++}close(){disconnected++}}
   class Screen {constructor(gpu,design,opts){screen=this;assert.equal(opts.view,'id7');assert.equal(design.screens[0].name,state);this.events={}}on(n,cb){this.events[n]=cb}}
   const rhmi={closeState:()=>{closed++;return Promise.resolve()}};
   const host={id:1};
