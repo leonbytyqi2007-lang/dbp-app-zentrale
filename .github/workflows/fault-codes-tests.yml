@@ -22,4 +22,4 @@ jobs:
         with:
           node-version: '22'
       - name: Run DTC decoding tests
-        run: node --test apps/dbp_fault_codes/dtc.test.js
+        run: node --test apps/dbp_fault_codes/*.test.js
