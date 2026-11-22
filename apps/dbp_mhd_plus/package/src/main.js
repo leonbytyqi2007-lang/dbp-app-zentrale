@@ -173,8 +173,11 @@ function readFlap() {
         if (r.kind) { log('flap: no regulated flap job (22 651E', nrcText(u), '), using the plain one'); flapKind = r.kind; return readFlap(); }
         if (r.none) { flapFound = false; flapPct = null; }
         if (r.pct !== undefined) { flapPct = r.pct; flapFound = true; if (!flapKind) log('flap: regulated (22 651E)'); flapKind = kind; }
-        return !!u;
-    }, () => false);
+        // A negative or unsupported flap reply does not establish a healthy DME.
+        // Only a decoded flap position counts as a successful status read.
+        if (r.pct === undefined) flapPct = null;
+        return r.pct !== undefined;
+    }, () => { flapPct = null; return false; });
 }
 
 function invalidateDmeReadings() {
