@@ -15,6 +15,14 @@ const { classifyDatagram } = require('./enet-evidence');
 const MAX_INPUT_BYTES = 256 * 1024;
 const MAX_RECORDS = 512;
 const MAX_PACKET_BYTES = 4096;
+function isValidDiscoveryReply(raw) {
+    // Mirrors Noah's BMWVIN marker and 17-character VIN syntax; never return the VIN.
+    const marker = Buffer.from('BMWVIN', 'ascii');
+    const offset = raw.indexOf(marker, 6);
+    if (offset < 0 || offset + marker.length + 17 > raw.length) return false;
+    const vin = raw.toString('ascii', offset + marker.length, offset + marker.length + 17);
+    return /^[A-HJ-NPR-Z0-9]{17}$/.test(vin);
+}
 function analyze(records) {
     if (!Array.isArray(records) || records.length > MAX_RECORDS) throw Error('expected <=512 packet records');
     const summary = { observed: records.length, discoveryProbes: 0, hsfzFrames: 0,
@@ -38,8 +46,9 @@ function analyze(records) {
             r.port === 6811 && r.direction === 'phone_to_car') summary.discoveryProbes++;
         else if (frame.kind === 'HSFZ_FRAME' && frame.type === 0x11 &&
             r.transport === 'udp' && r.port === 6811 && r.direction === 'car_to_phone') {
-            // A structurally valid discovery response is not proof of MHD identity.
-            summary.discoveryReplyObserved = true;
+            // Require a preceding probe and valid BMWVIN marker; never disclose VIN.
+            if (summary.discoveryProbes > 0 && isValidDiscoveryReply(Buffer.from(r.bytes, 'hex')))
+                summary.discoveryReplyObserved = true;
         }
         else if (frame.kind === 'HSFZ_FRAME' && r.transport === 'tcp' && r.port === 6801) {
             summary.hsfzFrames++;
