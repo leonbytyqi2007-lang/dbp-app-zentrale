@@ -4,6 +4,7 @@
 const {createController} = require('./controller');
 const {bindRenderer} = require('./renderer-binding');
 const {decodeReports} = require('./report-intake');
+const {applySessionToController} = require('./session-screen-bridge');
 const STATES = Object.freeze(['overview','details']);
 function attachHost(screenApp, rhmiApp, hosts) {
   if (!screenApp || typeof screenApp.bindHosts !== 'function' || typeof screenApp.on !== 'function')
@@ -41,6 +42,8 @@ function attachHost(screenApp, rhmiApp, hosts) {
   return Object.freeze({
     updateResults: units => controller.updateResults(units),
     acceptReplies: reports => controller.updateResults(decodeReports(reports)),
+    // Only a completed, validated OBD-II scan may update the RHMI screen.
+    acceptDiagnosticSession: state => applySessionToController(controller, state),
     disconnect: () => controller.updateResults([]),
     state: () => controller.state(),
     states: STATES
