@@ -30,7 +30,7 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(len(self.catalog['apps']), len(json.loads((ROOT / 'mgu-repo.json').read_text())['components']))
         self.assertEqual({a['id'] for a in self.catalog['apps']},
                          {'dbp_live_data', 'dbp_ambient', 'dbp_fault_codes',
-                          'dbp_mhd_plus', 'dbp_navigation', 'dbp_service'})
+                          'dbp_mhd_plus', 'dbp_navigation', 'dbp_service', 'dbp_seats'})
         self.assertTrue(all(a['installable'] is False and a['vehicleTested'] is False
                             for a in self.catalog['apps']))
 
