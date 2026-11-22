@@ -13,7 +13,7 @@ function reply(address,vin) {
   return {sourceAddress:address,sourcePort:6811,data:data};
 }
 const base={explicitConsent:true,localAddress:'192.168.8.2',netmask:'255.255.255.0'};
-assert.throws(()=>mod.evaluateDiscovery(Object.assign({},base,{explicitConsent:false,replies:[]})),/consent/);
+assert.throws(()=>mod.evaluateDiscovery(Object.assign({},base,{explicitConsent:false,replies:[]})),/explicit offline discovery evaluation required/);
 assert.strictEqual(mod.sameSubnet('192.168.8.2','192.168.8.9','255.255.255.0'),true);
 assert.strictEqual(mod.sameSubnet('192.168.8.2','192.168.9.9','255.255.255.0'),false);
 assert.throws(()=>mod.sameSubnet('192.168.8.2','192.168.8.9','255.0.255.0'),/non-contiguous/);
