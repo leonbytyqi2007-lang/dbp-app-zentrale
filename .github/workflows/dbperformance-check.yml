@@ -1,0 +1,31 @@
+
+name: DBPerformance App Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  validate:
+    name: Check BMW Apps
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Check repository configuration
+        run: |
+          node -e "const fs=require('fs'); const repo=JSON.parse(fs.readFileSync('mgu-repo.json','utf8')); for(const app of repo.components){const dir=app.path; const config=JSON.parse(fs.readFileSync(dir+'/mgu-app.json','utf8')); const pkg=JSON.parse(fs.readFileSync(dir+'/'+config.tree+'/package.json','utf8')); if(config.id!==app.id || pkg.name!==app.id) throw Error('App ID mismatch: '+app.id); for(const mod of config.modules){if(!fs.existsSync(dir+'/'+config.tree+'/'+mod)) throw Error('Missing module: '+mod);} console.log('OK:',app.id);}"
+
+      - name: Check JavaScript syntax
+        run: |
+          find apps -type f -name '*.js' -print0 | xargs -0 -r -n1 node --check
