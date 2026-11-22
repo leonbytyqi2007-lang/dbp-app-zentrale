@@ -75,7 +75,7 @@ const interleavedWrongReply = analyze([
 assert.strictEqual(interleavedWrongReply.tcpTransportObserved, false, 'a response from the wrong session must not match');
 const discoveryRoundTrip = analyze([
     {direction:'phone_to_car',transport:'udp',port:6811,bytes:'000000000011'},
-    {direction:'car_to_phone',transport:'udp',port:6811,bytes:'000000000011'},
+    {direction:'car_to_phone',transport:'udp',port:6811,bytes:'00000001001100'},
 ]);
 assert.strictEqual(discoveryRoundTrip.discoveryObserved, true);
 assert.strictEqual(discoveryRoundTrip.discoveryReplyObserved, true);
