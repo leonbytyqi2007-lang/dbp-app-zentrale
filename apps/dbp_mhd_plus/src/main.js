@@ -50,6 +50,7 @@ const { createHost }                   = require('./online-host.js');
 const flap                             = require('./flap.js');
 const bridgeStatus                     = require('./bridge-status.js');
 const flashWorkflow = require('./flash-workflow.js').createFlashWorkflow();
+let flashInfoStep = 0; // informational navigation only; never triggers an ECU command
 
 const LOG = '[dbp_mhd_plus]';
 // One ID7 RHMI host state per visible page. Page changes never send DME commands.
@@ -332,12 +333,15 @@ function render() {
     screens.set('bridge1Sub', { text: 'Bridge v1.0.0 is BM3-only; client connection does not prove MHD', color: DIM });
     const flash = flashWorkflow.snapshot();
     screens.set('flashHeading', { text: 'FLASHING-WORKFLOW · ' + flash.status, color: CRIT });
-    screens.set('flashSteps', { text: '1 ECU: ' + (flash.ecu ? flash.ecu.id : 'FEHLT') +
-        '    2 MAP: ' + (flash.map ? flash.map.id : 'FEHLT') +
-        '    3 CHECK: ' + (flash.checks ? 'ERFASST' : 'OFFEN') +
-        '    4 FLASH: GESPERRT', color: DIM });
-    screens.set('flashSafety', { text: 'STATUS: GESPERRT · ' + flash.blockers.join(' · '), color: CRIT });
-    screens.set('flashHint', { text: 'Nur Anzeige. ECU-Erkennung, Map-Auswahl und Flashen erfordern eine autorisierte MHD-Schnittstelle.', color: DIM });
+    const flashInfo = [
+        ['ECU-IDENTIFIKATION', flash.ecu ? 'ECU: ' + flash.ecu.id : 'ECU noch nicht identifiziert · keine Flash-Verbindung'],
+        ['FLASH-MAP', flash.map ? 'Map: ' + flash.map.id : 'Keine kompatible Flash-Map verfügbar'],
+        ['SICHERHEITSPRÜFUNG', flash.checks ? 'Prüfstatus erfasst · Flashen weiterhin gesperrt' : 'Spannung, Zündung und ECU-Kompatibilität nicht bestätigt'],
+        ['FLASH-STATUS', 'GESPERRT · kein autorisierter MHD-Flash-Transport']
+    ][flashInfoStep];
+    screens.set('flashStepSeg', { sel: flashInfoStep, disabled: false });
+    screens.set('flashSafety', { text: flashInfo[0] + ' · ' + flashInfo[1], color: CRIT });
+    screens.set('flashHint', { text: 'Nur Anzeige · ' + flash.blockers.join(' · '), color: DIM });
     screens.set('bridge2Value', { text: 'FLASH DISABLED', color: CRIT });
     screens.set('bridge2Sub', { text: 'Read-only status integration. No programming requests.', color: DIM });
 }
@@ -355,6 +359,11 @@ const navigationPage = (name) => {
 function onChange(name, o) {
     const fn = CHOICES[name], sel = o && o.sel;   // read now: render() below sets sel back on this same object
     const target = navigationPage(name);
+    if (name === 'flashStepSeg') {
+        if (Number.isInteger(sel) && sel >= 0 && sel < 4) flashInfoStep = sel;
+        render();
+        return; // information tabs cannot dispatch diagnostic writes
+    }
     if (target && Number.isInteger(sel) && sel >= 0 && sel < STATES.length && (!screens.st || screens.st.name !== STATES[sel])) {
         // Navigate through the HMI host stack; never send ECU writes on page selection.
         showScreen(STATES[sel]);
