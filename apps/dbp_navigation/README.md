@@ -21,4 +21,4 @@
 5. No fixed vehicle model or tuning stage in UI. Follow the DBPerformance OEM+ design standard.
 
 ## Current status
-**Planning/integration documentation only.** No native upstream code copied, no installable DBPerformance navigation app, no changes to the vehicle, and no car/HUD validation. The upstream app can be installed separately following its own documentation.
+**Registered prototype in mgu-repo.json with a tested JavaScript control adapter.** No native upstream code copied, no installable DBPerformance navigation app, no changes to the vehicle, and no car/HUD validation. The upstream app can be installed separately following its own documentation.
