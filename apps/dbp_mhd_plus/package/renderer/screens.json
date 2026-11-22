@@ -9,7 +9,7 @@
       "kind": "gpu",
       "title": "Live Adjustments",
       "entry": true,
-      "bg": "#000000",
+      "bg": "#050607",
       "bgArea": "app",
       "components": [
         {
@@ -316,7 +316,7 @@
       "kind": "gpu",
       "title": "MHD Connect",
       "entry": false,
-      "bg": "#000000",
+      "bg": "#050607",
       "bgArea": "app",
       "components": [
         {
