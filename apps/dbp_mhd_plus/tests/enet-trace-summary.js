@@ -29,7 +29,8 @@ function analyze(records) {
         invalidFrames: 0, unknownFrames: 0, udp6811: 0, tcp6801: 0,
         discoveryObserved: false, discoveryReplyObserved: false, tcpTransportObserved: false,
         tcpRequestObserved: false, tcpResponseObserved: false,
-        mhdIdentityVerified: false, ecuResponseVerified: false, flashingVerified: false };
+        mhdIdentityVerified: false, ecuResponseVerified: false, flashingVerified: false,
+        evidenceStage: 'NO_DISCOVERY' };
     const pendingBySession = new Map();
     for (const r of records) {
         if (!r || typeof r !== 'object' || Array.isArray(r)) throw Error('invalid packet record');
@@ -78,6 +79,11 @@ function analyze(records) {
     summary.discoveryObserved = summary.discoveryProbes > 0;
     // An ordered request/reply is stronger evidence than arbitrary bidirectional frames.
     summary.tcpTransportObserved = summary.tcpRequestObserved && summary.tcpResponseObserved;
+    // Transport evidence only; never infer MHD identity or real ECU access.
+    if (summary.discoveryObserved) summary.evidenceStage = 'PROBE_ONLY';
+    if (summary.discoveryReplyObserved) summary.evidenceStage = 'DISCOVERY_REPLY_OBSERVED';
+    if (summary.discoveryReplyObserved && summary.tcpTransportObserved)
+        summary.evidenceStage = 'HSFZ_EXCHANGE_OBSERVED';
     return summary;
 }
 if (require.main === module) {
