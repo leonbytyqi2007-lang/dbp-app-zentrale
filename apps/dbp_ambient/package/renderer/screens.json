@@ -9,7 +9,7 @@
       "kind": "gpu",
       "title": "Ambient Light",
       "entry": true,
-      "bg": "#000000",
+      "bg": "#050607",
       "bgArea": "app",
       "components": [
         {
@@ -21,16 +21,16 @@
           "w": 2880,
           "h": 172,
           "opts": {
-            "app": "Ambient Light",
+            "app": "DBPerformance",
             "icon": "flash",
             "tabs": "Color, Drive modes",
             "sel": 0,
             "chips": "",
             "title": "Color",
-            "sub": "Tap a zone to give it its own color · All zones colors every zone",
+            "sub": "Ambient lighting · Colors and zones",
             "back": false,
-            "credit": "",
-            "hu": "id8"
+            "credit": "DBPerformance OEM+ · iDrive 7",
+            "hu": "id7"
           }
         },
         {
@@ -47,7 +47,7 @@
             "font": "bold",
             "spacing": 2,
             "align": "left",
-            "color": "#8b9099",
+            "color": "#A5AAB2",
             "wrap": false
           }
         },
@@ -297,7 +297,7 @@
             "font": "bold",
             "spacing": 2,
             "align": "left",
-            "color": "#8b9099",
+            "color": "#A5AAB2",
             "wrap": false
           }
         },
@@ -430,7 +430,7 @@
             "font": "bold",
             "spacing": 2,
             "align": "left",
-            "color": "#8b9099",
+            "color": "#A5AAB2",
             "wrap": false
           }
         },
@@ -583,7 +583,7 @@
             "font": "bold",
             "spacing": 2,
             "align": "left",
-            "color": "#8b9099",
+            "color": "#A5AAB2",
             "wrap": false
           }
         },
@@ -724,7 +724,7 @@
             "size": 24,
             "font": "label",
             "align": "left",
-            "color": "#8b9099",
+            "color": "#A5AAB2",
             "wrap": false
           }
         },
@@ -1530,7 +1530,7 @@
       "kind": "gpu",
       "title": "Ambient Light",
       "entry": false,
-      "bg": "#000000",
+      "bg": "#050607",
       "bgArea": "app",
       "components": [
         {
@@ -1542,16 +1542,16 @@
           "w": 2880,
           "h": 172,
           "opts": {
-            "app": "Ambient Light",
+            "app": "DBPerformance",
             "icon": "flash",
             "tabs": "Color, Drive modes",
             "sel": 1,
             "chips": "",
             "title": "Drive modes",
-            "sub": "A color for each drive mode, switched with it",
+            "sub": "Ambient lighting · Drive mode colors",
             "back": false,
-            "credit": "",
-            "hu": "id8"
+            "credit": "DBPerformance OEM+ · iDrive 7",
+            "hu": "id7"
           }
         },
         {
@@ -1568,7 +1568,7 @@
             "font": "bold",
             "spacing": 2,
             "align": "left",
-            "color": "#8b9099",
+            "color": "#A5AAB2",
             "wrap": false
           }
         },
@@ -1946,7 +1946,7 @@
             "font": "bold",
             "spacing": 2,
             "align": "left",
-            "color": "#8b9099",
+            "color": "#A5AAB2",
             "wrap": false
           }
         },
@@ -2191,7 +2191,7 @@
             "size": 24,
             "font": "label",
             "align": "left",
-            "color": "#8b9099",
+            "color": "#A5AAB2",
             "wrap": false
           }
         },
