@@ -19,6 +19,10 @@ function stage(destination) {
   for (const entry of requiredRuntime) {
     if (!fs.existsSync(path.join(sharedRenderer, entry))) throw new Error('Missing renderer runtime: ' + entry);
   }
+  const referenceRhmi = JSON.parse(fs.readFileSync(path.join(ROOT,
+    'apps/dbp_mhd_plus/package/rhmiData/uiDescriptions/ID7/uiDescription.json'), 'utf8'));
+  const referenceLogical = referenceRhmi.containers['1000'];
+  const referenceState = referenceRhmi.containers['3000'];
   const logo = fs.readFileSync(path.join(ROOT, 'design/assets/dbperformance-logo.png'));
   const digest = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
   for (const app of APPS) {
@@ -28,6 +32,16 @@ function stage(destination) {
     const screens = renderer.screens.map(s => s.name);
     const states = Object.values(rhmi.containers).filter(c => c.type === 'state').map(c => c.name);
     if (JSON.stringify(screens) !== JSON.stringify(states)) throw new Error('ID7 state mismatch: ' + app);
+    if (rhmi.schemaVersion !== referenceRhmi.schemaVersion ||
+        JSON.stringify(rhmi.containers['1000']) !== JSON.stringify(referenceLogical))
+      throw new Error('ID7 logical host contract differs from MHD+: ' + app);
+    const prototypeState = rhmi.containers['3000'];
+    if (!prototypeState || prototypeState.type !== referenceState.type ||
+        JSON.stringify(prototypeState.components) !== JSON.stringify(referenceState.components))
+      throw new Error('ID7 RHMI title/state contract differs from MHD+: ' + app);
+    if (renderer.screens.some(s => s.components.some(c =>
+      c.opts && (c.opts.onTap || c.opts.action || c.opts.command))))
+      throw new Error('Unexpected interactive vehicle action in read-only prototype: ' + app);
     const target = path.join(root, app);
     fs.mkdirSync(path.join(target, 'renderer'), {recursive:true});
     fs.mkdirSync(path.join(target, 'src'), {recursive:true});
@@ -63,6 +77,7 @@ function stage(destination) {
     fs.writeFileSync(path.join(target, 'SOURCE_ONLY.json'), JSON.stringify({
       app, hmi:'ID7', screens, canonicalLogoSha256:digest(logo),
       installable:false, rendererRuntimeStaged:true, readOnlyAdapterStaged:true,
+      rhmiStructureMatchesMhdReference:true,
       missing:['BMW OAP SDK donor','deployable OAP package manifest and runner','vehicle transport validation','hardware testing']
     }, null, 2) + '\n');
   }
