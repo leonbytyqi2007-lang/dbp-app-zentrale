@@ -54,7 +54,7 @@ jobs:
           checked = 0
           for script in sorted(root.glob('*.js')):
               content = script.read_text()
-              for relative in re.findall(r"""require\\(\\s*['"]([.][^'"]+)['"]\\s*\\)""", content):
+              for relative in re.findall(r"""require\(\s*['"]([.][^'"]+)['"]\s*\)""", content):
                   target = (script.parent / relative).resolve()
                   assert target.is_relative_to(root.resolve()), f'Unsafe local import: {relative}'
                   if target.suffix == '':
