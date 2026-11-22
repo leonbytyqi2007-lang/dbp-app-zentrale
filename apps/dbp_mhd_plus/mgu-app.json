@@ -18,7 +18,8 @@
     "src/hsfz-stream-decoder.js",
     "src/enet-session-simulator.js",
     "src/enet-discovery-simulator.js",
-    "src/enet-offline-coordinator.js"
+    "src/enet-offline-coordinator.js",
+    "src/enet-lease.js"
   ],
   "sdk": [
     "oap-sdk/src/core/OnlineApp.js",
