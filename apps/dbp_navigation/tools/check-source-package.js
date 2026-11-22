@@ -22,6 +22,13 @@ const rhmiMember='package/rhmiData/variantGroups/Common/texts/en_GB.json';
 if(!members.some(m=>m.replace(/^\.\//,'')===rhmiMember))throw Error('Missing English RHMI texts in archive');
 const rhmi=JSON.parse(cp.execFileSync('tar',['-xOzf',archive,rhmiMember],{encoding:'utf8'}));
 if(rhmi.SID_WOC_TITLE!=='DBPerformance Navigation')throw Error('Archived app title is not branded');
+const uiMember='package/rhmiData/uiDescriptions/ID7/uiDescription.json';
+const ui=JSON.parse(cp.execFileSync('tar',['-xOzf',archive,uiMember],{encoding:'utf8'}));
+const components=Object.values(ui.containers['1'].components);
+for(const [name,value] of [['wocHeadGeneral','DBPerformance · General'],['wocHeadHud','DBPerformance · HUD']]){
+  const item=components.find(x=>x.name===name);
+  if(!item||item.rows?.[0]?.Text?.value!==value)throw Error('Archived RHMI heading mismatch: '+name);
+}
 const packageJson=JSON.parse(fs.readFileSync(path.join(root,'package/package.json'),'utf8'));
 if(packageJson.name!==manifest.id||packageJson.version!==manifest.version)throw Error('Manifest/package identity mismatch');
 console.log('PASS: upstream Navigation source archive '+path.basename(archive)+' ('+members.length+' members)');
