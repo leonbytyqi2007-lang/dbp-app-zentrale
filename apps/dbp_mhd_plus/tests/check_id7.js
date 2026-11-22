@@ -28,6 +28,19 @@ for(const [i,s] of screens.entries()){
 }
 for(const name of ['mapSeg','flapSeg','coolSeg']) assert(screens[0].components.some(c=>c.name===name));
 assert(!screens.find(s=>s.name==='connect').components.some(c=>c.gpu==='teleSeg'));
+const live=screens.find(s=>s.name==='mapswitch');
+const connect=screens.find(s=>s.name==='connect');
+for(const name of ['mapValue','mapSub','mapSeg','flapValue','flapSub','flapSeg','coolValue','coolSub','coolSeg']){
+  assert(live.components.some(c=>c.name===name), 'missing live adjustment component: '+name);
+  assert(!connect.components.some(c=>c.name===name), 'vehicle command control must not appear on MHD Connect: '+name);
+}
+for(const screen of screens){
+  const nav=screen.components.find(c=>c.name==='dbpNav'+states.indexOf(screen.name));
+  assert.strictEqual(nav.opts.tabs,'Live Adjustments, MHD Connect','two-page navigation labels');
+}
+assert(main.includes("screens.st.name === 'connect') checkBridge(); else poll()"), 'connect page must use read-only bridge observer');
+assert(main.includes("FLASH DISABLED"), 'bridge page must not imply ECU flashing is supported');
+
 const manifest=get('mgu-app.json');
 manifest.modules.forEach(f=>assert(fs.existsSync(path.join(root,manifest.tree,f)),f));
 console.log('PASS: two ID7 host/screens, navigation, source modules and bridge safety labels');
