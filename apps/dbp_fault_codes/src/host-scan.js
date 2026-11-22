@@ -14,18 +14,29 @@ function createHostScan({ host, request, target = 0x12, timeoutMs = 5000, clock 
   if (typeof onProgress !== 'function') throw new TypeError('Invalid progress listener');
   let generation = 0;
   let connected = true;
+  let active = false;
   const scan = createFaultScan({
     request, target, timeoutMs, clock,
-    onProgress: event => { if (connected) onProgress(event); }
+    onProgress: event => {
+      if (connected) {
+        try { onProgress(event); } catch (_) { /* A UI listener cannot abort diagnostics. */ }
+      }
+    }
   });
   async function run() {
     if (!connected) throw new Error('Diagnostic host disconnected');
+    if (active) throw new Error('Diagnostic scan already running');
+    active = true;
     const current = generation;
-    const result = await scan.run();
-    if (connected && generation === current && result.status === 'ready') {
-      host.acceptDiagnosticSession(result);
+    try {
+      const result = await scan.run();
+      if (connected && generation === current && result.status === 'ready') {
+        host.acceptDiagnosticSession(result);
+      }
+      return result;
+    } finally {
+      active = false;
     }
-    return result;
   }
   function disconnect() {
     connected = false;
@@ -33,7 +44,7 @@ function createHostScan({ host, request, target = 0x12, timeoutMs = 5000, clock 
     host.disconnect();
   }
   function reconnect() {
-    if (scan.getProgress().status === 'loading') {
+    if (active) {
       throw new Error('Cannot reconnect during an active scan');
     }
     connected = true;
