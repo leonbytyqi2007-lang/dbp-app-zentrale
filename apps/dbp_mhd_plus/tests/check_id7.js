@@ -38,7 +38,7 @@ for(const name of ['mapValue','mapSub','mapSeg','flapValue','flapSub','flapSeg',
 }
 for(const screen of screens){
   const nav=screen.components.find(c=>c.name==='dbpNav'+states.indexOf(screen.name));
-  assert.strictEqual(nav.opts.tabs,i === 0 ? 'Live-Anpassungen, MHD Connect' : 'Live-Anpassungen, MHD Flashing','two-page navigation labels');
+  assert.strictEqual(nav.opts.tabs,'Live-Anpassungen, ' + (screen.name === 'connect' ? 'MHD Flashing' : 'MHD Connect'),'two-page navigation labels');
 }
 assert(main.includes("screens.st.name === 'connect') checkBridge(); else poll()"), 'connect page must use read-only bridge observer');
 assert(main.includes("FLASHEN DEAKTIVIERT"), 'bridge page must not imply ECU flashing is supported');
