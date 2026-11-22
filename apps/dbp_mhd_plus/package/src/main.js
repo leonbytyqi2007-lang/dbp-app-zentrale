@@ -136,9 +136,9 @@ const T = {
     mhd: { label: 'MHD', sub: 'Motorkennfeld, Abgasklappe und maximale Kühlung', cols: ['map', 'flap', 'cool'], slots: 4,
         none: 'Keine MHD-Map auf diesem Steuergerät erkannt. Zuerst eine Map mit MHD flashen.', ok: null, map: null, cooling: 'OFF',
         sendMap: (n) => sendMhd([0x01, n - 1]), sendCooling: (on) => sendMhd([0x03, on ? 0x01 : 0x00]) },
-    mgf: { label: 'MG Flasher', sub: 'Engine map, burbles, exhaust flap and max cooling · Custom Code 6.9 or later',
+    mgf: { label: 'MG Flasher', sub: 'Motorkennfeld, Schubknallen, Abgasklappe und maximale Kühlung · Custom Code ab 6.9',
         cols: ['mgMap', 'mgBurb', 'mgFlap', 'mgCool'], slots: 5, burbleSlots: 6,
-        none: 'No MG Flasher Custom Code on this DME', ok: null, map: null, burbles: null, cooling: 'OFF',
+        none: 'Kein MG Flasher Custom Code auf diesem Steuergerät', ok: null, map: null, burbles: null, cooling: 'OFF',
         sendMap: (n) => sendMgf(MGF.map, n - 1), sendCooling: (on) => sendMgf(MGF.cooling, on ? 1 : 0) },
 };
 const TUNES = Object.keys(T);
@@ -215,7 +215,7 @@ function sendMhd(data) {
         // Only explicit unsupported-service/subfunction codes mark MHD unavailable.
         // Busy, pending, invalid conditions and transient faults must remain retryable.
         if (u && u[0] === 0x7F && [0x11, 0x12].indexOf(u[2]) >= 0) T.mhd.ok = false;
-        if (u && u[0] === 0x7F) throw new Error('DME hat Anfrage abgelehnt (NRC ' + hex(u[2]) + ') · no change confirmed');
+        if (u && u[0] === 0x7F) throw new Error('DME hat Anfrage abgelehnt (NRC ' + hex(u[2]) + ') · Änderung nicht bestätigt');
         throw new Error('Keine passende DME-Bestätigung · Änderung nicht bestätigt');
     });
 }
@@ -230,7 +230,7 @@ function sendMgf(did, v, tries) {
             return new Promise((res) => setTimeout(res, MGF_BUSY_MS)).then(() => sendMgf(did, v, n + 1));
         }
         if (u && u[0] === 0x7F && NOT_NOW.indexOf(u[2]) < 0) T.mgf.ok = false;   // refused for good: no Custom Code
-        throw new Error(u && u[0] === 0x7F ? `Not available on this car (NRC ${hex(u[2])})` : 'Keine Antwort vom Steuergerät');
+        throw new Error(u && u[0] === 0x7F ? `Bei diesem Fahrzeug nicht verfügbar (NRC ${hex(u[2])})` : 'Keine Antwort vom Steuergerät');
     });
 }
 
@@ -270,7 +270,7 @@ function setMap(card, n) {
 function setBurbles(slot) {
     if (!(slot >= 0 && slot < T.mgf.burbleSlots)) return Promise.resolve();
     return run('mgBurb', `burble slot ${slot}`, () => sendMgf(MGF.burbles, slot)
-        .then(() => { T.mgf.burbles = slot; return `Slot ${slot} · accepted by the DME`; }));
+        .then(() => { T.mgf.burbles = slot; return `Slot ${slot} · von DME bestätigt`; }));
 }
 
 function setCooling(card, on) {
