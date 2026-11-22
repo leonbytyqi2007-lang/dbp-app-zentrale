@@ -42,4 +42,37 @@ function decodeDtcBytes(high, low) {
   return decodeDtc(code);
 }
 
-module.exports = { normalizeDtc, decodeDtc, decodeDtcBytes };
+
+/**
+ * Decode a complete, already-reassembled SAE J1979 Mode 03 payload.
+ * The first byte must be the positive response service 0x43.
+ * ISO-TP framing, ECU transport, and BMW proprietary faults are out of scope.
+ */
+function decodeStoredDtcResponse(payload) {
+  if (!Array.isArray(payload) && !(payload instanceof Uint8Array)) {
+    throw new TypeError('Expected an array of bytes');
+  }
+  const bytes = Array.from(payload);
+  if (!bytes.every(n => Number.isInteger(n) && n >= 0 && n <= 255)) {
+    throw new RangeError('Invalid byte in DTC response');
+  }
+  if (bytes[0] !== 0x43) {
+    throw new Error('Expected positive Mode 03 response (0x43)');
+  }
+  if ((bytes.length - 1) % 2 !== 0) {
+    throw new Error('Incomplete DTC byte pair');
+  }
+  const result = [];
+  const seen = new Set();
+  for (let i = 1; i < bytes.length; i += 2) {
+    if (bytes[i] === 0 && bytes[i + 1] === 0) continue;
+    const dtc = decodeDtcBytes(bytes[i], bytes[i + 1]);
+    if (!seen.has(dtc.code)) {
+      seen.add(dtc.code);
+      result.push(dtc);
+    }
+  }
+  return result;
+}
+
+module.exports = { normalizeDtc, decodeDtc, decodeDtcBytes, decodeStoredDtcResponse };
