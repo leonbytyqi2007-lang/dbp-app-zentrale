@@ -151,6 +151,9 @@ jobs:
           }
           console.log('PASS: '+files.length+' RHMI tile titles branded');
           NODE
+      - name: Verify official DBPerformance app icon in built package
+        run: |
+          cmp design/assets/dbperformance-logo.png dist/dbp-navigation-upstream/apps/robertn_waze_cluster/package/rhmiData/variantGroups/Common/images/robertn_waze_cluster_icon.png
       - name: Verify source archive contents and upstream license
         run: node apps/dbp_navigation/tools/check-source-package.js
       - name: Upload DBPerformance-titled upstream source build (not separate app identity)
