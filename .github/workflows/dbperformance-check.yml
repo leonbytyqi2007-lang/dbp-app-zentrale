@@ -97,3 +97,32 @@ jobs:
           name: dbp-mhd-plus-id7-source-only
           path: dist/dbp_mhd_plus_ID7_SOURCE_ONLY.tgz
           if-no-files-found: error
+
+  navigation-upstream:
+    name: Build pinned Maps on cluster source
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout DBPerformance
+        uses: actions/checkout@v4
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Checkout pinned upstream
+        run: node apps/dbp_navigation/tools/prepare-upstream.js dist/dbp-navigation-upstream
+      - name: Test upstream control and UI
+        working-directory: dist/dbp-navigation-upstream/apps/robertn_waze_cluster
+        run: |
+          node tools/test_control.js
+          node tools/test_page.js
+          node tools/test_profiles.js
+          node tools/test_i18n.js
+      - name: Build upstream source package
+        working-directory: dist/dbp-navigation-upstream/apps/robertn_waze_cluster
+        run: node tools/build.js
+      - name: Upload original source build (not DBPerformance branded)
+        uses: actions/upload-artifact@v4
+        with:
+          name: navigation-upstream-source-only
+          path: dist/dbp-navigation-upstream/apps/robertn_waze_cluster/*.src.tgz
+          if-no-files-found: error
