@@ -48,4 +48,16 @@ const hudHeading="[HEAD_HUD_NAME, t('HUD')]";
 if(!page.includes(hudHeading))throw Error('Upstream HUD heading changed');
 page=page.replace(hudHeading,"[HEAD_HUD_NAME, 'DBPerformance · ' + t('HUD')]");
 fs.writeFileSync(pagePath,page);
+// Brand the initial RHMI page description too, before dynamic labels arrive.
+// BMW ID7 owns the LT_State_Wide layout, fonts and theme; don't fake unsupported styling.
+const uiPath=path.join(app,'package/rhmiData/uiDescriptions/ID7/uiDescription.json');
+const ui=JSON.parse(fs.readFileSync(uiPath,'utf8'));
+const components=ui.containers?.['1']?.components;
+if(!components)throw Error('Upstream ID7 RHMI main state changed');
+for(const [name,label] of [['wocHeadGeneral','DBPerformance · General'],['wocHeadHud','DBPerformance · HUD']]){
+  const item=Object.values(components).find(x=>x.name===name);
+  if(!item||item.type!=='label'||!item.rows?.[0]?.Text)throw Error('Missing RHMI heading '+name);
+  item.rows[0].Text.value=label;
+}
+fs.writeFileSync(uiPath,JSON.stringify(ui,null,2)+'\\n');
 console.log('Branded '+changed+' locale titles. Original upstream app ID and native services unchanged.');
