@@ -29,6 +29,17 @@ const wrongTypes = analyze([
     {direction:'car_to_phone',transport:'tcp',port:6801,bytes:'00000003000112f462'},
 ]);
 assert.strictEqual(wrongTypes.tcpTransportObserved, false, 'diagnostic message types must match directions');
+const wrongAddress = analyze([
+    {direction:'phone_to_car',transport:'tcp',port:6801,bytes:'000000030001f41222'},
+    {direction:'car_to_phone',transport:'tcp',port:6801,bytes:'00000003000234f462'},
+]);
+assert.strictEqual(wrongAddress.tcpTransportObserved, false, 'unrelated ECU response must not confirm diagnostic exchange');
+const correctAfterWrong = analyze([
+    {direction:'phone_to_car',transport:'tcp',port:6801,bytes:'000000030001f41222'},
+    {direction:'car_to_phone',transport:'tcp',port:6801,bytes:'00000003000234f462'},
+    {direction:'car_to_phone',transport:'tcp',port:6801,bytes:'00000003000212f462'},
+]);
+assert.strictEqual(correctAfterWrong.tcpTransportObserved, true, 'matching response should confirm transport');
 assert.strictEqual(result.discoveryProbes, 1);
 assert.strictEqual(result.hsfzFrames, 2);
 assert.strictEqual(result.mhdIdentityVerified, false);
