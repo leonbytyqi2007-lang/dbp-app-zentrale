@@ -1,0 +1,26 @@
+'use strict';
+const assert=require('assert');
+const fs=require('fs');
+const path=require('path');
+const root=path.resolve(__dirname,'..');
+assert.strictEqual(fs.readFileSync(path.join(root,'src/enet-lease.js'),'utf8'),
+  fs.readFileSync(path.join(root,'package/src/enet-lease.js'),'utf8'));
+const create=require('../src/enet-lease').createLease;
+assert.throws(()=>create(0),RangeError);
+assert.throws(()=>create(60001),RangeError);
+const lease=create(1000);
+assert.strictEqual(lease.snapshot(0).active,false);
+assert.strictEqual(lease.acquire('phone',100).remainingMs,1000);
+assert.throws(()=>lease.acquire('other',101),/already leased/);
+assert.throws(()=>lease.renew('other',200),/not owned/);
+assert.strictEqual(lease.renew('phone',500).remainingMs,1000);
+assert.strictEqual(lease.snapshot(1499).active,true);
+assert.strictEqual(lease.snapshot(1500).active,false);
+assert.throws(()=>lease.renew('phone',1501),/expired/);
+assert.strictEqual(lease.acquire('other',1501).active,true);
+assert.throws(()=>lease.release('phone',1502),/not owned/);
+assert.strictEqual(lease.release('other',1502).active,false);
+assert.strictEqual(lease.snapshot(1503).flashingAvailable,false);
+assert.throws(()=>lease.acquire('bad session',1600),TypeError);
+assert.throws(()=>lease.snapshot(-1),RangeError);
+console.log('PASS: offline ENET lease expires, prevents stale client reuse and never enables flashing');
