@@ -13,7 +13,8 @@
     "src/flash-workflow.js",
     "src/map-catalog.js",
     "src/flash-selection.js",
-    "src/phone-bridge-readiness.js"
+    "src/phone-bridge-readiness.js",
+    "src/hsfz-inspector.js"
   ],
   "sdk": [
     "oap-sdk/src/core/OnlineApp.js",
