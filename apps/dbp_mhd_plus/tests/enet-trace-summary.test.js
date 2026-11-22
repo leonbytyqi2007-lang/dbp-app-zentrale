@@ -1,0 +1,21 @@
+'use strict';
+const assert = require('assert');
+const { analyze } = require('./enet-trace-summary');
+const result = analyze([
+    { direction:'phone_to_car', transport:'udp', port:6811, bytes:'000000000011' },
+    { direction:'phone_to_car', transport:'tcp', port:6801, bytes:'000000030001f41222' },
+    { direction:'car_to_phone', transport:'tcp', port:6801, bytes:'00000003000212f462' },
+]);
+assert.strictEqual(result.discoveryObserved, true);
+assert.strictEqual(result.tcpTransportObserved, true);
+assert.strictEqual(result.discoveryProbes, 1);
+assert.strictEqual(result.hsfzFrames, 2);
+assert.strictEqual(result.mhdIdentityVerified, false);
+assert.strictEqual(result.ecuResponseVerified, false);
+assert.strictEqual(result.flashingVerified, false);
+assert(!JSON.stringify(result).includes('f41222'), 'must not expose raw payload');
+assert.strictEqual(analyze([]).discoveryObserved, false);
+assert.strictEqual(analyze([{direction:'car_to_phone',transport:'udp',port:6811,bytes:'000000000011'}]).discoveryObserved, false);
+assert.throws(()=>analyze([{direction:'phone_to_car',transport:'udp',port:6811,bytes:'nothex'}]),/invalid hex/);
+assert.throws(()=>analyze(Array(513).fill({direction:'phone_to_car',transport:'udp',port:6811,bytes:''})),/512/);
+console.log('PASS: bounded offline trace analysis never claims MHD identity or ECU connectivity');
