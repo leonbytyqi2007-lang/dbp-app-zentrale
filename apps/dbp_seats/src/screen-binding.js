@@ -6,16 +6,16 @@ function screenUpdates(view) {
     const seat = seats.find(s => s.side === side);
     if (!seat) return '--';
     const parts = [];
-    if (seat.heating !== null) parts.push('Heat ' + seat.heating);
-    if (seat.ventilation !== null) parts.push('Vent ' + seat.ventilation);
-    if (seat.memorySlot !== null) parts.push('Memory ' + seat.memorySlot);
+    if (seat.heating !== null) parts.push('Heizung ' + seat.heating);
+    if (seat.ventilation !== null) parts.push('Belüftung ' + seat.ventilation);
+    if (seat.memorySlot !== null) parts.push('Speicher ' + seat.memorySlot);
     return parts.join(' · ') || '--';
   };
   return Object.freeze({
-    notice: {text: seats.length ? 'Verified seat status · Read-only' : 'No verified vehicle data · Read-only'},
+    notice: {text: seats.length ? 'Sitzstatus verfügbar · Nur Anzeige' : 'Keine Fahrzeugdaten · Nur Anzeige'},
     value0: {text: format('driver')},
     value1: {text: format('passenger')},
-    value2: {text: seats.length ? 'READ ONLY' : '--'}
+    value2: {text: seats.length ? 'NUR ANZEIGE' : '--'}
   });
 }
 function applyScreen(screenApp, view) {
