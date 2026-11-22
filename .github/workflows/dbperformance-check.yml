@@ -73,6 +73,9 @@ jobs:
           node apps/dbp_mhd_plus/tests/test_bridge_status.js
           node apps/dbp_mhd_plus/tests/check_package_ready.js
 
+      - name: Test read-only Fault Codes decoder
+        run: node apps/dbp_fault_codes/tests/dtc.test.js
+
       - name: Archive MHD+ source (NOT installable)
         run: |
           mkdir -p dist
