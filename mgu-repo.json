@@ -36,6 +36,12 @@
       "kind": "app",
       "path": "apps/dbp_service",
       "build": "unit"
+    },
+    {
+      "id": "dbp_seats",
+      "kind": "app",
+      "path": "apps/dbp_seats",
+      "build": "unit"
     }
   ]
 }
