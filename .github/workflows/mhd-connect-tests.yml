@@ -1,0 +1,27 @@
+name: MHD Connect observer tests
+
+on:
+  push:
+    branches:
+      - develop/dbp-mhd-plus-id7
+    paths:
+      - 'apps/dbp_mhd_plus/src/bridge-status.js'
+      - 'apps/dbp_mhd_plus/tests/bridge_status.test.js'
+      - '.github/workflows/mhd-connect-tests.yml'
+  pull_request:
+    paths:
+      - 'apps/dbp_mhd_plus/src/bridge-status.js'
+      - 'apps/dbp_mhd_plus/tests/bridge_status.test.js'
+      - '.github/workflows/mhd-connect-tests.yml'
+  workflow_dispatch:
+
+jobs:
+  observer-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify read-only bridge observer
+        run: node --test apps/dbp_mhd_plus/tests/bridge_status.test.js
