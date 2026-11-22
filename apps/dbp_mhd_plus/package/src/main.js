@@ -81,6 +81,8 @@ function log() {
     const line = [new Date().toISOString()].concat([].slice.call(arguments)
         .map((x) => (typeof x === 'string' ? x : util.inspect(x, { depth: 4 }).slice(0, 2000)))).join(' ');
     console.error(LOG, line);
+    // First launch may not have a writable data directory. Keep logging best-effort.
+    try { fs.mkdirSync(DATA); } catch (e) { /* already exists or read-only */ }
     try { if (fs.statSync(LOG_FILE).size > 256 * 1024) fs.writeFileSync(LOG_FILE, ''); } catch (e) { /* no file yet */ }
     try { fs.appendFileSync(LOG_FILE, `${line}\n`); } catch (e) { /* no data folder */ }
 }
