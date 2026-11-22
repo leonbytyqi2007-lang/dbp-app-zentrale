@@ -1,0 +1,12 @@
+'use strict';
+const assert=require('assert');
+const {udsUnit,obdEngine,summarize}=require('../src/diagnostic-view');
+const a=udsUnit(0x12,[0x59,0x02,0xFF,0x12,0x34,0x56,0x09],'DME engine');
+assert.strictEqual(a.address,'0x12');
+assert.strictEqual(a.name,'DME engine');
+assert.deepStrictEqual(a.faults,[{code:'123456',status:'0x09',description:'Description not available',source:'UDS'}]);
+const b=obdEngine([0x43,0x01,0x71]);
+assert.strictEqual(b.faults[0].code,'P0171');
+assert.deepStrictEqual([summarize([a,b]).unitCount,summarize([a,b]).faultCount],[2,2]);
+assert.throws(()=>udsUnit(256,[0x59,0x02,0]));
+console.log('PASS: read-only diagnostic presentation model');
