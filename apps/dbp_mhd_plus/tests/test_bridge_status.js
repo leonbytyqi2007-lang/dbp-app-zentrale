@@ -19,6 +19,9 @@ const server = http.createServer((req, res) => {
     assert.strictEqual(req.url, '/status');
     if (mode === 'httpError') { res.writeHead(503); res.end('{}'); return; }
     if (mode === 'badJson') { res.end('not json'); return; }
+    if (mode === 'badShape') { res.end(JSON.stringify({version:'1.0.0',enabled:'true',state:'listening'})); return; }
+    if (mode === 'badArray') { res.end('[]'); return; }
+    if (mode === 'empty') { res.end(''); return; }
     if (mode === 'tooLarge') { res.end('x'.repeat(20000)); return; }
     if (mode === 'tooLargeUtf8') { res.end('ä'.repeat(10000)); return; }
     res.setHeader('Content-Type', 'application/json');
@@ -45,7 +48,8 @@ const server = http.createServer((req, res) => {
         assert.strictEqual(st.mhdCompatible, false);
         assert.strictEqual(st.canFlash, false);
         assert.strictEqual(st.installed, true);
-        for (const m of ['httpError', 'badJson', 'tooLarge', 'tooLargeUtf8']) {
+        assert.strictEqual(st.hotspotReady, true);
+        for (const m of ['httpError', 'badJson', 'badShape', 'badArray', 'empty', 'tooLarge', 'tooLargeUtf8']) {
             mode = m;
             await assert.rejects(bridge.readStatus({socketPath:socket}));
         }
