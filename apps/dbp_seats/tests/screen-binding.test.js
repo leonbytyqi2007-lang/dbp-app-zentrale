@@ -8,7 +8,7 @@ test('seat screen shows unknown before verified data and after timeout',()=>{
   assert.equal(screenUpdates(session.snapshot()).value0.text,'--');
   session.connect();
   session.accept({sequence:1,receivedAt:now,seats:[{side:'driver',heating:2,ventilation:0}]});
-  assert.equal(screenUpdates(session.snapshot()).value0.text,'Heat 2 · Vent 0');
+  assert.equal(screenUpdates(session.snapshot()).value0.text,'Heizung 2 · Belüftung 0');
   assert.equal(screenUpdates(session.snapshot()).value1.text,'--');
   const updates=[]; applyScreen({set:(name,opts)=>updates.push([name,opts])},session.snapshot());
   assert.equal(updates.length,4);
