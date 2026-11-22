@@ -6,7 +6,7 @@ on:
       - develop/dbp-mhd-plus-id7
     paths:
       - 'apps/dbp_mhd_plus/src/bridge-status.js'
-      - 'apps/dbp_mhd_plus/tests/bridge_status.test.js'
+      - 'apps/dbp_mhd_plus/tests/**'\n      - 'apps/dbp_mhd_plus/package/src/bridge-status.js'\n      - 'apps/dbp_mhd_plus/package/src/main.js'\n      - 'apps/dbp_mhd_plus/package/renderer/screens.json'
       - '.github/workflows/mhd-connect-tests.yml'
   pull_request:
     paths:
@@ -24,4 +24,4 @@ jobs:
         with:
           node-version: '22'
       - name: Verify read-only bridge observer
-        run: node --test apps/dbp_mhd_plus/tests/bridge_status.test.js
+        run: node --test apps/dbp_mhd_plus/tests/*.test.js
