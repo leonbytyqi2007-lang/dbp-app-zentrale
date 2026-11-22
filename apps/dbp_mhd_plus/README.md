@@ -34,6 +34,21 @@ Source review: `Noahbg/mgu-apps/apps/noahg_obdbridge/README.md` and `Noahbg/mgu-
 
 Upstream references: https://github.com/Noahbg/mgu-apps/blob/main/apps/noahg_obdbridge/README.md and https://github.com/Noahbg/mgu-apps/blob/main/native/hu-obd-adapter/README.md.
 
+## Phone platform compatibility (iOS and Android)
+
+The intended connection is **phone MHD app → BMW Wi-Fi hotspot → head-unit bridge → vehicle**. The bridge should not depend on whether the phone runs iOS or Android: it should expose a documented network endpoint and protocol that the official MHD client on each platform can actually use.
+
+**Important distinction:** an OS-neutral TCP/UDP endpoint is not proof of MHD compatibility. Verify each official MHD client's supported adapter/transport discovery and handshake separately; the two platforms may differ in network permissions, discovery and adapter support. Never infer MHD support from Noahbg's existing BM3 UDP 6811 / TCP 6801 listener.
+
+**Acceptance gates before any programming attempt:**
+1. Obtain authorized MHD adapter/transport specifications or a documented, supported MHD network interface for the target vehicle/ECU.
+2. Verify iOS and Android discovery/handshake independently on a bench or simulator, without sending ECU writes.
+3. Validate safe read-only ECU identification and robust connection-loss handling on supported hardware.
+4. Review programming-session permissions and failure/recovery requirements separately; Noahbg v1.0.0 explicitly denies programming, and its read-only policy must not be bypassed.
+5. Only after documented compatibility and controlled vehicle testing may the UI claim MHD connection or flashing support.
+
+Current status: **neither iOS nor Android MHD flashing is implemented or validated**. The existing bridge status screen is a read-only observer.
+
 ## Packaging and safety boundary
 
 The deployed source tree is under `package/`, including `package/src/main.js` and `package/renderer/screens.json`. The sibling `src/` directory and `design/four-pages-DRAFT.json` are not evidence that those screens are packaged. A green GitHub Actions result validates offline structure and tests only, not a compiled MGU installation or real DME responses. MHD Connect reports the status of an optional BM3-only bridge; it does not establish an MHD connection.
