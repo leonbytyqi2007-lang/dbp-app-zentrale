@@ -22,6 +22,7 @@ test('completed three-service scan populates existing renderer controller', () =
   assert.equal(controller.state().ecuCount, 1);
   assert.match(updated.dtcPlaceholder.text, /P0300/);
   assert.match(updated.dtcPlaceholder.text, /U0100/);
+  assert.match(updated.overviewHint.text, /not a full BMW ECU scan/);
 });
 
 test('failed and incomplete scans never overwrite the last valid screen', () => {
@@ -33,4 +34,15 @@ test('failed and incomplete scans never overwrite the last valid screen', () => 
   assert.equal(failed.status, 'error');
   assert.throws(() => applySessionToController(controller, failed), /completed/);
   assert.equal(controller.state().ecuCount, 1);
+});
+
+test('empty OBD scan states all three categories without implying a full vehicle scan', () => {
+  const session = createDiagnosticSession();
+  const state = session.receive([[0x43, 0, 0], [0x47, 0, 0], [0x4A, 0, 0]], 22);
+  const updated = {};
+  const controller = createController({ set(name, value) { updated[name] = value; } });
+  applySessionToController(controller, state);
+  assert.match(updated.dtcPlaceholder.text, /No stored, pending or permanent OBD-II codes reported/);
+  assert.match(updated.overviewHint.text, /emissions diagnostics only/);
+  assert.equal(updated.faultCountValue.text, '0');
 });
