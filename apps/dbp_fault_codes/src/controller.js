@@ -7,7 +7,14 @@ function createController(screenApp) {
   function render() { return apply(screenApp, units, selected() && selected().address, page); }
   function updateResults(next) {
     if (!Array.isArray(next)) throw Error('Expected decoded ECU results');
-    units = next.slice(); ecuIndex = 0; page = 0;
+    // Validate a complete snapshot before replacing the visible results.
+    if (next.length > 64 || !next.every(u => u && typeof u === 'object' &&
+        typeof u.address === 'string' && u.address.length <= 16 &&
+        typeof u.name === 'string' && u.name.length <= 80 &&
+        Array.isArray(u.faults) && u.faults.length <= 1024 &&
+        u.faults.every(f => f && typeof f.code === 'string' &&
+          typeof f.status === 'string'))) throw Error('Invalid decoded ECU snapshot');
+    units = next.map(u => Object.assign({},u,{faults:u.faults.map(f => Object.assign({},f))})); ecuIndex = 0; page = 0;
     return render();
   }
   function navigate(action) {

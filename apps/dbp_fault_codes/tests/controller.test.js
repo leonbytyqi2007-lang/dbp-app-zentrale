@@ -21,6 +21,19 @@ assert.strictEqual(c.state().page,0);
 assert.strictEqual(output.ecuTitle,'Engine');
 assert.strictEqual(c.navigate('nextPage'),false);
 assert.strictEqual(c.navigate('resetDme'),false);
+const before=c.state(), title=output.ecuTitle;
+for (const bad of [[null],[{address:'0x12',name:'DME',faults:'bad'}],Array(65).fill(a)]) {
+ assert.throws(()=>c.updateResults(bad),/Invalid decoded ECU snapshot/);
+ assert.deepStrictEqual(c.state(),before);
+ assert.strictEqual(output.ecuTitle,title);
+}
+const copied=[a];
+c.updateResults(copied);
+copied[0].name='CHANGED OUTSIDE';
+copied[0].faults[0].code='CHANGED OUTSIDE';
+c.render();
+assert.strictEqual(output.ecuTitle,'Engine');
+assert(!output.dtcPlaceholder.includes('CHANGED OUTSIDE'));
 c.updateResults([]);
 assert.strictEqual(output.ecuCountValue,'--');
 assert.strictEqual(c.navigate('nextEcu'),false);
