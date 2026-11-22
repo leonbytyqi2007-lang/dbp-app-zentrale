@@ -110,9 +110,21 @@ jobs:
           blockers.extend('Missing packaged app entry: ' + name for name in missing)
           if not source.get('sdk'):
               blockers.append('No SDK dependencies declared for source build')
+          # A syntactically valid runner is not proof that BMW's OAP SDK is
+          # installed. Check the declared dependency against the lock metadata.
+          lock = json.loads((root/'apps/dbp_mhd_plus/npm-shrinkwrap.json').read_text())
+          declared_sdk = app.get('dependencies', {}).get('oap-sdk')
+          locked_sdk = lock.get('dependencies', {}).get('oap-sdk')
+          sdk_ready = bool(declared_sdk and locked_sdk)
+          if not sdk_ready:
+              blockers.append('oap-sdk runtime dependency not resolved in npm-shrinkwrap')
+          if lock.get('name') != app['name'] or lock.get('version') != app['version']:
+              blockers.append('npm-shrinkwrap app identity/version differs from package')
           status = json.loads((root/'STAGING-STATUS.json').read_text())
           status['missingPackagedAppEntries'] = missing
           status['runtimeEntrypointPresent'] = entrypoint.is_file()
+          status['sdkDependencyResolved'] = sdk_ready
+          status['sdkVersionRequested'] = declared_sdk
           status['runtimeKind'] = 'source-backed-node-entrypoint-uncompiled'
           status['vendorMGUPackageBuilt'] = False
           blockers.append('Vendor MGU/OAP packaging and runtime SDK integration not performed')
@@ -139,6 +151,8 @@ jobs:
           assert isinstance(status['packagingBlockers'], list)
           assert isinstance(status['runtimeEntrypointPresent'], bool)
           assert status['vendorMGUPackageBuilt'] is False
+          assert isinstance(status['sdkDependencyResolved'], bool)
+          assert status['sdkVersionRequested'] == '24.10.2'
           assert status['sourceModulesVerified'] >= 1
           inventory = {}
           for path in sorted(root.rglob('*')):
