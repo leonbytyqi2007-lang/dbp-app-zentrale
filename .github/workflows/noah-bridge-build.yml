@@ -174,14 +174,12 @@ jobs:
           set -euo pipefail
           # Use the actual upstream packSource implementation rather than an
           # independently maintained approximation of its archive format.
-          upstream=d878bed5ce5848d0c1ce852be23fac539e434a0b
-          mkdir -p upstream-oap-tools dbp-oap-source/src dbp-oap-source/package
-          curl --fail --location --silent --show-error --retry 3 \\
-            "https://raw.githubusercontent.com/robertnisipeanu/mgu-store/$upstream/tools/oap_pack.js" \\
-            -o upstream-oap-tools/oap_pack.js
-          curl --fail --location --silent --show-error --retry 3 \\
-            "https://raw.githubusercontent.com/robertnisipeanu/mgu-store/$upstream/tools/oap_link.js" \\
-            -o upstream-oap-tools/oap_link.js
+          # Vendored from robertnisipeanu/mgu-store at commit
+          # d878bed5ce5848d0c1ce852be23fac539e434a0b.
+          # CI does not need outbound access to raw.githubusercontent.com.
+          mkdir -p dbp-oap-source/src dbp-oap-source/package
+          node --check tools/upstream-oap/oap_link.js
+          node --check tools/upstream-oap/oap_pack.js
           cp apps/dbp_mhd_plus/mgu-app.json dbp-oap-source/mgu-app.json
           cp apps/dbp_mhd_plus/package/src/*.js dbp-oap-source/src/
           cp -a dbp-id7-staging/apps/dbp_mhd_plus/. dbp-oap-source/package/
@@ -201,7 +199,7 @@ jobs:
           PY
           node - <<'JS'
           const fs = require('fs');
-          const link = require('./upstream-oap-tools/oap_link.js');
+          const link = require('./tools/upstream-oap/oap_link.js');
           const files = link.packSource('dbp-oap-source', 'dbp-mhd-plus-source-id7.tar.gz');
           if (!files.includes('mgu-app.json') || !files.includes('src/main.js') ||
               !files.includes('package/package.json')) throw Error('Incomplete OAP source package');
