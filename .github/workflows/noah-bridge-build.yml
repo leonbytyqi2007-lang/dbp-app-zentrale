@@ -287,7 +287,8 @@ jobs:
           assert all('ID7' in a['mguHmi'] for a in catalog['apps'])
           assert {a['id'] for a in catalog['apps']} == {
               'dbp_live_data', 'dbp_ambient', 'dbp_fault_codes',
-              'dbp_mhd_plus', 'dbp_navigation', 'dbp_service', 'dbp_seats'}
+              'dbp_mhd_plus', 'dbp_navigation', 'dbp_service', 'dbp_seats',
+              'dbp_drive_recorder'}
           print('PASS: Store catalog metadata validated:', len(catalog['apps']), 'apps')
           PY
       - name: Run Store catalog and preview regression tests
