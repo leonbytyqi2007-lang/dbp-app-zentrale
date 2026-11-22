@@ -93,7 +93,7 @@
           "w": 339,
           "h": 115,
           "opts": {
-            "label": "Oil",
+            "label": "Öl",
             "unit": "°C",
             "min": 40,
             "max": 150,
@@ -112,7 +112,7 @@
           "w": 339,
           "h": 115,
           "opts": {
-            "label": "Coolant",
+            "label": "Kühlmittel",
             "unit": "°C",
             "min": 40,
             "max": 130,
@@ -131,7 +131,7 @@
           "w": 339,
           "h": 115,
           "opts": {
-            "label": "Intake air",
+            "label": "Ansaugluft",
             "unit": "°C",
             "min": -20,
             "max": 80,
@@ -150,7 +150,7 @@
           "w": 339,
           "h": 115,
           "opts": {
-            "label": "Battery",
+            "label": "Batterie",
             "unit": "V",
             "min": 10,
             "max": 16,
@@ -169,7 +169,7 @@
           "w": 988,
           "h": 280,
           "opts": {
-            "title": "Speed"
+            "title": "Geschwindigkeit"
           }
         },
         {
@@ -216,7 +216,7 @@
           "w": 988,
           "h": 200,
           "opts": {
-            "label": "Power",
+            "label": "Leistung",
             "unit": "hp",
             "min": 0,
             "max": 500,
@@ -242,7 +242,7 @@
           "w": 988,
           "h": 200,
           "opts": {
-            "label": "Torque",
+            "label": "Drehmoment",
             "unit": "Nm",
             "min": 0,
             "max": 700,
@@ -359,7 +359,7 @@
             "w": 476,
             "h": 96,
             "opts": {
-              "label": "Oil",
+              "label": "Öl",
               "unit": "°C",
               "min": 40,
               "max": 150,
@@ -378,7 +378,7 @@
             "w": 476,
             "h": 96,
             "opts": {
-              "label": "Coolant",
+              "label": "Kühlmittel",
               "unit": "°C",
               "min": 40,
               "max": 130,
@@ -397,7 +397,7 @@
             "w": 476,
             "h": 96,
             "opts": {
-              "label": "Intake air",
+              "label": "Ansaugluft",
               "unit": "°C",
               "min": -20,
               "max": 80,
@@ -416,7 +416,7 @@
             "w": 476,
             "h": 96,
             "opts": {
-              "label": "Battery",
+              "label": "Batterie",
               "unit": "V",
               "min": 10,
               "max": 16,
@@ -435,7 +435,7 @@
             "w": 580,
             "h": 192,
             "opts": {
-              "title": "Speed"
+              "title": "Geschwindigkeit"
             }
           },
           {
@@ -482,7 +482,7 @@
             "w": 580,
             "h": 192,
             "opts": {
-              "label": "Power",
+              "label": "Leistung",
               "unit": "hp",
               "min": 0,
               "max": 500,
@@ -508,7 +508,7 @@
             "w": 580,
             "h": 212,
             "opts": {
-              "label": "Torque",
+              "label": "Drehmoment",
               "unit": "Nm",
               "min": 0,
               "max": 700,
@@ -580,7 +580,7 @@
           "w": 2500,
           "h": 700,
           "opts": {
-            "text": "Waiting for vehicle readings. Values appear when the vehicle data sources respond.",
+            "text": "Warte auf Fahrzeugdaten. Die Werte erscheinen, sobald das Fahrzeug antwortet.",
             "size": 26,
             "font": "label",
             "align": "left",
@@ -634,7 +634,7 @@
             "w": 1596,
             "h": 572,
             "opts": {
-              "text": "Waiting for vehicle readings. Values appear when the vehicle data sources respond.",
+              "text": "Warte auf Fahrzeugdaten. Die Werte erscheinen, sobald das Fahrzeug antwortet.",
               "size": 22,
               "font": "label",
               "align": "left",
@@ -697,7 +697,7 @@
           "w": 1234,
           "h": 36,
           "opts": {
-            "text": "BAR ENDS · PERFORMANCE",
+            "text": "BALKENENDEN · LEISTUNG",
             "size": 26,
             "font": "bold",
             "align": "left",
@@ -715,7 +715,7 @@
           "h": 120,
           "opts": {
             "label": "Motordrehzahl",
-            "sub": "Red zone from 7200 rpm",
+            "sub": "Roter Bereich ab 7200 U/min",
             "subColor": "",
             "icon": "Motordynamic",
             "control": "slider",
@@ -743,7 +743,7 @@
           "h": 120,
           "opts": {
             "label": "Ladedruck",
-            "sub": "Red zone from 2.25 bar",
+            "sub": "Roter Bereich ab 2,25 bar",
             "subColor": "",
             "icon": "MBoost",
             "control": "slider",
@@ -770,8 +770,8 @@
           "w": 1234,
           "h": 120,
           "opts": {
-            "label": "Power",
-            "sub": "Red zone from 450 hp",
+            "label": "Leistung",
+            "sub": "Roter Bereich ab 450 PS",
             "subColor": "",
             "icon": "Sport",
             "control": "slider",
@@ -798,8 +798,8 @@
           "w": 1234,
           "h": 120,
           "opts": {
-            "label": "Torque",
-            "sub": "Red zone from 630 Nm",
+            "label": "Drehmoment",
+            "sub": "Roter Bereich ab 630 Nm",
             "subColor": "",
             "icon": "EngineSound",
             "control": "slider",
@@ -826,7 +826,7 @@
           "w": 1233,
           "h": 36,
           "opts": {
-            "text": "BAR ENDS · TEMPERATURES",
+            "text": "BALKENENDEN · TEMPERATUREN",
             "size": 26,
             "font": "bold",
             "align": "left",
@@ -843,8 +843,8 @@
           "w": 1233,
           "h": 120,
           "opts": {
-            "label": "Oil",
-            "sub": "Scale from 40 °C",
+            "label": "Öl",
+            "sub": "Skala ab 40 °C",
             "subColor": "",
             "icon": "OilTemperature",
             "control": "slider",
@@ -871,8 +871,8 @@
           "w": 1233,
           "h": 120,
           "opts": {
-            "label": "Coolant",
-            "sub": "Scale from 40 °C",
+            "label": "Kühlmittel",
+            "sub": "Skala ab 40 °C",
             "subColor": "",
             "icon": "EngineTemperature",
             "control": "slider",
@@ -899,8 +899,8 @@
           "w": 1233,
           "h": 120,
           "opts": {
-            "label": "Intake air",
-            "sub": "Scale from -20 °C",
+            "label": "Ansaugluft",
+            "sub": "Skala ab -20 °C",
             "subColor": "",
             "icon": "Fan",
             "control": "slider",
@@ -927,7 +927,7 @@
           "w": 1233,
           "h": 80,
           "opts": {
-            "text": "Saved on the head unit, used at once. The red zone is the last 10 % of each bar.",
+            "text": "Im iDrive gespeichert und sofort aktiv. Der rote Bereich umfasst die letzten 10 % jedes Balkens.",
             "size": 26,
             "font": "label",
             "align": "left",
@@ -944,7 +944,7 @@
           "w": 1233,
           "h": 96,
           "opts": {
-            "text": "Restore defaults",
+            "text": "Standardwerte wiederherstellen",
             "icon": "Restart",
             "style": "secondary",
             "size": 32,
@@ -999,7 +999,7 @@
             "w": 790,
             "h": 32,
             "opts": {
-              "text": "BAR ENDS · PERFORMANCE",
+              "text": "BALKENENDEN · LEISTUNG",
               "size": 24,
               "font": "bold",
               "align": "left",
@@ -1017,7 +1017,7 @@
             "h": 128,
             "opts": {
               "label": "Motordrehzahl",
-              "sub": "Red zone from 7200 rpm",
+              "sub": "Roter Bereich ab 7200 U/min",
               "subColor": "",
               "icon": "Motordynamic",
               "control": "slider",
@@ -1045,7 +1045,7 @@
             "h": 128,
             "opts": {
               "label": "Ladedruck",
-              "sub": "Red zone from 2.25 bar",
+              "sub": "Roter Bereich ab 2,25 bar",
               "subColor": "",
               "icon": "MBoost",
               "control": "slider",
@@ -1072,8 +1072,8 @@
             "w": 790,
             "h": 128,
             "opts": {
-              "label": "Power",
-              "sub": "Red zone from 450 hp",
+              "label": "Leistung",
+              "sub": "Roter Bereich ab 450 PS",
               "subColor": "",
               "icon": "Sport",
               "control": "slider",
@@ -1100,8 +1100,8 @@
             "w": 790,
             "h": 128,
             "opts": {
-              "label": "Torque",
-              "sub": "Red zone from 630 Nm",
+              "label": "Drehmoment",
+              "sub": "Roter Bereich ab 630 Nm",
               "subColor": "",
               "icon": "EngineSound",
               "control": "slider",
@@ -1128,7 +1128,7 @@
             "w": 790,
             "h": 32,
             "opts": {
-              "text": "BAR ENDS · TEMPERATURES",
+              "text": "BALKENENDEN · TEMPERATUREN",
               "size": 24,
               "font": "bold",
               "align": "left",
@@ -1145,8 +1145,8 @@
             "w": 790,
             "h": 128,
             "opts": {
-              "label": "Oil",
-              "sub": "Scale from 40 °C",
+              "label": "Öl",
+              "sub": "Skala ab 40 °C",
               "subColor": "",
               "icon": "OilTemperature",
               "control": "slider",
@@ -1173,8 +1173,8 @@
             "w": 790,
             "h": 128,
             "opts": {
-              "label": "Coolant",
-              "sub": "Scale from 40 °C",
+              "label": "Kühlmittel",
+              "sub": "Skala ab 40 °C",
               "subColor": "",
               "icon": "EngineTemperature",
               "control": "slider",
@@ -1201,8 +1201,8 @@
             "w": 790,
             "h": 128,
             "opts": {
-              "label": "Intake air",
-              "sub": "Scale from -20 °C",
+              "label": "Ansaugluft",
+              "sub": "Skala ab -20 °C",
               "subColor": "",
               "icon": "Fan",
               "control": "slider",
@@ -1229,7 +1229,7 @@
             "w": 790,
             "h": 56,
             "opts": {
-              "text": "Saved on the head unit, used at once. The red zone is the last 10 % of each bar.",
+              "text": "Im iDrive gespeichert und sofort aktiv. Der rote Bereich umfasst die letzten 10 % jedes Balkens.",
               "size": 22,
               "font": "label",
               "align": "left",
@@ -1246,7 +1246,7 @@
             "w": 790,
             "h": 86,
             "opts": {
-              "text": "Restore defaults",
+              "text": "Standardwerte wiederherstellen",
               "icon": "Restart",
               "style": "secondary",
               "size": 30,
