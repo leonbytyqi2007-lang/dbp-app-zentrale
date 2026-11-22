@@ -52,6 +52,18 @@ jobs:
                   errors.append(f"{app_id}: path escapes apps directory")
               elif not target.is_dir():
                   errors.append(f"{app_id}: missing directory {path}")
+              else:
+                  metadata_file = target / "app.json"
+                  if metadata_file.exists():
+                      try:
+                          metadata = json.loads(metadata_file.read_text(encoding="utf-8"))
+                      except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+                          errors.append(f"{app_id}: invalid app.json: {exc}")
+                      else:
+                          if metadata.get("id") != app_id:
+                              errors.append(f"{app_id}: app.json id does not match manifest")
+                          if "ID7" not in metadata.get("mguHmi", []):
+                              errors.append(f"{app_id}: app.json does not declare ID7")
           if errors:
               raise SystemExit("\n".join(errors))
           print(f"Validated {len(components)} DBPerformance app entries")
