@@ -54,12 +54,25 @@ for entry in manifest["files"]:
     assert target.is_relative_to(root) and target.is_file(), f"Missing/unsafe artifact: {entry['path']}"
     actual = hashlib.sha256(target.read_bytes()).hexdigest()
     assert actual == entry["sha256"], f"Checksum mismatch: {entry['path']}"
+# The service unit is not in manifest["files"], but it is required for
+# Store-managed installation. Reject incomplete build artifacts early.
+for unit in manifest.get("units", []):
+    source = (root / unit["from"]).resolve()
+    assert source.is_relative_to(root) and source.is_file(), f"Missing service unit: {unit['from']}"
+    assert unit["name"] == source.name, f"Service unit name mismatch: {unit['name']}"
+for item in manifest.get("enable", []):
+    assert any(unit["name"] == item["unit"] for unit in manifest.get("units", [])), f"Unknown unit to enable: {item['unit']}"
+for entry in manifest["files"]:
+    target = root / entry["path"]
+    expected_mode = int(entry["mode"], 8)
+    actual_mode = target.stat().st_mode & 0o777
+    assert actual_mode == expected_mode, f"Wrong permissions: {entry['path']}"
 binary = root / "hu-obd-adapter"
 header = binary.read_bytes()[:20]
 assert header[:4] == bytes([0x7f]) + b"ELF", "Not an ELF binary"
 assert header[4] == 2 and header[5] == 1, "Expected 64-bit little-endian ELF"
 assert int.from_bytes(header[18:20], "little") == 62, "Expected x86-64 AMD64 binary"
-print("PASS: manifest checksums, ID7 compatibility, Linux AMD64 binary")
+print("PASS: checksums, service units, permissions, ID7 and Linux AMD64 binary")
 PY
 ( cd "$dest" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS )
 printf '%s\n' "$actual" > "$dest/UPSTREAM_COMMIT"
