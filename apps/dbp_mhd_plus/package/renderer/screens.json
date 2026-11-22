@@ -314,7 +314,7 @@
     {
       "name": "connect",
       "kind": "gpu",
-      "title": "MHD Connect",
+      "title": "MHD Flashing",
       "entry": false,
       "bg": "#050607",
       "bgArea": "app",
@@ -330,7 +330,7 @@
           "opts": {
             "app": "DBPerformance",
             "icon": "engineGear",
-            "tabs": "Live-Anpassungen, MHD Connect",
+            "tabs": "Live-Anpassungen, MHD Flashing",
             "sel": 1,
             "chips": [
               [
@@ -338,7 +338,7 @@
                 "warn"
               ]
             ],
-            "title": "MHD Connect",
+            "title": "MHD Flashing",
             "sub": "DBPerformance MHD+ · iDrive 7",
             "back": false,
             "credit": "MHD Live-Anpassungen basierend auf IterioDev (MIT)",
@@ -484,6 +484,70 @@
           "opts": {
             "text": "Deaktiviert · keine Programmierbefehle gesendet",
             "size": 24,
+            "font": "label",
+            "color": "#8b9099",
+            "wrap": true
+          }
+        },
+        {
+          "name": "flashHeading",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 40,
+          "y": 605,
+          "w": 870,
+          "h": 45,
+          "opts": {
+            "text": "FLASHING-WORKFLOW",
+            "size": 27,
+            "font": "bold",
+            "color": "#69C9F0",
+            "wrap": true
+          }
+        },
+        {
+          "name": "flashSteps",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 40,
+          "y": 660,
+          "w": 2740,
+          "h": 65,
+          "opts": {
+            "text": "1  ECU prüfen     2  Map auswählen     3  Sicherheitscheck     4  Flashen",
+            "size": 30,
+            "font": "label",
+            "color": "#f2f2f2",
+            "wrap": true
+          }
+        },
+        {
+          "name": "flashSafety",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 40,
+          "y": 760,
+          "w": 2740,
+          "h": 65,
+          "opts": {
+            "text": "STATUS: GESPERRT · Kein autorisierter MHD-Flash-Transport verbunden",
+            "size": 29,
+            "font": "bold",
+            "color": "#E33136",
+            "wrap": true
+          }
+        },
+        {
+          "name": "flashHint",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 40,
+          "y": 840,
+          "w": 2740,
+          "h": 80,
+          "opts": {
+            "text": "Keine ECU-Programmierung verfügbar. Map-Auswahl und Flash-Start bleiben deaktiviert, bis eine kompatible Schnittstelle implementiert und freigegeben ist.",
+            "size": 23,
             "font": "label",
             "color": "#8b9099",
             "wrap": true
