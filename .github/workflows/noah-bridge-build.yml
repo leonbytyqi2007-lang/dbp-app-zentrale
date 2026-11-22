@@ -277,6 +277,29 @@ jobs:
               'dbp_mhd_plus', 'dbp_navigation'}
           print('PASS: Store catalog metadata validated:', len(catalog['apps']), 'apps')
           PY
+      - name: Render DBPerformance Store offline preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/render-store-preview.py --catalog dbp-store-catalog.json --output dbp-store-preview/index.html
+          python3 - <<'PY'
+          from pathlib import Path
+          html = Path('dbp-store-preview/index.html').read_text()
+          assert 'DBPerformance Store' in html
+          assert 'dbp_mhd_plus' in html
+          assert 'dbp_navigation' in html
+          assert html.count('data-app-id=') == 5
+          assert 'Preview only' in html
+          assert '<script' not in html
+          print('PASS: five-app static Store preview generated')
+          PY
+      - name: Upload Store preview HTML (not installable)
+        uses: actions/upload-artifact@v4
+        with:
+          name: dbperformance-store-html-preview
+          path: dbp-store-preview/
+          if-no-files-found: error
+          retention-days: 7
       - name: Upload Store catalog preview (not installable)
         uses: actions/upload-artifact@v4
         with:
