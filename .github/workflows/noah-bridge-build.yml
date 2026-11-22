@@ -41,7 +41,11 @@ jobs:
           # This is NOT the vendor MGU-deploy compiler or an installable OAP.
           mkdir -p dbp-id7-staging/apps/dbp_mhd_plus/javascript
           cp apps/dbp_mhd_plus/package/src/*.js dbp-id7-staging/apps/dbp_mhd_plus/javascript/
-          printf '%s\\n' "'use strict';" "require('./main.js');" > dbp-id7-staging/apps/dbp_mhd_plus/javascript/runner.js
+          python3 - <<'PY'
+          from pathlib import Path
+          runner = Path('dbp-id7-staging/apps/dbp_mhd_plus/javascript/runner.js')
+          runner.write_text("'use strict';" + chr(10) + "require('./main.js');" + chr(10))
+          PY
           for source in dbp-id7-staging/apps/dbp_mhd_plus/javascript/*.js; do node --check "$source"; done
           cp -a noah-bridge-build/. dbp-id7-staging/services/mgu-obd-adapter/
           python3 - <<'PY'
