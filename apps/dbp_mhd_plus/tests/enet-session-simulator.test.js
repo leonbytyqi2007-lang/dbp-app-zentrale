@@ -18,7 +18,7 @@ assert.strictEqual(session.snapshot().frames,0);
 session.receive('phone',Buffer.concat([request.slice(4),reply]));
 assert.strictEqual(session.snapshot().frames,2);
 assert.strictEqual(session.snapshot().requests,1);
-assert.strictEqual(session.snapshot().responses,1);
+assert.strictEqual(session.snapshot().acknowledgements,1);
 assert.strictEqual(session.snapshot().mhdCompatible,false);
 assert.strictEqual(session.snapshot().ecuConnected,false);
 assert.strictEqual(session.snapshot().flashingAvailable,false);
