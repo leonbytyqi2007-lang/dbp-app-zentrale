@@ -12,6 +12,7 @@ for tool in git npm go python3 sha256sum; do
   command -v "$tool" >/dev/null || { echo "Missing dependency: $tool" >&2; exit 2; }
 done
 sha="$1"
+invocation_dir="$(pwd)"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 git clone --no-checkout https://github.com/Noahbg/mgu-apps.git "$work/upstream"
@@ -26,13 +27,34 @@ npm run build:obd
 npm test
 # Keep only a copy of the validated native service and its metadata.
 # The source repository remains untouched and nothing is deployed to a vehicle.
-dest="${DBP_NOAH_OUTPUT:-$OLDPWD/noah-bridge-build}"
-mkdir -p "$dest"
-if [[ -f native/hu-obd-adapter/prebuilt/component.json ]]; then
-  cp native/hu-obd-adapter/prebuilt/component.json "$dest/component.json"
+dest="${DBP_NOAH_OUTPUT:-$invocation_dir/noah-bridge-build}"
+# Reject a non-empty destination rather than mixing artifacts from different revisions.
+if [[ -e "$dest" ]] && [[ -n "$(ls -A "$dest")" ]]; then
+  echo "Destination must be empty: $dest" >&2
+  exit 2
 fi
-find native/hu-obd-adapter/prebuilt -maxdepth 1 -type f -exec cp {} "$dest/" \;
-( cd "$dest" && sha256sum ./* > SHA256SUMS )
+mkdir -p "$dest"
+cp -a native/hu-obd-adapter/prebuilt/. "$dest/"
+# Validate every file declared by the component manifest, not just the outer archive.
+python3 - "$dest" <<'PY'
+import hashlib, json, pathlib, sys
+root = pathlib.Path(sys.argv[1]).resolve()
+manifest = json.loads((root / "component.json").read_text())
+assert manifest["id"] == "mgu-obd-adapter", "Unexpected component"
+assert "ID7" in manifest.get("mguHmi", []), "Not an ID7 build"
+for entry in manifest["files"]:
+    target = (root / entry["path"]).resolve()
+    assert target.is_relative_to(root) and target.is_file(), f"Missing/unsafe artifact: {entry['path']}"
+    actual = hashlib.sha256(target.read_bytes()).hexdigest()
+    assert actual == entry["sha256"], f"Checksum mismatch: {entry['path']}"
+binary = root / "hu-obd-adapter"
+header = binary.read_bytes()[:20]
+assert header[:4] == b"\\x7fELF", "Not an ELF binary"
+assert header[4] == 2 and header[5] == 1, "Expected 64-bit little-endian ELF"
+assert int.from_bytes(header[18:20], "little") == 62, "Expected x86-64 AMD64 binary"
+print("PASS: manifest checksums, ID7 compatibility, Linux AMD64 binary")
+PY
+( cd "$dest" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS )
 printf '%s\n' "$actual" > "$dest/UPSTREAM_COMMIT"
 echo "Validated upstream artifacts copied to: $dest"
 echo "BM3-only: not MHD compatible, not installed, no flashing enabled."
