@@ -37,6 +37,12 @@ jobs:
           mkdir -p dbp-id7-staging/apps/dbp_mhd_plus dbp-id7-staging/services/mgu-obd-adapter
           cp -a apps/dbp_mhd_plus/package/. dbp-id7-staging/apps/dbp_mhd_plus/
           cp apps/dbp_mhd_plus/mgu-app.json dbp-id7-staging/apps/dbp_mhd_plus/mgu-app.json
+          # Assemble a source-backed Node entrypoint for offline verification.
+          # This is NOT the vendor MGU-deploy compiler or an installable OAP.
+          mkdir -p dbp-id7-staging/apps/dbp_mhd_plus/javascript
+          cp apps/dbp_mhd_plus/package/src/*.js dbp-id7-staging/apps/dbp_mhd_plus/javascript/
+          printf '%s\\n' "'use strict';" "require('./main.js');" > dbp-id7-staging/apps/dbp_mhd_plus/javascript/runner.js
+          for source in dbp-id7-staging/apps/dbp_mhd_plus/javascript/*.js; do node --check "$source"; done
           cp -a noah-bridge-build/. dbp-id7-staging/services/mgu-obd-adapter/
           python3 - <<'PY'
           import json, pathlib
@@ -74,6 +80,9 @@ jobs:
           status = json.loads((root/'STAGING-STATUS.json').read_text())
           status['missingPackagedAppEntries'] = missing
           status['runtimeEntrypointPresent'] = entrypoint.is_file()
+          status['runtimeKind'] = 'source-backed-node-entrypoint-uncompiled'
+          status['vendorMGUPackageBuilt'] = False
+          blockers.append('Vendor MGU/OAP packaging and runtime SDK integration not performed')
           status['packagingBlockers'] = blockers
           status['sourceModulesVerified'] = len(source['modules'])
           status['installable'] = False
@@ -96,6 +105,7 @@ jobs:
           assert status['bridgeProtocol'] == 'BM3 read-only diagnostics'
           assert isinstance(status['packagingBlockers'], list)
           assert isinstance(status['runtimeEntrypointPresent'], bool)
+          assert status['vendorMGUPackageBuilt'] is False
           assert status['sourceModulesVerified'] >= 1
           inventory = {}
           for path in sorted(root.rglob('*')):
