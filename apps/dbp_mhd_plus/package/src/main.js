@@ -108,13 +108,19 @@ let busy = null;                  // the card whose command is running
 let polling = false;
 let bridge = { installed: false };
 let bridgeCheckBusy = false;
+let bridgeLastChecked = 0;
+let bridgeLastError = false;
 function checkBridge() {
     if (bridgeCheckBusy) return Promise.resolve();
     bridgeCheckBusy = true;
     return bridgeStatus.readStatus().then((status) => {
         bridge = status;
+        bridgeLastError = false;
+        bridgeLastChecked = Date.now();
     }, () => {
         bridge = { installed: false };
+        bridgeLastError = true;
+        bridgeLastChecked = Date.now();
     }).then(() => { bridgeCheckBusy = false; render(); }, () => { bridgeCheckBusy = false; });
 }
 const msgs = {};                  // card -> { text, color, at }
@@ -326,14 +332,17 @@ function render() {
     // Noahbg OBD Bridge 1.0.0 is an independently installed BM3 read-only service.
     // Connection to its control socket proves only that the service answered.
     screens.set('bridge0Value', { text: bridge.installed ? (bridge.enabled ? 'BRIDGE FOUND' : 'BRIDGE OFF') : 'NOT DETECTED', color: bridge.installed && bridge.enabled ? OK : AMBER });
-    screens.set('bridge0Sub', { text: bridge.installed ? ('Noahbg v' + bridge.version + ' / ' + bridge.state + (bridge.hotspotReady ? ' / Hotspot active' : ' / Hotspot inactive')) : 'Noahbg OBD Bridge not installed or status socket inaccessible', color: DIM });
+    screens.set('bridge0Sub', { text: bridge.installed ? ('Noahbg v' + bridge.version + ' / ' + bridge.state + (bridge.hotspotReady ? ' / Hotspot active' : ' / Hotspot inactive')) : 'Status unavailable: bridge absent, inaccessible or not responding', color: DIM });
     // A client on the BM3-only bridge is not an MHD client: never present it as MHD connected.
     screens.set('bridge1Value', { text: bridge.installed && bridge.clientConnected ? 'BM3 CLIENT SEEN' : 'MHD UNVERIFIED', color: AMBER });
     screens.set('bridge1Sub', { text: bridge.installed && bridge.clientConnected
         ? 'Diagnostic client on BM3-only bridge; MHD connection not verified'
         : 'Bridge v1.0.0 is BM3-only; no verified MHD connection', color: DIM });
     screens.set('bridge2Value', { text: 'FLASH DISABLED', color: CRIT });
-    screens.set('bridge2Sub', { text: 'Read-only status integration. No programming requests.', color: DIM });
+    screens.set('bridge2Sub', { text: bridgeLastChecked
+        ? (bridgeLastError ? 'Status check failed · no diagnostic requests sent'
+            : 'Status checked · read-only, no programming requests')
+        : 'Waiting for first status check · read-only, no programming requests', color: DIM });
 }
 
 // a choice tapped (o: the segments' opts, sel = the part tapped); render() sets sel back to what the DME accepted
