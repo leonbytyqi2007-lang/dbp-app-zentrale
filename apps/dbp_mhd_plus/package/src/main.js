@@ -232,7 +232,7 @@ function setMap(card, n) {
     const t = T[tuneOf(card)];
     // Only an exact, supported map number may reach the DME (reject fractions and coerced strings).
     if (!Number.isInteger(n) || n < 1 || n > t.slots) return Promise.resolve();
-    return run(card, `map ${n}`, () => t.sendMap(n).then(() => { t.map = n; return `Map ${n} · accepted by the DME`; }));
+    return run(card, `map ${n}`, () => t.sendMap(n).then(() => { t.map = n; return `Map ${n} · DME acknowledged (active map not verified)`; }));
 }
 
 function setBurbles(slot) {
@@ -307,9 +307,9 @@ const PARTS = ['Hair', 'Label', 'Value', 'Sub', 'Seg'];      // every column's e
 /** a column of slots (engine map, burbles): what the DME last accepted; greyed with the reason without the tune */
 function slotCard(c, t, word, v, sel) {
     const none = t.ok === false;
-    screens.set(`${c}Value`, { text: none ? '--' : `${word} ${v === null ? '--' : v}`, color: none ? FAINT : v === null ? DIM : TEXT })
+    screens.set(`${c}Value`, { text: none ? '--' : `${v === null ? 'MAP --' : 'LAST MAP ' + v}`, color: none ? FAINT : v === null ? DIM : TEXT })
         .set(`${c}Sub`, none ? { text: t.none, color: CRIT }
-            : line(c, v === null ? `Tap a ${word.toLowerCase()}: it switches at once` : 'Accepted by the DME', v === null ? DIM : OK))
+            : line(c, v === null ? `Tap a ${word.toLowerCase()}: sends a change request` : 'Last DME-acknowledged request · active map unverified', v === null ? DIM : AMBER))
         .set(`${c}Note`, { hidden: tuneOf(c) !== tune || none })
         .set(`${c}Seg`, { sel: none || v === null ? -1 : sel, disabled: !!busy || none });
 }
