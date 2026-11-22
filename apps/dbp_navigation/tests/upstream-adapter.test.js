@@ -8,6 +8,8 @@ assert.strictEqual(setDisplay(control,'both').accepted,true);
 assert.deepStrictEqual(sent,['both']);
 assert.strictEqual(setDisplay(control,'hud').experimental,true);
 assert.strictEqual(setDisplay(control,'off').experimental,false);
+assert.strictEqual(setDisplay({...control,hudDisabled:()=>true},'hud').accepted,false);
+assert.strictEqual(setDisplay({...control,shownOn:()=> 'cluster'},'cluster').unchanged,true);
 assert.strictEqual(setDisplay({...control,canChooseShownOn:()=>false},'cluster').accepted,false);
 assert.deepStrictEqual(sent,['both','hud','off']);
 assert.strictEqual(read(null).connected,false);
