@@ -21,7 +21,7 @@ function createSession() {
       if (owner !== null) throw Error('one client only');
       owner=id;
       decoder.reset();
-      stats={frames:0,requests:0,responses:0,controls:0};
+      stats={frames:0,requests:0,acknowledgements:0,controls:0};
       return snapshot();
     },
     receive:function(id,chunk) {
