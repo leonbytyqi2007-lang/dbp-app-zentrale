@@ -18,7 +18,7 @@ function checkStatus(value) {
         typeof value.state !== 'string' || typeof value.enabled !== 'boolean')
         throw new Error('invalid bridge status response');
     if (!/^[0-9]+(?:\.[0-9]+){1,2}$/.test(value.version) ||
-        !['disabled', 'starting', 'running', 'stopped', 'error', 'ready'].includes(value.state.toLowerCase()))
+        !value.state.trim() || value.state.length > 48)
         throw new Error('unrecognized bridge status fields');
     return {
         installed: true,
