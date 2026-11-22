@@ -5,7 +5,9 @@ on:
     branches:
       - develop/dbp-mhd-plus-id7
     paths:
-      - 'apps/dbp_mhd_plus/scripts/build-noah-bridge.sh'
+      - 'apps/**'
+      - 'tools/**'
+      - 'mgu-repo.json'
       - '.github/workflows/noah-bridge-build.yml'
 
 permissions:
@@ -35,6 +37,7 @@ jobs:
           node --check apps/dbp_mhd_plus/scripts/link-oap.js
           node --check tools/upstream-oap/oap_link.js
           node --check tools/upstream-oap/oap_pack.js
+          node --check tools/build-app-sources.js
           python3 tools/check-ci-workflow.py
       - name: Build and validate pinned upstream Noah Bridge (BM3 only)
         shell: bash
