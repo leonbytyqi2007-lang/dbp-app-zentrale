@@ -327,8 +327,11 @@ function render() {
     // Connection to its control socket proves only that the service answered.
     screens.set('bridge0Value', { text: bridge.installed ? (bridge.enabled ? 'BRIDGE FOUND' : 'BRIDGE OFF') : 'NOT DETECTED', color: bridge.installed && bridge.enabled ? OK : AMBER });
     screens.set('bridge0Sub', { text: bridge.installed ? ('Noahbg v' + bridge.version + ' / ' + bridge.state + (bridge.hotspotReady ? ' / Hotspot active' : ' / Hotspot inactive')) : 'Noahbg OBD Bridge not installed or status socket inaccessible', color: DIM });
-    screens.set('bridge1Value', { text: bridge.installed && bridge.clientConnected ? 'CLIENT ONLINE' : 'MHD UNVERIFIED', color: AMBER });
-    screens.set('bridge1Sub', { text: 'Bridge v1.0.0 is BM3-only; client connection does not prove MHD', color: DIM });
+    // A client on the BM3-only bridge is not an MHD client: never present it as MHD connected.
+    screens.set('bridge1Value', { text: bridge.installed && bridge.clientConnected ? 'BM3 CLIENT SEEN' : 'MHD UNVERIFIED', color: AMBER });
+    screens.set('bridge1Sub', { text: bridge.installed && bridge.clientConnected
+        ? 'Diagnostic client on BM3-only bridge; MHD connection not verified'
+        : 'Bridge v1.0.0 is BM3-only; no verified MHD connection', color: DIM });
     screens.set('bridge2Value', { text: 'FLASH DISABLED', color: CRIT });
     screens.set('bridge2Sub', { text: 'Read-only status integration. No programming requests.', color: DIM });
 }
