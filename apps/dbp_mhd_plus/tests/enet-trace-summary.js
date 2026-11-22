@@ -1,0 +1,56 @@
+#!/usr/bin/env node
+'use strict';
+/*
+ * Offline, metadata-only compatibility analysis.
+ * Input: a JSON array of packet metadata collected with the owner's consent.
+ * Never captures traffic, opens a network socket, sends UDS or stores payloads.
+ * Example:
+ * [{"direction":"phone_to_car","transport":"udp","port":6811,"bytes":"000000000011"},
+ *  {"direction":"phone_to_car","transport":"tcp","port":6801,"bytes":"000000030001f41222"}]
+ * Input must contain only relevant protocol bytes and must be redacted before
+ * being supplied here. Raw packet bytes are NEVER included in the output.
+ */
+const fs = require('fs');
+const { classifyDatagram } = require('./enet-evidence');
+const MAX_INPUT_BYTES = 256 * 1024;
+const MAX_RECORDS = 512;
+const MAX_PACKET_BYTES = 4096;
+function analyze(records) {
+    if (!Array.isArray(records) || records.length > MAX_RECORDS) throw Error('expected <=512 packet records');
+    const summary = { observed: records.length, discoveryProbes: 0, hsfzFrames: 0,
+        invalidFrames: 0, unknownFrames: 0, udp6811: 0, tcp6801: 0,
+        discoveryObserved: false, tcpTransportObserved: false,
+        mhdIdentityVerified: false, ecuResponseVerified: false, flashingVerified: false };
+    for (const r of records) {
+        if (!r || typeof r !== 'object' || Array.isArray(r)) throw Error('invalid packet record');
+        if (!['phone_to_car','car_to_phone'].includes(r.direction)) throw Error('invalid direction');
+        if (!['udp','tcp'].includes(r.transport)) throw Error('invalid transport');
+        if (!Number.isInteger(r.port) || r.port < 1 || r.port > 65535) throw Error('invalid port');
+        if (typeof r.bytes !== 'string' || r.bytes.length > MAX_PACKET_BYTES * 2 ||
+            r.bytes.length % 2 || !/^[0-9a-fA-F]*$/.test(r.bytes)) throw Error('invalid hex bytes');
+        if (r.transport === 'udp' && r.port === 6811) summary.udp6811++;
+        if (r.transport === 'tcp' && r.port === 6801) summary.tcp6801++;
+        const frame = classifyDatagram(Buffer.from(r.bytes, 'hex'));
+        if (frame.kind === 'ENET_DISCOVERY_PROBE' && r.transport === 'udp' &&
+            r.port === 6811 && r.direction === 'phone_to_car') summary.discoveryProbes++;
+        else if (frame.kind === 'HSFZ_FRAME' && r.transport === 'tcp' && r.port === 6801) summary.hsfzFrames++;
+        else if (frame.kind.startsWith('INVALID_')) summary.invalidFrames++;
+        else summary.unknownFrames++;
+    }
+    summary.discoveryObserved = summary.discoveryProbes > 0;
+    summary.tcpTransportObserved = summary.hsfzFrames > 0;
+    return summary;
+}
+if (require.main === module) {
+    try {
+        const name = process.argv[2];
+        if (!name || process.argv.length !== 3) throw Error('usage: node enet-trace-summary.js <redacted-packets.json>');
+        const size = fs.statSync(name).size;
+        if (size > MAX_INPUT_BYTES) throw Error('input too large');
+        console.log(JSON.stringify(analyze(JSON.parse(fs.readFileSync(name, 'utf8'))), null, 2));
+    } catch (e) {
+        console.error('ENET trace analysis failed:', e.message);
+        process.exitCode = 1;
+    }
+}
+module.exports = { analyze };
