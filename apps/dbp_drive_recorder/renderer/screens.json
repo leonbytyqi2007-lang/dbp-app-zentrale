@@ -94,7 +94,7 @@
           "h": 125,
           "opts": {
             "text": "--",
-            "size": 110,
+            "size": 76,
             "font": "bold",
             "align": "left",
             "color": "#f2f2f2",
@@ -141,7 +141,7 @@
           "h": 125,
           "opts": {
             "text": "--",
-            "size": 110,
+            "size": 76,
             "font": "bold",
             "align": "left",
             "color": "#f2f2f2",
@@ -188,7 +188,7 @@
           "h": 125,
           "opts": {
             "text": "--",
-            "size": 110,
+            "size": 76,
             "font": "bold",
             "align": "left",
             "color": "#f2f2f2",
