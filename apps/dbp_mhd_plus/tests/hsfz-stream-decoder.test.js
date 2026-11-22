@@ -1,0 +1,27 @@
+'use strict';
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const root = path.resolve(__dirname,'..');
+assert.strictEqual(fs.readFileSync(path.join(root,'src/hsfz-stream-decoder.js'),'utf8'),
+  fs.readFileSync(path.join(root,'package/src/hsfz-stream-decoder.js'),'utf8'));
+const create = require('../src/hsfz-stream-decoder').createDecoder;
+const frame = Buffer.from([0,0,0,5,0,1,0xf4,0x12,0x22,0xf1,0x90]);
+const d = create();
+assert.strictEqual(d.push(frame.slice(0,3)).length,0);
+assert.strictEqual(d.push(frame.slice(3,8)).length,0);
+assert.strictEqual(d.push(frame.slice(8)).length,1);
+assert.strictEqual(d.bufferedBytes(),0);
+assert.strictEqual(d.push(Buffer.concat([frame,frame])).length,2);
+assert.strictEqual(d.push(Buffer.concat([frame,frame.slice(0,4)])).length,1);
+assert.strictEqual(d.bufferedBytes(),4);
+assert.strictEqual(d.push(frame.slice(4)).length,1);
+assert.throws(()=>d.push(Buffer.from([0,0,0,1,0,1,0xf4])),/invalid HSFZ/);
+assert.throws(()=>d.push(frame),/reset/);
+d.reset();
+assert.strictEqual(d.push(frame).length,1);
+assert.throws(()=>d.push(Buffer.alloc(1024*1024+7)),/buffer limit/);
+assert.throws(()=>d.push(frame),/reset/);
+d.reset();
+assert.throws(()=>d.push('not buffer'),TypeError);
+console.log('PASS: bounded offline TCP HSFZ reassembly, split/coalesced frames and fail-closed reset');
