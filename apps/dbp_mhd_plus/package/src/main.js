@@ -175,18 +175,24 @@ function readFlap() {
     }, () => false);
 }
 
+function invalidateDmeReadings() {
+    rpm = null;
+    rpmAt = 0;
+    flapPct = null;
+    // A reconnection does not establish which map is active. Require a new acknowledged request.
+    T.mhd.map = null;
+}
+
 function poll() {
     if (!diag || polling || busy) return Promise.resolve();
     polling = true;
     return Promise.all([readRpm(), readFlap()])
         .then((r) => {
             dmeOk = !!(r[0] || r[1]);
-            if (!dmeOk) { rpm = null; rpmAt = 0; flapPct = null; }
+            if (!dmeOk) invalidateDmeReadings();
         }, (e) => {
             dmeOk = false;
-            rpm = null;
-            rpmAt = 0;
-            flapPct = null;
+            invalidateDmeReadings();
             log('poll failed:', e);
         })
         .then(() => { polling = false; if (override && Date.now() > overrideUntil) override = null; render(); });
@@ -229,6 +235,7 @@ function run(card, label, fn) {
 }
 
 function setMap(card, n) {
+    if (dmeOk === false) { say(card, 'DME offline · wait for a successful status check', AMBER); return Promise.resolve(); }
     const t = T[tuneOf(card)];
     // Only an exact, supported map number may reach the DME (reject fractions and coerced strings).
     if (!Number.isInteger(n) || n < 1 || n > t.slots) return Promise.resolve();
@@ -426,7 +433,7 @@ function connectTasu() {
     return someipBuilders.buildAndInitTypedProxy(TASU_IF, TASU_INST, { timeoutMs: 10000 })
         .then((proxy) => { diag = new Diag(log, guard); return diag.attach(proxy); })
         .then(() => { log('TASU connected'); return poll(); })
-        .catch((e) => { dmeOk = false; log('TASU failed:', e); setTimeout(connectTasu, 30000); render(); });
+        .catch((e) => { dmeOk = false; diag = null; invalidateDmeReadings(); log('TASU failed:', e); setTimeout(connectTasu, 30000); render(); });
 }
 
 // ---- lifecycle: the shared OnlineApp host (start, tile, shutdown; iDrive 7 + 8) -------------------------
