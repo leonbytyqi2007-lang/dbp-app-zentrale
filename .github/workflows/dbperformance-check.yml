@@ -83,6 +83,7 @@ jobs:
           node apps/dbp_ambient/tests/brand.test.js
           node design/tests/oem-plus.test.js
           node apps/dbp_navigation/tests/integration.test.js
+          node apps/dbp_navigation/tests/upstream-adapter.test.js
 
       - name: Archive MHD+ source (NOT installable)
         run: |
