@@ -13,7 +13,7 @@ test('ID7 host binds one read-only state and discards disconnected data',async()
  host.connect();assert.equal(host.accept({sequence:1,receivedAt:now,seats:[{side:'driver',heating:2}]}),true);
  assert.equal(values.get('value0'),'Heat 2');assert.equal(host.accept({sequence:1,receivedAt:now,seats:[]}),false);
  now+=1001;events.show();assert.equal(values.get('value0'),'--');
- events.hide();assert.equal(values.get('value0'),'--');
+ events.closed('hmi');assert.equal(values.get('value0'),'--');
  assert.equal(host.accept({sequence:2,receivedAt:now,seats:[{side:'driver',heating:3}]}),false);
  host.disconnect();assert.equal(values.get('value0'),'--');
  assert.equal(events.change,undefined);
