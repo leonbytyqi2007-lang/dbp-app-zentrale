@@ -306,11 +306,11 @@ jobs:
           assert 'DBPerformance Store' in html
           assert 'dbp_mhd_plus' in html
           assert 'dbp_navigation' in html
-          assert html.count('data-app-id=') == 5
+          assert html.count('data-app-id=') == len(__import__('json').loads(Path('dbp-store-catalog.json').read_text())['apps'])
           assert 'Preview only' in html
           assert '<script>' in html
           assert 'id="search"' in html
-          assert html.count('data-search=') == 5
+          assert html.count('data-search=') == len(__import__('json').loads(Path('dbp-store-catalog.json').read_text())['apps'])
           assert 'card.hidden = !match' in html
           print('PASS: registered-app static Store preview generated')
           PY
