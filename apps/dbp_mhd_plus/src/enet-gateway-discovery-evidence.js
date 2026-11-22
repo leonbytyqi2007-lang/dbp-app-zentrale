@@ -1,0 +1,52 @@
+'use strict';
+/* Offline ENET gateway discovery evidence validator, based on observed HSFZ
+ * discovery framing. Does not send probes, disclose VINs, open sockets or
+ * establish compatibility with the original MHD phone application.
+ */
+const net=require('net');
+function ipv4(value) {
+  if(typeof value!=='string'||net.isIP(value)!==4) throw Error('invalid IPv4');
+  return value.split('.').map(Number);
+}
+function sameSubnet(local,remote,mask) {
+  const a=ipv4(local),b=ipv4(remote),m=ipv4(mask);
+  let zeroSeen=false;
+  for(let i=0;i<4;i++) for(let bit=7;bit>=0;bit--) {
+    const set=!!(m[i]&(1<<bit));
+    if(!set) zeroSeen=true;
+    if(set&&zeroSeen) throw Error('non-contiguous subnet mask');
+  }
+  return a.every(function(n,i){return (n&m[i])===(b[i]&m[i]);});
+}
+function validIdentification(data) {
+  if(!Buffer.isBuffer(data)||data.length<6||data.readUInt16BE(4)!==0x11||
+    data.readUInt32BE(0)!==data.length-6) return false;
+  const payload=data.slice(6);
+  const offset=payload.indexOf(Buffer.from('BMWVIN','ascii'));
+  if(offset<0||payload.length<offset+23) return false;
+  const vin=payload.slice(offset+6,offset+23).toString('ascii');
+  return /^[A-HJ-NPR-Z0-9]{17}$/.test(vin);
+}
+function evaluate(options) {
+  options=options||{};
+  if(options.explicitConsent!==true) throw Error('explicit offline discovery evaluation required');
+  const local=options.localAddress,mask=options.netmask;
+  ipv4(local);ipv4(mask);
+  const replies=options.replies;
+  if(!Array.isArray(replies)||replies.length>128) throw Error('bounded replies array required');
+  const accepted=[];
+  replies.forEach(function(reply){
+    if(!reply||reply.sourcePort!==6811||!validIdentification(reply.data)) return;
+    try {
+      if(reply.sourceAddress!==local&&sameSubnet(local,reply.sourceAddress,mask) &&
+        accepted.indexOf(reply.sourceAddress)<0) accepted.push(reply.sourceAddress);
+    } catch(e) {return;}
+  });
+  return Object.freeze({gatewayCandidates:accepted.length,
+    gatewayAddress:accepted.length===1?accepted[0]:null,
+    ambiguous:accepted.length>1,discoveryEvidenceValid:accepted.length===1,
+    socketOpened:false,ecuConnected:false,mhdCompatible:false,
+    flashingAvailable:false});
+}
+module.exports={evaluateDiscovery:evaluate,validIdentification:validIdentification,
+  sameSubnet:sameSubnet};
