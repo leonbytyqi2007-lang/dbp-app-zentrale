@@ -506,19 +506,17 @@
           }
         },
         {
-          "name": "flashSteps",
+          "name": "flashStepSeg",
           "rtype": "gpu",
-          "gpu": "text",
+          "gpu": "teleSeg",
           "x": 40,
-          "y": 660,
+          "y": 650,
           "w": 2740,
-          "h": 65,
+          "h": 95,
           "opts": {
-            "text": "1  ECU prüfen     2  Map auswählen     3  Sicherheitscheck     4  Flashen",
-            "size": 30,
-            "font": "label",
-            "color": "#f2f2f2",
-            "wrap": true
+            "items": "ECU prüfen, Map wählen, Sicherheit, Flash-Status",
+            "sel": 0,
+            "disabled": false
           }
         },
         {
@@ -526,7 +524,7 @@
           "rtype": "gpu",
           "gpu": "text",
           "x": 40,
-          "y": 760,
+          "y": 775,
           "w": 2740,
           "h": 65,
           "opts": {
@@ -542,7 +540,7 @@
           "rtype": "gpu",
           "gpu": "text",
           "x": 40,
-          "y": 840,
+          "y": 855,
           "w": 2740,
           "h": 80,
           "opts": {
