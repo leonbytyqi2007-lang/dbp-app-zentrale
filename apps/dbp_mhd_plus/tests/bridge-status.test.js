@@ -39,6 +39,12 @@ async function main() {
     assert.strictEqual(status.mhdCompatible, false);
     assert.strictEqual(status.canFlash, false);
     assert.strictEqual(bridge.connectionStage(status), 'DIAGNOSTIC_CLIENT_UNKNOWN');
+    assert.strictEqual(bridge.checkStatus({ version: '1.0.0', state: 'starting', enabled: true,
+        address: '192.168.1.1', clientConnected: true }).hotspotReady, false);
+    assert.strictEqual(bridge.checkStatus({ version: '1.0.0', state: 'starting', enabled: true,
+        address: '192.168.1.1', clientConnected: true }).clientConnected, false);
+    assert.strictEqual(bridge.checkStatus({ version: '1.0.0', state: 'running', enabled: true,
+        address: '   ', clientConnected: false }).hotspotReady, false);
     assert.strictEqual(bridge.connectionStage(null), 'BRIDGE_NOT_DETECTED');
     assert.strictEqual(bridge.connectionStage({ installed:true, enabled:false }), 'BRIDGE_NOT_READY');
     assert.strictEqual(bridge.connectionStage({ installed:true, enabled:true, hotspotReady:false }), 'BRIDGE_NOT_READY');
