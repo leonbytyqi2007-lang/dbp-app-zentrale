@@ -1,0 +1,62 @@
+'use strict';
+/* No BMW, SDK or Unix service required: exercise the actual status parser and
+ * read-only HTTP client against a fake local transport. */
+const assert = require('assert');
+const EventEmitter = require('events');
+const bridge = require('../package/src/bridge-status.js');
+
+function mockTransport(code, body, options) {
+    options = options || {};
+    let requestOptions;
+    const http = { request(opts, onResponse) {
+        requestOptions = opts;
+        const req = new EventEmitter();
+        req.setTimeout = (_, cb) => { req.onTimeout = cb; };
+        req.destroy = () => {};
+        req.end = () => {
+            const res = new EventEmitter();
+            res.statusCode = code;
+            res.setEncoding = () => {};
+            res.resume = () => {};
+            onResponse(res);
+            process.nextTick(() => {
+                if (options.error) res.emit('error', Error('socket closed'));
+                else { res.emit('data', body); res.emit('end'); }
+            });
+        };
+        return req;
+    }};
+    return { http, get requestOptions() { return requestOptions; } };
+}
+
+async function main() {
+    const good = JSON.stringify({ version: '1.0.0', state: 'running', enabled: true,
+        address: '192.168.1.1', clientConnected: true });
+    const transport = mockTransport(200, good);
+    const status = await bridge.readStatus({ http: transport });
+    assert.strictEqual(status.installed, true);
+    assert.strictEqual(status.clientConnected, true);
+    assert.strictEqual(status.mhdCompatible, false);
+    assert.strictEqual(status.canFlash, false);
+    assert.deepStrictEqual({ method: transport.requestOptions.method,
+        path: transport.requestOptions.path, socketPath: transport.requestOptions.socketPath },
+        { method: 'GET', path: '/status', socketPath: bridge.DEFAULT_SOCKET });
+    for (const response of [
+        { version: '1.0.0', state: 'running', enabled: 'true' },
+        { version: '1.0.0', state: 'running', enabled: true, clientConnected: true },
+        { version: 'x', state: 'running', enabled: true },
+        { version: '1.0.0', state: 'unexpected', enabled: true }
+    ]) {
+        if (response.version === '1.0.0' && response.enabled === true && response.state === 'running') {
+            assert.strictEqual(bridge.checkStatus(response).mhdCompatible, false);
+        } else assert.throws(() => bridge.checkStatus(response));
+    }
+    assert.strictEqual(bridge.checkStatus({ version: '1.0.0', state: 'running', enabled: false,
+        clientConnected: true }).clientConnected, false);
+    await assert.rejects(bridge.readStatus({ http: mockTransport(503, '{}') }));
+    await assert.rejects(bridge.readStatus({ http: mockTransport(200, 'not json') }));
+    await assert.rejects(bridge.readStatus({ http: mockTransport(200, 'x'.repeat(16385)) }));
+    await assert.rejects(bridge.readStatus({ http: mockTransport(200, '{}', { error: true }) }));
+    console.log('PASS: MHD+ bridge observer remains read-only, bounded and BM3-only');
+}
+main().catch(err => { console.error(err); process.exitCode = 1; });

@@ -17,13 +17,16 @@ function checkStatus(value) {
     if (!value || typeof value !== 'object' || Array.isArray(value) || typeof value.version !== 'string' ||
         typeof value.state !== 'string' || typeof value.enabled !== 'boolean')
         throw new Error('invalid bridge status response');
+    if (!/^[0-9]+(?:\.[0-9]+){1,2}$/.test(value.version) ||
+        !['disabled', 'starting', 'running', 'stopped', 'error', 'ready'].includes(value.state.toLowerCase()))
+        throw new Error('unrecognized bridge status fields');
     return {
         installed: true,
         version: clean(value.version, 16),
         state: clean(value.state, 48),
         enabled: value.enabled,
-        hotspotReady: !!value.address && value.enabled,
-        clientConnected: value.clientConnected === true,
+        hotspotReady: typeof value.address === 'string' && value.address.length > 0 && value.enabled,
+        clientConnected: value.clientConnected === true && value.enabled,
         // Source release 1.0.0 supports BM3 read protocol only; never label as MHD.
         mhdCompatible: false,
         canFlash: false

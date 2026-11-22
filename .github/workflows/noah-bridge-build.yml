@@ -38,6 +38,7 @@ jobs:
           node --check tools/upstream-oap/oap_link.js
           node --check tools/upstream-oap/oap_pack.js
           node --check tools/build-app-sources.js
+          node apps/dbp_mhd_plus/tests/bridge-status.test.js
           python3 tools/check-ci-workflow.py
       - name: Build and validate pinned upstream Noah Bridge (BM3 only)
         shell: bash
