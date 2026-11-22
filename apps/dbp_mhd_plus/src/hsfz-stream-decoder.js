@@ -28,7 +28,7 @@ function createDecoder() {
       }
       if (pending.length < size + 6) break;
       frames.push(Object.freeze({type:type,payloadLength:size,
-        kind:type === 1 ? 'diagnostic_request' : type === 2 ? 'diagnostic_response' : 'control'}));
+        kind:type === 1 ? 'diagnostic_request' : type === 2 ? 'transfer_acknowledgement' : 'control'}));
       pending = pending.slice(size + 6);
     }
     return Object.freeze(frames);
