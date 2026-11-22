@@ -10,7 +10,7 @@
       "title": "Live Data",
       "entry": true,
       "theme": "dbperformance",
-      "bg": "theme",
+      "bg": "#050607",
       "bgArea": "app",
       "components": [
         {
@@ -551,7 +551,7 @@
       "title": "Details",
       "entry": false,
       "theme": "dbperformance",
-      "bg": "theme",
+      "bg": "#050607",
       "bgArea": "app",
       "components": [
         {
@@ -668,7 +668,7 @@
       "title": "Settings",
       "entry": false,
       "theme": "dbperformance",
-      "bg": "theme",
+      "bg": "#050607",
       "bgArea": "app",
       "components": [
         {
