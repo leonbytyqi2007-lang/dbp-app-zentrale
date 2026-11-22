@@ -41,6 +41,19 @@ for(const screen of screens){
 assert(main.includes("screens.st.name === 'connect') checkBridge(); else poll()"), 'connect page must use read-only bridge observer');
 assert(main.includes("FLASH DISABLED"), 'bridge page must not imply ECU flashing is supported');
 
+// Source-level safety regression checks. Hardware behaviour still requires vehicle testing.
+assert(main.includes('const dmeFresh = () => dmeOk === true'), 'writes must require confirmed fresh DME status');
+assert(main.includes('if (!dmeFresh())'), 'diagnostic writes must be blocked on stale DME status');
+assert(main.includes('const waitingForDme = !dmeFresh()'), 'UI must disable commands without fresh status');
+assert(main.includes("text: 'DME status missing or stale · map state unverified'"), 'unknown map state must be visible');
+assert(main.includes('return r.pct !== undefined'), 'negative flap replies must not count as DME health');
+assert(main.includes('if (r.pct === undefined) flapPct = null'), 'invalid flap values must be cleared');
+assert(main.includes('t.map = null;\n        throw e;'), 'failed map requests must clear uncertain map');
+assert(main.includes('data.every((b, i) => u[i + 1] === b)'), 'map write needs matching positive acknowledgement');
+assert(main.includes('if (!Number.isInteger(n) || n < 1 || n > t.slots)'), 'reject unsupported map numbers');
+assert(main.includes('if (on && !rpmKnown())'), 'max cooling must require fresh RPM');
+assert(main.includes('if (on && engineStopped())'), 'max cooling must reject stopped engine');
+
 const manifest=get('mgu-app.json');
 manifest.modules.forEach(f=>assert(fs.existsSync(path.join(root,manifest.tree,f)),f));
 console.log('PASS: two ID7 host/screens, navigation, source modules and bridge safety labels');
