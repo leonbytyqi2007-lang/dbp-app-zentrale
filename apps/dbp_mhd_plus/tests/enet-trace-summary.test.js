@@ -8,6 +8,12 @@ const result = analyze([
 ]);
 assert.strictEqual(result.discoveryObserved, true);
 assert.strictEqual(result.tcpTransportObserved, true);
+assert.strictEqual(result.tcpRequestObserved, true);
+assert.strictEqual(result.tcpResponseObserved, true);
+const oneWay = analyze([{direction:'phone_to_car',transport:'tcp',port:6801,bytes:'000000030001f41222'}]);
+assert.strictEqual(oneWay.tcpRequestObserved, true);
+assert.strictEqual(oneWay.tcpResponseObserved, false);
+assert.strictEqual(oneWay.tcpTransportObserved, false);
 assert.strictEqual(result.discoveryProbes, 1);
 assert.strictEqual(result.hsfzFrames, 2);
 assert.strictEqual(result.mhdIdentityVerified, false);
