@@ -49,6 +49,15 @@ The intended connection is **phone MHD app → BMW Wi-Fi hotspot → head-unit b
 
 Current status: **neither iOS nor Android MHD flashing is implemented or validated**. The existing bridge status screen is a read-only observer.
 
+## Official MHD connectivity evidence (reviewed 2026-11-22)
+
+Official MHD documentation:
+- [Hardware Requirements](https://mhd-tuning.atlassian.net/wiki/spaces/MFS2/pages/5603339/Hardware+Requirements): MHD Universal WiFi adapter supports **iOS and Android** and F/G-series BMWs. ENET cable is documented for iOS; K+DCan cable is documented for Android on supported older platforms. These are **adapter/cable compatibility claims**, not confirmation of an arbitrary head-unit bridge.
+- [Connecting to Car](https://mhd-tuning.atlassian.net/wiki/spaces/MFS2/pages/11173892/Connecting+to+Car): MHD WiFi adapter connection procedure is shared across iOS and Android; on iOS 14+, local network permission is required. The documented read-only smoke test is **Codes → Read DME Codes**.
+- [MHD Universal WiFi adapter](https://mhdtuning.com/pages/mhd-wireless-adapter/1000): the official adapter uses **ENET for F/G-series** and CAN for other supported applications. This does not document its discovery handshake, exact UDP/TCP implementation or any support for Noahbg's BM3 listener.
+
+**Engineering implication:** aim for a platform-neutral phone-to-vehicle network transport, but separately validate official MHD app discovery on both OSes. **Do not** assume the BM3 ENET port numbers or the adapter WiFi SSID establish MHD compatibility. Do not impersonate MHD's adapter without an authorized specification. Prioritize a documented, read-only DME-code/identity connection test before any ECU programming design. There is **no verified adapterless MHD flashing path** in this repository.
+
 ## Packaging and safety boundary
 
 The deployed source tree is under `package/`, including `package/src/main.js` and `package/renderer/screens.json`. The sibling `src/` directory and `design/four-pages-DRAFT.json` are not evidence that those screens are packaged. A green GitHub Actions result validates offline structure and tests only, not a compiled MGU installation or real DME responses. MHD Connect reports the status of an optional BM3-only bridge; it does not establish an MHD connection.
