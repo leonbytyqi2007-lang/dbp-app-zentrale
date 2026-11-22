@@ -7,7 +7,7 @@
     {
       "name": "seats",
       "kind": "gpu",
-      "title": "Seats",
+      "title": "Sitze",
       "entry": true,
       "bg": "#050607",
       "bgArea": "app",
@@ -23,16 +23,16 @@
           "opts": {
             "app": "DBPerformance",
             "icon": "engineGear",
-            "tabs": "Seats",
+            "tabs": "Sitze",
             "sel": 0,
             "chips": [
               [
-                "OFFLINE PROTOTYPE",
+                "OFFLINE-PROTOTYP",
                 "warn"
               ]
             ],
-            "title": "Seats",
-            "sub": "DBPerformance Seats · iDrive 7",
+            "title": "Sitze",
+            "sub": "DBPerformance Sitze · iDrive 7",
             "back": false,
             "hu": "id7"
           }
@@ -46,7 +46,7 @@
           "w": 2800,
           "h": 60,
           "opts": {
-            "text": "No verified vehicle data · Read-only",
+            "text": "Keine bestätigten Fahrzeugdaten · nur lesend",
             "size": 32,
             "font": "bold",
             "align": "left",
@@ -76,7 +76,7 @@
           "w": 890,
           "h": 48,
           "opts": {
-            "text": "DRIVER SEAT",
+            "text": "FAHRERSITZ",
             "size": 30,
             "font": "bold",
             "align": "left",
@@ -123,7 +123,7 @@
           "w": 890,
           "h": 48,
           "opts": {
-            "text": "PASSENGER SEAT",
+            "text": "BEIFAHRERSITZ",
             "size": 30,
             "font": "bold",
             "align": "left",
@@ -170,7 +170,7 @@
           "w": 890,
           "h": 48,
           "opts": {
-            "text": "VERIFIED STATUS",
+            "text": "BESTÄTIGTER STATUS",
             "size": 30,
             "font": "bold",
             "align": "left",
