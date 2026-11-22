@@ -22,6 +22,15 @@ function attachHost(screenApp, rhmiApp, hosts) {
     }
   });
   bindRenderer(screenApp, controller);
+  // Header tabs are page navigation only, never diagnostic commands.
+  // Reject out-of-range selections rather than forwarding arbitrary state names.
+  screenApp.on('change', (name, opts) => {
+    if (name !== 'header' && name !== 'detailHeader') return;
+    if (!opts || !Number.isInteger(opts.sel) || opts.sel < 0 || opts.sel >= STATES.length) return;
+    const target = STATES[opts.sel];
+    if (screenApp.st && screenApp.st.name === target) return;
+    Promise.resolve().then(() => screenApp.nav.open(target)).catch(() => {});
+  });
   screenApp.on('show', () => controller.render());
   // Startup intentionally shows no fabricated faults; a verified source must
   // explicitly call updateResults with decoded ECU data.
