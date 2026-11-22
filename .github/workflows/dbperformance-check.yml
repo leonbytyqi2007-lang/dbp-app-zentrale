@@ -92,6 +92,9 @@ jobs:
           node apps/dbp_navigation/tests/upstream-source.test.js
           node apps/dbp_navigation/tests/brand.test.js
 
+      - name: Validate Seats and Drive Recorder ID7 screen layouts
+        run: python3 -m unittest discover -s tools/tests -p test_id7_prototype_screens.py -v
+
       - name: Archive MHD+ source (NOT installable)
         run: |
           mkdir -p dist
