@@ -34,3 +34,17 @@ Source: https://github.com/Noahbg/mgu-apps/tree/main/native/hu-obd-adapter
 - **FLASH_COMPATIBLE** is **not** an available status in this investigation. It requires separate protocol, continuity, power and recovery validation; no test or UI may infer it from A–C.
 
 Current result: **UNKNOWN / NOT VERIFIED**. A green GitHub CI validates offline code, not iPhone or vehicle interoperability.
+
+
+## Next hardware checkpoint: MHD iPhone / BMW hotspot (read-only)
+
+**Required operator evidence, not yet collected.** Offline CI cannot establish that the iPhone can discover the bridge or communicate with a DME.
+
+1. On a stationary vehicle with the owner's permission, record the exact iDrive software version, iPhone iOS version, MHD app version, and whether the iPhone joins the vehicle hotspot. Do not record the vehicle VIN or hotspot credentials.
+2. Check whether MHD offers an ENET/network-adapter option. Record the exact on-screen option and any error text. Do not select flash, unlock, write, coding, or programming operations.
+3. With the bridge in its current read-only configuration, observe whether MHD sends UDP 6811 discovery and attempts TCP 6801. A UI screenshot or a connection-status label alone does **not** prove these packets were sent.
+4. If a consented trace can be obtained using a lawful capture method available on the test setup, reduce it **locally** to the JSON metadata schema accepted by `tests/enet-trace-summary.js`. Keep only relevant ENET framing bytes. The sample analyzer requires complete HSFZ frames and currently does **not** reassemble split TCP packets. Never commit a raw PCAP, VIN, tokens, DME payload, IP addresses, or personal identifiers.
+5. Run `node apps/dbp_mhd_plus/tests/enet-trace-summary.js path/to/redacted-packets.json` locally. Share only its aggregate output and the non-sensitive UI/version observations. Do not interpret `discoveryReplyObserved` or `tcpTransportObserved` as proof of MHD identity, DME access, or flash readiness.
+6. If no suitable packet capture is possible, mark network discovery **UNKNOWN** rather than guessing. The next engineering decision is whether a passive, read-only, consented observer can be built for the actual iDrive hardware without changing Noah's bridge forwarding rules.
+
+**Decision gate:** a real MHD session must first show compatible discovery, then a separately verified harmless DME identification read. Programming stays out of scope even if both pass.
