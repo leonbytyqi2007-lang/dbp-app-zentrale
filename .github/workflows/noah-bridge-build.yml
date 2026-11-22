@@ -168,32 +168,48 @@ jobs:
           print('Missing app runtime entries:', status['missingPackagedAppEntries'])
           PY
           ( cd dbp-id7-staging && sha256sum -c SHA256SUMS )
-      - name: Export reproducible MHD+ source package for future vendor compiler
+      - name: Export MHD+ source package in upstream oap_link format
         shell: bash
         run: |
           set -euo pipefail
           python3 - <<'PY'
           import json, pathlib, tarfile
-          root = pathlib.Path('dbp-id7-staging')
-          app = root/'apps/dbp_mhd_plus'
-          package = json.loads((app/'package.json').read_text())
-          files = sorted(p for p in app.rglob('*') if p.is_file())
-          declared = set(package['files'])
-          assert all((app/item).exists() for item in declared), 'Source package is incomplete'
-          assert (app/package['main']).is_file(), 'Source runner missing'
-          output = pathlib.Path('dbp-mhd-plus-source-id7.tar.gz')
-          with tarfile.open(output, 'w:gz', format=tarfile.PAX_FORMAT) as tar:
-              for file in files:
-                  relative = file.relative_to(app)
-                  if relative.parts[0] not in declared:
+          source = pathlib.Path('apps/dbp_mhd_plus')
+          staged = pathlib.Path('dbp-id7-staging/apps/dbp_mhd_plus')
+          manifest = json.loads((source/'mgu-app.json').read_text())
+          assert manifest['tree'] == 'package'
+          package = json.loads((staged/'package.json').read_text())
+          assert manifest['id'] == package['name']
+          assert manifest['version'] == package['version']
+          assert (staged/package['main']).is_file()
+          assert all((staged/name).exists() for name in package['files'])
+          # robertnisipeanu/mgu-store tools/oap_link.js packSource() expects
+          # mgu-app.json, src/* modules, and package/* staged tree at root.
+          entries = {'mgu-app.json': source/'mgu-app.json'}
+          for module in manifest['modules']:
+              assert module.startswith('src/') and '..' not in pathlib.PurePosixPath(module).parts
+              entries[module] = source/module
+          for file in staged.rglob('*'):
+              if file.is_file():
+                  relative = file.relative_to(staged).as_posix()
+                  if relative in ('javascript/app.js', 'javascript/build.json'):
                       continue
-                  info = tar.gettarinfo(str(file), arcname=relative.as_posix())
+                  entries['package/'+relative] = file
+          output = pathlib.Path('dbp-mhd-plus-source-id7.tar.gz')
+          with tarfile.open(output, 'w:gz', format=tarfile.USTAR_FORMAT) as tar:
+              for name, file in sorted(entries.items()):
+                  info = tar.gettarinfo(str(file), arcname=name)
                   info.uid = info.gid = 0
                   info.uname = info.gname = ''
                   info.mtime = 0
+                  info.mode = 0o644
                   with file.open('rb') as stream:
                       tar.addfile(info, stream)
-          print('Source package ready for vendor SDK compilation:', output, output.stat().st_size, 'bytes')
+          with tarfile.open(output, 'r:gz') as tar:
+              names = set(tar.getnames())
+              assert {'mgu-app.json', 'src/main.js', 'package/package.json',
+                      'package/javascript/runner.js'} <= names
+          print('Upstream-compatible source layout exported:', len(entries), 'files')
           PY
       - name: Upload MHD+ source package (not installable)
         uses: actions/upload-artifact@v4
