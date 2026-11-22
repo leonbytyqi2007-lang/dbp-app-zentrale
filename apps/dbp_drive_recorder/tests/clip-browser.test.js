@@ -18,5 +18,5 @@ test('selection survives updates and resets when data unavailable',()=>{
  assert.equal(browser.snapshot({status:'recording',clips:[...clips,{id:'latest',createdAt:300,durationSeconds:5}]}).selected.id,'old');
  assert.equal(browser.snapshot({status:'unavailable',clips}).selected,null);
  assert.equal(browser.snapshot(view).selected.id,'new');
- assert.throws(()=>browser.next(view,0),/Invalid direction/);
+ assert.equal(browser.previous(view).selected.id,'old');
 });
