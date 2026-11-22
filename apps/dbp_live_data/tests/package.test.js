@@ -40,7 +40,7 @@ test('Live Data details never display fake sample diagnostics before first updat
   assert(details);
   for (const components of [details.components, details.id7.components]) {
     const field = components.find(component => component.name === 'details');
-    assert(field && field.opts.text.includes('Waiting for vehicle readings'));
+    assert(field && field.opts.text.includes('Warte auf Fahrzeugdaten'));
     assert(!field.opts.text.includes('RPM 5200'), 'Remove static simulated telemetry');
   }
 });
