@@ -119,6 +119,25 @@ jobs:
           cmp design/assets/dbperformance-logo.png /tmp/dbp-id7-prototype-assets/dbp_drive_recorder/icon.png
           node -e "for (const app of ['dbp_seats','dbp_drive_recorder']) { const m=require('/tmp/dbp-id7-prototype-assets/'+app+'/SOURCE_ONLY.json'); if(m.installable!==false) process.exit(1) }"
 
+      - name: Archive branded ID7 prototype source packages (NOT installable)
+        run: |
+          mkdir -p dist
+          for app in dbp_seats dbp_drive_recorder; do
+            tar -czf "dist/${app}_ID7_SOURCE_ONLY.tgz" -C /tmp/dbp-id7-prototype-assets "$app"
+            tar -tzf "dist/${app}_ID7_SOURCE_ONLY.tgz" | grep -Fqx "$app/SOURCE_ONLY.json"
+            tar -tzf "dist/${app}_ID7_SOURCE_ONLY.tgz" | grep -Fqx "$app/src/main.js"
+            tar -tzf "dist/${app}_ID7_SOURCE_ONLY.tgz" | grep -Fqx "$app/icon.png"
+          done
+
+      - name: Upload Seats and Drive Recorder source packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: dbperformance-id7-seats-recorder-source-only
+          path: |
+            dist/dbp_seats_ID7_SOURCE_ONLY.tgz
+            dist/dbp_drive_recorder_ID7_SOURCE_ONLY.tgz
+          if-no-files-found: error
+
       - name: Archive MHD+ source (NOT installable)
         run: |
           mkdir -p dist
