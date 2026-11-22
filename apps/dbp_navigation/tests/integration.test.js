@@ -1,0 +1,13 @@
+'use strict';
+const assert=require('assert');
+const nav=require('../integration');
+assert.deepStrictEqual(nav.OPTIONS.map(x=>x.label),['Tacho','HUD','Tacho + HUD','Aus']);
+assert.strictEqual(nav.chooseMode(nav.MODES.CLUSTER).experimental,false);
+assert.strictEqual(nav.chooseMode(nav.MODES.HUD).experimental,true);
+assert.strictEqual(nav.chooseMode(nav.MODES.BOTH).experimental,true);
+assert.strictEqual(nav.chooseMode(nav.MODES.OFF).experimental,false);
+assert.throws(()=>nav.chooseMode('stage-2'),TypeError);
+assert.deepStrictEqual(nav.status(null),{connected:false,label:'Nicht verbunden',mode:null});
+assert.deepStrictEqual(nav.status({connected:true,mode:'unexpected'}),{connected:true,label:'Status unbekannt',mode:null});
+assert.strictEqual(nav.status({connected:true,mode:nav.MODES.CLUSTER}).mode,nav.MODES.CLUSTER);
+console.log('PASS: DBPerformance Navigation display mode model');
