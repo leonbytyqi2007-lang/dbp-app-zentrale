@@ -17,6 +17,9 @@ test('packaged MHD+ main preserves two-page iDrive 7 structure', () => {
   assert.deepEqual(screens.screens.map(screen => screen.name), ['mapswitch', 'connect']);
   assert.match(source, /const STATES = \['mapswitch', 'connect'\]/);
   assert.match(source, /require\('\.\/bridge-status\.js'\)/);
-  assert(!screens.screens[1].components.some(component => component.gpu === 'teleSeg'),
-    'MHD Connect must not expose vehicle-write controls');
+  assert(screens.screens[1].components.filter(component => component.gpu === 'teleSeg')
+    .every(component => component.name === 'flashStepSeg'),
+    'MHD Flashing must expose only read-only step navigation, not vehicle-write controls');
+  assert.match(source, /if \(name === 'flashStepSeg'\)/);
+  assert.match(source, /information tabs cannot dispatch diagnostic writes/);
 });
