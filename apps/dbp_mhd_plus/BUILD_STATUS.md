@@ -1,20 +1,20 @@
-# DBPerformance MHD+ — build readiness (ID7)
+# DBPerformance MHD+ — ID7 source build status
 
-Status: **SOURCE ONLY — do not deploy to a vehicle.**
+Version: **0.5.0**. Status: **source package ready for MGU Store unit-build attempt; NOT vehicle-tested**.
 
-## Verified in the repository
+## Build path confirmed from mgu-store documentation
 
-- `mgu-app.json` points to `package/` and declares the six source modules.
-- `package/src/` contains the application source.
-- `package/rhmiData/` and `package/renderer/` contain the ID7 UI source.
-- `package/package.json` declares `main: javascript/runner.js`, but the `javascript/` directory is absent.
-- `package/npm-shrinkwrap.json` still identifies `iteriodev_liveadjust`, not `dbp_mhd_plus`.
-- `package/rhmiData/application.json` still refers to an upstream icon filename; confirm the resource is present and update branding deliberately before publishing.
-- BMW `oap-sdk@24.10.2` is declared but a working build toolchain is not included here.
+The repo already uses `mgu-repo.json` with `build: "unit"`. This is the supported **repo-tree source package** path. The MGU Store fetches the source from the selected branch and **builds it on the head unit** using the stock BMW SDK donor.
 
-## Run source checks
+- The source package contains `mgu-app.json` and the staged `package/` tree.
+- `mgu-app.json` declares the six source modules and three required `oap-sdk` modules.
+- `package/package.json` names `javascript/runner.js`. This is **generated/filled from the donor during the unit build**, so it is not expected in the GitHub source tree.
+- The BMW SDK must **not** be redistributed in GitHub or a .tgz.
+- The source version, package version and shrinkwrap version are now `0.5.0`.
 
-From the repository root:
+Reference: https://github.com/robertnisipeanu/mgu-store/blob/main/docs/PUBLISHING.md#source-packages-mgu-appjson
+
+## Verified offline
 
 ```sh
 node apps/dbp_mhd_plus/tests/check_id7.js
@@ -22,14 +22,13 @@ node apps/dbp_mhd_plus/tests/test_bridge_status.js
 node apps/dbp_mhd_plus/tests/check_package_ready.js
 ```
 
-The first two are source-only checks. The last is an **intentionally strict packaging gate** and is expected to fail until the runtime entry and declared package files are generated. A green generic JavaScript syntax check does not mean this app is installable.
+These are source-level tests only. GitHub Actions also uploads a source archive, explicitly marked SOURCE ONLY.
 
-## Required before an installable .tgz
+## Not yet verified
 
-1. Establish the supported upstream IterioDev/MGU build procedure and exact compatible SDK/toolchain.
-2. Generate the runtime `javascript/runner.js` through that build, rather than fabricating a launcher.
-3. Ensure every `package.json` files entry exists and the final metadata and brand assets match.
-4. Pass the packaging gate on the generated package.
-5. Build a .tgz with the correct MGU deployment tooling and validate it in a safe environment before any in-car use.
+- On-head-unit SDK donor availability and unit-link/build success.
+- Generated installable OAP package and MGU Store acceptance.
+- ID7 runtime rendering and vehicle diagnostics.
+- MHD compatibility, map switching, flap and cooling controls.
 
-The app includes diagnostic-control paths. Do not test write commands on a moving vehicle or assume ECU compatibility without independent verification.
+Do not deploy or activate diagnostic writes until a controlled parked-car validation is planned.
