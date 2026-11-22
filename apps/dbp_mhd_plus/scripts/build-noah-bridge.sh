@@ -27,7 +27,14 @@ npm run build:obd
 npm test
 # Keep only a copy of the validated native service and its metadata.
 # The source repository remains untouched and nothing is deployed to a vehicle.
-dest="${DBP_NOAH_OUTPUT:-$invocation_dir/noah-bridge-build}"
+# Resolve caller-supplied relative paths against the original working directory,
+# not the temporary upstream checkout (which is deleted on exit).
+output="${DBP_NOAH_OUTPUT:-noah-bridge-build}"
+if [[ "$output" = /* ]]; then
+  dest="$output"
+else
+  dest="$invocation_dir/$output"
+fi
 # Reject a non-empty destination rather than mixing artifacts from different revisions.
 if [[ -e "$dest" ]] && [[ -n "$(ls -A "$dest")" ]]; then
   echo "Destination must be empty: $dest" >&2
