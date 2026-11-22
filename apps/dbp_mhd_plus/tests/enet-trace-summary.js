@@ -53,7 +53,7 @@ function analyze(records) {
         }
         else if (frame.kind === 'HSFZ_FRAME' && r.transport === 'tcp' && r.port === 6801) {
             summary.hsfzFrames++;
-            // HSFZ type 1 is a diagnostic request; type 2 is a diagnostic reply.
+            // HSFZ type 1 carries diagnostic requests AND replies; type 2 is transfer acknowledgement.
             // Alive/control frames and an unsolicited reply do not prove exchange.
             if (r.direction === 'phone_to_car' && frame.type === 1) {
                 summary.tcpRequestObserved = true;
@@ -61,7 +61,7 @@ function analyze(records) {
                 const raw = Buffer.from(r.bytes, 'hex');
                 pendingBySession.set(r.session === undefined ? '' : r.session, [raw[6], raw[7]]);
             }
-            if (r.direction === 'car_to_phone' && frame.type === 2) {
+            if (r.direction === 'car_to_phone' && frame.type === 1) {
                 const key = r.session === undefined ? '' : r.session;
                 const pending = pendingBySession.get(key);
                 if (pending) {
