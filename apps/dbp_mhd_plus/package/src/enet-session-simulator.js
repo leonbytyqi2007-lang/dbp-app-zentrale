@@ -8,10 +8,10 @@ const createDecoder = require('./hsfz-stream-decoder').createDecoder;
 function createSession() {
   let owner = null;
   let decoder = createDecoder();
-  let stats = {frames:0,requests:0,responses:0,controls:0};
+  let stats = {frames:0,requests:0,acknowledgements:0,controls:0};
   function snapshot() {
     return Object.freeze({connected:owner !== null,frames:stats.frames,
-      requests:stats.requests,responses:stats.responses,controls:stats.controls,
+      requests:stats.requests,acknowledgements:stats.acknowledgements,controls:stats.controls,
       ecuConnected:false,mhdCompatible:false,flashingAvailable:false});
   }
   return Object.freeze({
@@ -31,7 +31,7 @@ function createSession() {
       for (const f of frames) {
         stats.frames++;
         if (f.type === 1) stats.requests++;
-        else if (f.type === 2) stats.responses++;
+        else if (f.type === 2) stats.acknowledgements++;
         else stats.controls++;
       }
       return snapshot();
