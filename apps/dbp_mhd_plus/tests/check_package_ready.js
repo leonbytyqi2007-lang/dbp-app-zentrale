@@ -1,39 +1,38 @@
 'use strict';
-// DBPerformance MHD+ packaging gate. Run: node apps/dbp_mhd_plus/tests/check_package_ready.js
-// This does not simulate vehicle operation or certify an installable package.
+// Checks source-unit readiness, not compiled runtime or in-vehicle compatibility.
+// IterioDev's official source .tgz also lacks javascript/runner.js; build tooling generates it.
 const fs = require('fs');
 const path = require('path');
-const assert = require('assert');
 const root = path.resolve(__dirname, '..');
-const pkgDir = path.join(root, 'package');
+const dir = path.join(root, 'package');
 const read = p => JSON.parse(fs.readFileSync(path.join(root, p), 'utf8'));
-const cfg = read('mgu-app.json');
+const config = read('mgu-app.json');
 const pkg = read('package/package.json');
-const rhmi = read('package/rhmiData/application.json');
+const lock = read('package/npm-shrinkwrap.json');
+const app = read('package/rhmiData/application.json').application;
 const errors = [];
-function check(condition, message) { if (!condition) errors.push(message); }
-check(cfg.id === pkg.name, 'mgu-app.json ID does not match package name');
-check(pkg.mguHmi && pkg.mguHmi.includes('ID7'), 'ID7 missing from mguHmi');
-check(pkg.main && fs.existsSync(path.join(pkgDir, pkg.main)), 'Runtime entry missing: package/' + pkg.main);
-check(Array.isArray(pkg.files), 'package.json files list missing');
-for (const file of pkg.files || []) {
-  check(fs.existsSync(path.join(pkgDir, file)), 'Declared package file missing: ' + file);
+const check = (ok, msg) => { if (!ok) errors.push(msg); };
+check(config.id === pkg.name && lock.name === pkg.name, 'App/package/shrinkwrap names differ');
+check(config.tree === 'package', 'Unexpected source tree');
+check(Array.isArray(config.sdk) && config.sdk.length > 0, 'SDK build modules not declared');
+check(pkg.mguHmi?.includes('ID7'), 'ID7 target missing');
+check(pkg.main === 'javascript/runner.js', 'Unexpected generated entrypoint');
+check(Array.isArray(config.modules) && config.modules.length > 0, 'Source modules not declared');
+for (const mod of config.modules || []) {
+  check(fs.existsSync(path.join(dir, mod)), 'Missing source module: ' + mod);
 }
-for (const file of cfg.modules || []) {
-  check(fs.existsSync(path.join(pkgDir, file)), 'Declared module missing: ' + file);
+for (const name of ['icon.png','manifest.json','package.json','permissions.json','renderer','rhmiData','npm-shrinkwrap.json']) {
+  check(fs.existsSync(path.join(dir, name)), 'Missing source asset: ' + name);
 }
-const descriptions = rhmi.application && rhmi.application.uiDescriptions || [];
-const id7 = descriptions.find(x => (x.hmi || []).includes('ID7'));
-check(!!id7, 'No ID7 RHMI UI description declared');
-if (id7) {
-  for (const key of ['applicationFilePath', 'uiDescriptionFilePath']) {
-    check(fs.existsSync(path.join(pkgDir, 'rhmiData', id7[key] || '')), 'ID7 RHMI file missing: ' + key);
-  }
+const id7 = (app.uiDescriptions || []).find(x => (x.hmi || []).includes('ID7'));
+check(!!id7, 'Missing ID7 UI description');
+if (id7) for (const key of ['applicationFilePath','uiDescriptionFilePath']) {
+  check(!!id7[key] && fs.existsSync(path.join(dir, 'rhmiData', id7[key])), 'Missing ID7 UI asset: ' + key);
 }
 if (errors.length) {
-  console.error('NOT PACKAGE READY (' + errors.length + ' issues):');
+  console.error('SOURCE CHECK FAILED:');
   errors.forEach(e => console.error(' - ' + e));
   process.exitCode = 1;
 } else {
-  console.log('Static packaging structure OK; SDK build and vehicle tests still required.');
+  console.log('SOURCE CHECK PASS: build-tool-generated runner and installable .tgz NOT verified');
 }
