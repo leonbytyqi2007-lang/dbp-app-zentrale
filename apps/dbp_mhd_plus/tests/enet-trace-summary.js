@@ -51,7 +51,7 @@ function analyze(records) {
             if (r.direction === 'car_to_phone' && frame.type === 2 && pendingDiagnosticRequest) {
                 const raw = Buffer.from(r.bytes, 'hex');
                 if (raw[6] === pendingDiagnosticRequest[1] && raw[7] === pendingDiagnosticRequest[0] &&
-                    (pendingSession === null || r.session === undefined || r.session === pendingSession)) {
+                    (pendingSession === null ? r.session === undefined : r.session === pendingSession)) {
                     summary.tcpResponseObserved = true;
                     pendingDiagnosticRequest = null;
                     pendingSession = null;
