@@ -73,6 +73,14 @@ const interleavedWrongReply = analyze([
     {direction:'car_to_phone',transport:'tcp',port:6801,session:'b',bytes:'00000003000212f462'},
 ]);
 assert.strictEqual(interleavedWrongReply.tcpTransportObserved, false, 'a response from the wrong session must not match');
+const discoveryRoundTrip = analyze([
+    {direction:'phone_to_car',transport:'udp',port:6811,bytes:'000000000011'},
+    {direction:'car_to_phone',transport:'udp',port:6811,bytes:'000000000011'},
+]);
+assert.strictEqual(discoveryRoundTrip.discoveryObserved, true);
+assert.strictEqual(discoveryRoundTrip.discoveryReplyObserved, true);
+assert.strictEqual(discoveryRoundTrip.mhdIdentityVerified, false, 'discovery is not MHD identity');
+assert.strictEqual(analyze([{direction:'phone_to_car',transport:'udp',port:6811,bytes:'000000000011'}]).discoveryReplyObserved, false);
 assert.strictEqual(result.discoveryProbes, 1);
 assert.strictEqual(result.hsfzFrames, 2);
 assert.strictEqual(result.mhdIdentityVerified, false);
