@@ -54,3 +54,29 @@ test('disconnect invalidates in-flight results and blocks new scans', async () =
   adapter.reconnect();
   assert.equal(adapter.getState().status, 'idle');
 });
+
+test('progress listener failures cannot stop the diagnostic scan', async () => {
+  let delivered = 0;
+  const adapter = createHostScan({
+    host: { acceptDiagnosticSession() { delivered++; }, disconnect() {} },
+    request: async ({ service }) => frame(service),
+    onProgress() { throw new Error('Renderer unavailable'); }
+  });
+  assert.equal((await adapter.run()).status, 'ready');
+  assert.equal(delivered, 1);
+});
+
+test('reconnect cannot reset scan while its completed result is still being delivered', async () => {
+  let adapter;
+  const host = {
+    acceptDiagnosticSession() {
+      assert.throws(() => adapter.reconnect(), /active scan/);
+    },
+    disconnect() {}
+  };
+  adapter = createHostScan({ host, request: async ({ service }) => frame(service) });
+  assert.equal((await adapter.run()).status, 'ready');
+  adapter.disconnect();
+  adapter.reconnect();
+  assert.equal(adapter.getState().status, 'idle');
+});
