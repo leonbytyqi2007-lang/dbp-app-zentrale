@@ -281,13 +281,13 @@ jobs:
           import json, pathlib
           catalog = json.loads(pathlib.Path('dbp-store-catalog.json').read_text())
           assert catalog['schema'] == 1
-          assert len(catalog['apps']) == 5
+          assert len(catalog['apps']) == len(json.loads(pathlib.Path('mgu-repo.json').read_text())['components'])
           assert all(a['installable'] is False for a in catalog['apps'])
           assert all(a['vehicleTested'] is False for a in catalog['apps'])
           assert all('ID7' in a['mguHmi'] for a in catalog['apps'])
           assert {a['id'] for a in catalog['apps']} == {
               'dbp_live_data', 'dbp_ambient', 'dbp_fault_codes',
-              'dbp_mhd_plus', 'dbp_navigation'}
+              'dbp_mhd_plus', 'dbp_navigation', 'dbp_service'}
           print('PASS: Store catalog metadata validated:', len(catalog['apps']), 'apps')
           PY
       - name: Run Store catalog and preview regression tests
@@ -312,7 +312,7 @@ jobs:
           assert 'id="search"' in html
           assert html.count('data-search=') == 5
           assert 'card.hidden = !match' in html
-          print('PASS: five-app static Store preview generated')
+          print('PASS: registered-app static Store preview generated')
           PY
       - name: Assemble verifiable Store preview distribution
         shell: bash
