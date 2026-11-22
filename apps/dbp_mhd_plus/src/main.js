@@ -49,8 +49,7 @@ const { createGuard }                  = require('./tasu-guard.js');
 const { createHost }                   = require('./online-host.js');
 const flap                             = require('./flap.js');
 const bridgeStatus                     = require('./bridge-status.js');
-const flashWorkflow = require('./flash-workflow.js').createFlashWorkflow();
-const flashCatalog = require('./map-catalog.js').createMapCatalog(); // empty until trusted metadata is supplied
+const flashSelection = require('./flash-selection.js').createFlashSelection(); // trusted metadata only
 let flashInfoStep = 0; // informational navigation only; never triggers an ECU command
 
 const LOG = '[dbp_mhd_plus]';
@@ -332,11 +331,12 @@ function render() {
     screens.set('bridge0Sub', { text: bridge.installed ? ('Noahbg v' + bridge.version + ' / ' + bridge.state + (bridge.hotspotReady ? ' / Hotspot active' : ' / Hotspot inactive')) : 'Noahbg OBD Bridge not installed or status socket inaccessible', color: DIM });
     screens.set('bridge1Value', { text: bridge.installed && bridge.clientConnected ? 'CLIENT ONLINE' : 'MHD UNVERIFIED', color: AMBER });
     screens.set('bridge1Sub', { text: 'Bridge v1.0.0 is BM3-only; client connection does not prove MHD', color: DIM });
-    const flash = flashWorkflow.snapshot();
+    const selection = flashSelection.state();
+    const flash = selection.workflow;
     screens.set('flashHeading', { text: 'FLASHING-WORKFLOW · ' + flash.status, color: CRIT });
     const flashInfo = [
         ['ECU-IDENTIFIKATION', flash.ecu ? 'ECU: ' + flash.ecu.id : 'ECU noch nicht identifiziert · keine Flash-Verbindung'],
-        ['FLASH-MAP', flash.map ? 'Map: ' + flash.map.id : 'Keine Flash-Map hinterlegt · ' + (flash.ecu ? flashCatalog.forEcu(flash.ecu.id).length : 0) + ' ECU-spezifische Einträge'],
+        ['FLASH-MAP', flash.map ? 'Map: ' + flash.map.id : 'Keine Flash-Map hinterlegt · ' + selection.maps.length + ' ECU-spezifische Einträge'],
         ['SICHERHEITSPRÜFUNG', flash.checks ? 'Prüfstatus erfasst · Flashen weiterhin gesperrt' : 'Spannung, Zündung und ECU-Kompatibilität nicht bestätigt'],
         ['FLASH-STATUS', 'GESPERRT · kein autorisierter MHD-Flash-Transport']
     ][flashInfoStep];
