@@ -27,9 +27,9 @@
             "sel": 0,
             "chips": "",
             "title": "Color",
-            "sub": "Ambient lighting · Colors and zones",
+            "sub": "DBPerformance Ambient Light · Colors and zones",
             "back": false,
-            "credit": "DBPerformance OEM+ · iDrive 7",
+            "credit": "Ambient Light based on IterioDev · DBPerformance OEM+ · iDrive 7",
             "hu": "id7"
           }
         },
@@ -47,7 +47,7 @@
             "font": "bold",
             "spacing": 2,
             "align": "left",
-            "color": "#A5AAB2",
+            "color": "#69C9F0",
             "wrap": false
           }
         },
@@ -1548,9 +1548,9 @@
             "sel": 1,
             "chips": "",
             "title": "Drive modes",
-            "sub": "Ambient lighting · Drive mode colors",
+            "sub": "DBPerformance Ambient Light · Drive modes",
             "back": false,
-            "credit": "DBPerformance OEM+ · iDrive 7",
+            "credit": "Ambient Light based on IterioDev · DBPerformance OEM+ · iDrive 7",
             "hu": "id7"
           }
         },
@@ -1568,7 +1568,7 @@
             "font": "bold",
             "spacing": 2,
             "align": "left",
-            "color": "#A5AAB2",
+            "color": "#253B8E",
             "wrap": false
           }
         },
