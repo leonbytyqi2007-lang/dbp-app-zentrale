@@ -20,7 +20,7 @@ function attachHost(screenApp, rhmiApp, hostState, options = {}) {
   });
   screenApp.on('show', render);
   // Hide/disconnect must not leave vehicle-derived data visible on return.
-  screenApp.on('hide', () => { session.disconnect(); render(); });
+  screenApp.on('closed', () => { session.disconnect(); render(); });
   // Do not bind change events: this screen contains no vehicle controls.
   render();
   return Object.freeze({
