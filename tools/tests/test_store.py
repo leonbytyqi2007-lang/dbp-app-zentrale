@@ -34,6 +34,21 @@ class StoreTests(unittest.TestCase):
         self.assertTrue(all(a['installable'] is False and a['vehicleTested'] is False
                             for a in self.catalog['apps']))
 
+    def test_each_app_has_explicit_readiness_blockers(self):
+        for app in self.catalog['apps']:
+            with self.subTest(app=app['id']):
+                self.assertGreater(len(app['readinessBlockers']), 0)
+                self.assertFalse(app['installable'])
+        page = preview_module.render(self.catalog)
+        self.assertEqual(page.count('What is missing?'), 5)
+        self.assertIn('MHD phone protocol', page)
+
+    def test_rejects_missing_readiness_blockers(self):
+        modified = copy.deepcopy(self.catalog)
+        modified['apps'][0]['readinessBlockers'] = []
+        with self.assertRaises(ValueError):
+            preview_module.render(modified)
+
     def test_html_has_five_unique_searchable_cards(self):
         page = preview_module.render(self.catalog)
         self.assertEqual(page.count('data-app-id='), 5)

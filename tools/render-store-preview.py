@@ -23,14 +23,19 @@ def render(catalog):
             raise ValueError('Unsupported iDrive target')
         esc = lambda value: html.escape(str(value), quote=True)
         requires = ', '.join(f'{k} {v}' for k, v in sorted(app['requires'].items())) or 'None listed'
+        blockers = app.get('readinessBlockers', [])
+        if not isinstance(blockers, list) or not blockers or not all(isinstance(x, str) and x for x in blockers):
+            raise ValueError('Missing app readiness blockers')
+        blocker_items = ''.join('<li>' + esc(reason) + '</li>' for reason in blockers)
         cards.append('''<article class="app" data-app-id="{id}" data-search="{search}">
   <div class="app-icon" aria-hidden="true">DB</div>
   <div class="details"><h2>{name}</h2><p class="version">v{version} · iDrive 7</p>
   <p>{description}</p><p class="requires">Requires: {requires}</p>
-  <span class="status">Preview only · Not installable</span></div>
+  <span class="status">Preview only · Not installable</span>\n  <details><summary>What is missing?</summary><ul>{blockers}</ul></details></div>
 </article>'''.format(id=esc(ident), name=esc(app['name']), version=esc(app['version']),
                      description=esc(app['description']), requires=esc(requires),
-                     search=esc(' '.join((ident, app['name'], app['description'], requires)).casefold())))
+                     search=esc(' '.join((ident, app['name'], app['description'], requires)).casefold()),
+                     blockers=blocker_items))
     return '''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DBPerformance Store · iDrive 7</title>
@@ -47,7 +52,7 @@ background:linear-gradient(135deg,#174f99,#29265c,#aa2637);font-size:23px;font-w
 h2{margin:0;font-size:20px}.version,.requires{font-size:13px;color:#aab9c9}
 .details p{line-height:1.5}.status{display:inline-block;font-size:12px;color:#e3c99b;
 border:1px solid #74603b;border-radius:99px;padding:6px 11px}
-footer{color:#8b9aac;font-size:13px;margin-top:35px}\n.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:22px}\n.controls label{font-size:14px;color:#aab9c9}\n.controls input{background:#151d2a;border:1px solid #43546a;border-radius:12px;color:#fff;padding:13px 15px;min-width:min(100%,300px);font:inherit}\n.controls input:focus-visible{outline:2px solid #73b5ff;outline-offset:2px}\n#count{color:#aab9c9;font-size:13px}#empty{color:#aab9c9;padding:20px 0}[hidden]{display:none!important}
+details{margin-top:14px;color:#b9c9d9;font-size:13px}summary{cursor:pointer;color:#91c6ff}details li{margin:7px 0;line-height:1.45}footer{color:#8b9aac;font-size:13px;margin-top:35px}\n.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:22px}\n.controls label{font-size:14px;color:#aab9c9}\n.controls input{background:#151d2a;border:1px solid #43546a;border-radius:12px;color:#fff;padding:13px 15px;min-width:min(100%,300px);font:inherit}\n.controls input:focus-visible{outline:2px solid #73b5ff;outline-offset:2px}\n#count{color:#aab9c9;font-size:13px}#empty{color:#aab9c9;padding:20px 0}[hidden]{display:none!important}
 </style></head><body><main class="wrap"><header><div class="brand">DBPerformance · iDrive 7</div>
 <h1>DBPerformance Store</h1><p>Offline preview of the app catalog. This page does not install apps,
 connect to a car, or enable MHD flashing.</p></header>\n<div class="controls"><label for="search">Search apps</label><input id="search" type="search" placeholder="Search name or function" autocomplete="off" aria-controls="apps"><span id="count" role="status" aria-live="polite"></span></div>\n<section class="grid" id="apps" aria-label="Apps">

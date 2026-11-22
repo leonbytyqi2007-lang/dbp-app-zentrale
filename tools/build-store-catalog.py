@@ -51,6 +51,30 @@ def catalog():
             kind = 'prototype'
         assert 'ID7' in hmi and isinstance(description, str)
         assert isinstance(requirements, dict)
+        # Explicit readiness reasons: a source tree or prototype is not an
+        # installable BMW OAP. Never infer readiness from archive existence.
+        if app_id == 'dbp_mhd_plus':
+            blockers = [
+                'Compatible authorized BMW OAP SDK donor and compiled package missing',
+                'MHD phone protocol and adapterless connection not validated',
+                'Vehicle compatibility and safety tests pending',
+            ]
+        elif app_id == 'dbp_navigation':
+            blockers = [
+                'Prototype depends on separately installed upstream integration',
+                'No compiled DBPerformance OAP package',
+                'Vehicle compatibility tests pending',
+            ]
+        elif app_id == 'dbp_fault_codes':
+            blockers = [
+                'Experimental diagnostic prototype; no verified installable OAP',
+                'Read-only diagnostic behavior and vehicle tests pending',
+            ]
+        else:
+            blockers = [
+                'Installable DBPerformance OAP package not verified',
+                'Vehicle compatibility and integration tests pending',
+            ]
         apps.append({
             'id': app_id,
             'name': name,
@@ -62,6 +86,7 @@ def catalog():
             'installable': False,
             'vehicleTested': False,
             'status': 'preview-only',
+            'readinessBlockers': blockers,
         })
     return {'schema': 1, 'name': 'DBPerformance Store ID7 Preview',
             'catalogType': 'informational-not-installable', 'apps': apps}
