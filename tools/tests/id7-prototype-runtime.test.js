@@ -13,9 +13,12 @@ for(const [appId,state] of [['dbp_seats','seats'],['dbp_drive_recorder','recorde
   createPrototypeRuntime({appId,packageRoot:path.join(__dirname,'../../apps',appId),createHost:o=>(options=o),RenderClient:GPU,ScreenApp:Screen,onAdapter:a=>{exposed=a},attachHost:(s,r,h)=>{assert.equal(h,host);adapter={disconnect:()=>{disconnected++}};return adapter}});
   assert.deepEqual(options.states,[state]);
   options.onReady(rhmi,{[state]:host});assert.equal(connected,1);assert.equal(exposed,adapter);
+  assert.throws(()=>options.onReady(rhmi,{[state]:host}),/already initialized/);
   screen.events.closed('hmi');assert.equal(closed,0);
   options.onHidden();assert.equal(disconnected,1);
   options.onShutdown();assert.equal(disconnected,3);
+  options.onShutdown();assert.equal(disconnected,3);
+  options.onReady(rhmi,{[state]:host});assert.equal(connected,1);
  });
 }
 test('rejects unrecognized apps and missing SDK dependencies',()=>{
