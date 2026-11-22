@@ -19,6 +19,8 @@ function attachHost(screenApp, rhmiApp, hostState, options = {}) {
     close: name => name === 'recorder' ? Promise.resolve(rhmiApp.closeState(name)) : Promise.reject(Error('Unknown RHMI state'))
   });
   screenApp.on('show', render);
+  // Hide/disconnect must not leave vehicle-derived data visible on return.
+  screenApp.on('hide', () => { session.disconnect(); render(); });
   // Do not bind change events: this screen contains no vehicle controls.
   render();
   return Object.freeze({
