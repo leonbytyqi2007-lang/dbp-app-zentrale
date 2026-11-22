@@ -40,6 +40,17 @@ const correctAfterWrong = analyze([
     {direction:'car_to_phone',transport:'tcp',port:6801,bytes:'00000003000212f462'},
 ]);
 assert.strictEqual(correctAfterWrong.tcpTransportObserved, true, 'matching response should confirm transport');
+const crossSession = analyze([
+    {direction:'phone_to_car',transport:'tcp',port:6801,session:'connection_a',bytes:'000000030001f41222'},
+    {direction:'car_to_phone',transport:'tcp',port:6801,session:'connection_b',bytes:'00000003000212f462'},
+]);
+assert.strictEqual(crossSession.tcpTransportObserved, false, 'different TCP sessions cannot confirm exchange');
+const sameSession = analyze([
+    {direction:'phone_to_car',transport:'tcp',port:6801,session:'connection_a',bytes:'000000030001f41222'},
+    {direction:'car_to_phone',transport:'tcp',port:6801,session:'connection_a',bytes:'00000003000212f462'},
+]);
+assert.strictEqual(sameSession.tcpTransportObserved, true, 'matching TCP session and addresses');
+assert.throws(()=>analyze([{direction:'phone_to_car',transport:'tcp',port:6801,session:'bad session!',bytes:''}]),/invalid session/);
 assert.strictEqual(result.discoveryProbes, 1);
 assert.strictEqual(result.hsfzFrames, 2);
 assert.strictEqual(result.mhdIdentityVerified, false);
