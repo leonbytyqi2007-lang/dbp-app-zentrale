@@ -57,3 +57,20 @@ assert(main.includes('if (on && engineStopped())'), 'max cooling must reject sto
 const manifest=get('mgu-app.json');
 manifest.modules.forEach(f=>assert(fs.existsSync(path.join(root,manifest.tree,f)),f));
 console.log('PASS: two ID7 host/screens, navigation, source modules and bridge safety labels');
+
+
+// DBPerformance M-colour layout contract: keep all three reused controls visible,
+// preserve their labels, and do not imply a verified MHD transport on the second page.
+for (const [name, label, accent] of [
+  ['mapHair', 'MAPSWITCH', '#69C9F0'],
+  ['flapHair', 'VALVE CONTROL', '#253B8E'],
+  ['coolHair', 'MAX COOLING', '#E33136'],
+]) {
+  const line = live.components.find(c => c.name === name);
+  assert(line && line.opts.color === accent, name + ' must retain DBPerformance M accent');
+  assert(live.components.some(c => c.opts && c.opts.text === label), label + ' missing');
+}
+assert(connect.components.some(c => c.opts && c.opts.text === 'MHD CONNECTION'));
+assert(connect.components.some(c => c.opts && c.opts.text === 'ECU FLASHING'));
+assert(!connect.components.some(c => c.opts && c.opts.text === 'MHD CONNECTED'),
+  'do not show an unverified MHD connection as connected');
