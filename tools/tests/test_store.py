@@ -26,11 +26,11 @@ class StoreTests(unittest.TestCase):
     def setUp(self):
         self.catalog = catalog_module.catalog()
 
-    def test_all_five_apps_are_preview_only(self):
-        self.assertEqual(len(self.catalog['apps']), 5)
+    def test_all_registered_apps_are_preview_only(self):
+        self.assertEqual(len(self.catalog['apps']), len(json.loads((ROOT / 'mgu-repo.json').read_text())['components']))
         self.assertEqual({a['id'] for a in self.catalog['apps']},
                          {'dbp_live_data', 'dbp_ambient', 'dbp_fault_codes',
-                          'dbp_mhd_plus', 'dbp_navigation'})
+                          'dbp_mhd_plus', 'dbp_navigation', 'dbp_service'})
         self.assertTrue(all(a['installable'] is False and a['vehicleTested'] is False
                             for a in self.catalog['apps']))
 
@@ -40,7 +40,7 @@ class StoreTests(unittest.TestCase):
                 self.assertGreater(len(app['readinessBlockers']), 0)
                 self.assertFalse(app['installable'])
         page = preview_module.render(self.catalog)
-        self.assertEqual(page.count('What is missing?'), 5)
+        self.assertEqual(page.count('What is missing?'), len(self.catalog['apps']))
         self.assertIn('MHD phone protocol', page)
 
     def test_rejects_missing_readiness_blockers(self):
@@ -49,10 +49,10 @@ class StoreTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             preview_module.render(modified)
 
-    def test_html_has_five_unique_searchable_cards(self):
+    def test_html_has_unique_searchable_cards(self):
         page = preview_module.render(self.catalog)
-        self.assertEqual(page.count('data-app-id='), 5)
-        self.assertEqual(page.count('data-search='), 5)
+        self.assertEqual(page.count('data-app-id='), len(self.catalog['apps']))
+        self.assertEqual(page.count('data-search='), len(self.catalog['apps']))
         self.assertIn('id="search"', page)
         self.assertIn('card.hidden = !match', page)
         self.assertIn('Preview only', page)
@@ -92,11 +92,11 @@ class StoreTests(unittest.TestCase):
             subprocess.run([sys.executable, str(ROOT / 'tools/build-store-catalog.py'),
                             '--output', str(json_file)], check=True, capture_output=True)
             parsed = json.loads(json_file.read_text(encoding='utf-8'))
-            self.assertEqual(len(parsed['apps']), 5)
+            self.assertEqual(len(parsed['apps']), len(self.catalog['apps']))
             subprocess.run([sys.executable, str(ROOT / 'tools/render-store-preview.py'),
                             '--catalog', str(json_file), '--output', str(html_file)],
                            check=True, capture_output=True)
-            self.assertEqual(html_file.read_text(encoding='utf-8').count('data-app-id='), 5)
+            self.assertEqual(html_file.read_text(encoding='utf-8').count('data-app-id='), len(self.catalog['apps']))
 
 
 if __name__ == '__main__':
