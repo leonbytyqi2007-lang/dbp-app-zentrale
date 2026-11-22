@@ -338,6 +338,31 @@ jobs:
           path: dbp-store-catalog.json
           if-no-files-found: error
           retention-days: 7
+      - name: Build all three DBPerformance OAP source packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          node tools/build-app-sources.js --output dbp-all-app-sources
+          python3 - <<'PY'
+          import json, pathlib, tarfile
+          root = pathlib.Path('dbp-all-app-sources')
+          manifest = json.loads((root/'source-index.json').read_text())
+          assert {x['id'] for x in manifest['apps']} == {'dbp_live_data', 'dbp_ambient', 'dbp_mhd_plus'}
+          for app in manifest['apps']:
+              assert app['installable'] is False
+              with tarfile.open(root/app['archive'], 'r:gz') as archive:
+                  names = {m.name for m in archive.getmembers()}
+              assert 'mgu-app.json' in names and 'src/main.js' in names
+              assert 'package/javascript/app.js' not in names
+          print('PASS: three real upstream OAP source packages')
+          PY
+      - name: Upload three app OAP source archives (not installable)
+        uses: actions/upload-artifact@v4
+        with:
+          name: dbperformance-three-oap-app-sources
+          path: dbp-all-app-sources/
+          if-no-files-found: error
+          retention-days: 7
       - name: Upload MHD+ source package (not installable)
         uses: actions/upload-artifact@v4
         with:
