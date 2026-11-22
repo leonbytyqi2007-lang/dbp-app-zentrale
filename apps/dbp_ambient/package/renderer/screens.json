@@ -22,7 +22,7 @@
           "h": 172,
           "opts": {
             "app": "DBPerformance",
-            "icon": "flash",
+            "icon": "engineGear",
             "tabs": "Color, Drive modes",
             "sel": 0,
             "chips": "",
@@ -1543,7 +1543,7 @@
           "h": 172,
           "opts": {
             "app": "DBPerformance",
-            "icon": "flash",
+            "icon": "engineGear",
             "tabs": "Color, Drive modes",
             "sel": 1,
             "chips": "",
