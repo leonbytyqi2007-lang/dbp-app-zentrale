@@ -30,6 +30,7 @@ function stage(destination) {
     if (JSON.stringify(screens) !== JSON.stringify(states)) throw new Error('ID7 state mismatch: ' + app);
     const target = path.join(root, app);
     fs.mkdirSync(path.join(target, 'renderer'), {recursive:true});
+    fs.mkdirSync(path.join(target, 'src'), {recursive:true});
     fs.mkdirSync(path.join(target, 'rhmiData/uiDescriptions/ID7'), {recursive:true});
     // Copy the same renderer runtime used by MHD+; prototype-specific screens replace its design.
     // This is staging only; renderer lifecycle/compatibility on BMW hardware remains unverified.
@@ -38,11 +39,16 @@ function stage(destination) {
     }
     fs.copyFileSync(path.join(source, 'renderer/screens.json'), path.join(target, 'renderer/screens.json'));
     fs.copyFileSync(path.join(source, 'rhmiData/uiDescriptions/ID7/uiDescription.json'), path.join(target, 'rhmiData/uiDescriptions/ID7/uiDescription.json'));
+    for (const entry of ['live-session.js', 'screen-binding.js', 'rhmi-host.js',
+      app === 'dbp_seats' ? 'seat-model.js' : 'recorder-model.js']) {
+      fs.copyFileSync(path.join(source, 'src', entry), path.join(target, 'src', entry));
+    }
+    fs.copyFileSync(path.join(ROOT, 'tools/id7-prototype-runtime.js'), path.join(target, 'src', 'prototype-runtime.js'));
     fs.writeFileSync(path.join(target, 'icon.png'), logo);
     if (digest(fs.readFileSync(path.join(target, 'icon.png'))) !== digest(logo)) throw new Error('Logo mismatch');
     fs.writeFileSync(path.join(target, 'SOURCE_ONLY.json'), JSON.stringify({
       app, hmi:'ID7', screens, canonicalLogoSha256:digest(logo),
-      installable:false, rendererRuntimeStaged:true,
+      installable:false, rendererRuntimeStaged:true, readOnlyAdapterStaged:true,
       missing:['BMW OAP SDK donor','OAP application lifecycle/runner','vehicle transport validation','hardware testing']
     }, null, 2) + '\n');
   }
