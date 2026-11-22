@@ -47,7 +47,7 @@
           "w": 900,
           "h": 2,
           "opts": {
-            "color": "#22272f",
+            "color": "#69C9F0",
             "radius": 0
           }
         },
@@ -60,7 +60,7 @@
           "w": 900,
           "h": 31,
           "opts": {
-            "text": "ENGINE MAP",
+            "text": "MAPSWITCH",
             "size": 24,
             "font": "bold",
             "spacing": 2,
@@ -99,7 +99,7 @@
             "size": 24,
             "font": "label",
             "align": "left",
-            "color": "#5bd68a",
+            "color": "#8b9099",
             "wrap": false
           }
         },
@@ -131,7 +131,7 @@
           "opts": {
             "items": "Map 1, Map 2, Map 3, Map 4",
             "sel": -1,
-            "disabled": false
+            "disabled": true
           }
         },
         {
@@ -143,7 +143,7 @@
           "w": 880,
           "h": 2,
           "opts": {
-            "color": "#22272f",
+            "color": "#253B8E",
             "radius": 0
           }
         },
@@ -156,7 +156,7 @@
           "w": 880,
           "h": 31,
           "opts": {
-            "text": "EXHAUST FLAP",
+            "text": "VALVE CONTROL",
             "size": 24,
             "font": "bold",
             "spacing": 2,
@@ -195,7 +195,7 @@
             "size": 24,
             "font": "label",
             "align": "left",
-            "color": "#5bd68a",
+            "color": "#8b9099",
             "wrap": false
           }
         },
@@ -210,7 +210,7 @@
           "opts": {
             "items": "Open, Close, OEM",
             "sel": -1,
-            "disabled": false
+            "disabled": true
           }
         },
         {
@@ -222,7 +222,7 @@
           "w": 880,
           "h": 2,
           "opts": {
-            "color": "#22272f",
+            "color": "#E33136",
             "radius": 0
           }
         },
@@ -274,7 +274,7 @@
             "size": 24,
             "font": "label",
             "align": "left",
-            "color": "#5bd68a",
+            "color": "#8b9099",
             "wrap": false
           }
         },
@@ -306,7 +306,7 @@
           "opts": {
             "items": "On, Off",
             "sel": -1,
-            "disabled": false
+            "disabled": true
           }
         }
       ]
