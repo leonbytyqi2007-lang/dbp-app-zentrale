@@ -61,6 +61,18 @@ const missingRequestSession = analyze([
     {direction:'car_to_phone',transport:'tcp',port:6801,session:'connection_a',bytes:'00000003000212f462'},
 ]);
 assert.strictEqual(missingRequestSession.tcpTransportObserved, false, 'tagged reply cannot match an untagged request');
+const interleavedSessions = analyze([
+    {direction:'phone_to_car',transport:'tcp',port:6801,session:'a',bytes:'000000030001f41222'},
+    {direction:'phone_to_car',transport:'tcp',port:6801,session:'b',bytes:'000000030001f51222'},
+    {direction:'car_to_phone',transport:'tcp',port:6801,session:'a',bytes:'00000003000212f462'},
+]);
+assert.strictEqual(interleavedSessions.tcpTransportObserved, true, 'interleaved requests from other sessions must not erase a pending request');
+const interleavedWrongReply = analyze([
+    {direction:'phone_to_car',transport:'tcp',port:6801,session:'a',bytes:'000000030001f41222'},
+    {direction:'phone_to_car',transport:'tcp',port:6801,session:'b',bytes:'000000030001f51222'},
+    {direction:'car_to_phone',transport:'tcp',port:6801,session:'b',bytes:'00000003000212f462'},
+]);
+assert.strictEqual(interleavedWrongReply.tcpTransportObserved, false, 'a response from the wrong session must not match');
 assert.strictEqual(result.discoveryProbes, 1);
 assert.strictEqual(result.hsfzFrames, 2);
 assert.strictEqual(result.mhdIdentityVerified, false);
