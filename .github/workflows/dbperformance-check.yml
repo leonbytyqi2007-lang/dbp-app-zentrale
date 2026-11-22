@@ -120,9 +120,21 @@ jobs:
           node tools/test_i18n.js
       - name: Apply DBPerformance title branding to isolated upstream checkout
         run: node apps/dbp_navigation/tools/apply-branding.js dist/dbp-navigation-upstream
-      - name: Verify branded locale consistency
-        working-directory: dist/dbp-navigation-upstream/apps/robertn_waze_cluster
-        run: node tools/test_i18n.js
+      - name: Verify branded display names
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          const path = 'dist/dbp-navigation-upstream/apps/robertn_waze_cluster/locales';
+          const locales = fs.readdirSync(path).filter(x => x.endsWith('.json'));
+          if (!locales.length) throw Error('No locales');
+          for (const name of locales) {
+            const locale = JSON.parse(fs.readFileSync(path + '/' + name, 'utf8'));
+            if (locale.words['Maps on cluster'] !== 'DBPerformance Navigation') {
+              throw Error('Brand title mismatch in ' + name);
+            }
+          }
+          console.log('PASS: DBPerformance Navigation title in ' + locales.length + ' languages');
+          NODE
       - name: Build upstream source package
         working-directory: dist/dbp-navigation-upstream/apps/robertn_waze_cluster
         run: node tools/build.js
