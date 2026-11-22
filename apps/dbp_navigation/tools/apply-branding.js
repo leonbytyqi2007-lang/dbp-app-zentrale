@@ -1,0 +1,26 @@
+'use strict';
+// Cosmetic DBPerformance branding of a disposable upstream source checkout.
+// Preserve upstream app ID, services, patches, copyright and license files.
+// Usage: node apps/dbp_navigation/tools/apply-branding.js <upstream checkout>
+const fs=require('fs');
+const path=require('path');
+const root=path.resolve(process.argv[2]||'dist/dbp-navigation-upstream');
+const app=path.join(root,'apps/robertn_waze_cluster');
+const dir=path.join(app,'locales');
+const files=fs.readdirSync(dir).filter(f=>f.endsWith('.json'));
+let changed=0;
+for(const file of files){
+  const full=path.join(dir,file);
+  const data=JSON.parse(fs.readFileSync(full,'utf8'));
+  if(!data.words||!Object.prototype.hasOwnProperty.call(data.words,'Maps on cluster'))throw Error('Missing upstream title translation: '+file);
+  data.words['Maps on cluster']='DBPerformance Navigation';
+  fs.writeFileSync(full,JSON.stringify(data,null,2)+'\n');
+  changed++;
+}
+if(!changed)throw Error('No locales to brand');
+const pkgPath=path.join(app,'package/package.json');
+const pkg=JSON.parse(fs.readFileSync(pkgPath,'utf8'));
+if(pkg.name!=='robertn_waze_cluster')throw Error('Unexpected upstream package');
+pkg.description='DBPerformance Navigation — Maps on cluster by Robert Nisipeanu. Original map services and attribution retained.';
+fs.writeFileSync(pkgPath,JSON.stringify(pkg,null,2)+'\n');
+console.log('Branded '+changed+' locale titles. Original upstream app ID and native services unchanged.');
