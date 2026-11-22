@@ -13,6 +13,7 @@ assert.strictEqual(d.push(frame.slice(3,8)).length,0);
 assert.strictEqual(d.push(frame.slice(8)).length,1);
 assert.strictEqual(d.bufferedBytes(),0);
 assert.strictEqual(d.push(Buffer.concat([frame,frame])).length,2);
+assert.strictEqual(d.push(Buffer.from([0,0,0,2,0,2,0x12,0xf4]))[0].kind,'transfer_acknowledgement');
 assert.strictEqual(d.push(Buffer.concat([frame,frame.slice(0,4)])).length,1);
 assert.strictEqual(d.bufferedBytes(),4);
 assert.strictEqual(d.push(frame.slice(4)).length,1);
