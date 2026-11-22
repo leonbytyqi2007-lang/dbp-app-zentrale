@@ -138,7 +138,8 @@ jobs:
       - name: Verify branded RHMI page source and syntax
         run: |
           node --check dist/dbp-navigation-upstream/apps/robertn_waze_cluster/src/robertn_waze_cluster.js
-          grep -Fq "DBPerformance · " dist/dbp-navigation-upstream/apps/robertn_waze_cluster/src/robertn_waze_cluster.js
+          grep -Fq "[HEAD_GENERAL_NAME, 'DBPerformance · ' + t('General')]" dist/dbp-navigation-upstream/apps/robertn_waze_cluster/src/robertn_waze_cluster.js
+          grep -Fq "[HEAD_HUD_NAME, 'DBPerformance · ' + t('HUD')]" dist/dbp-navigation-upstream/apps/robertn_waze_cluster/src/robertn_waze_cluster.js
       - name: Build upstream source package
         working-directory: dist/dbp-navigation-upstream/apps/robertn_waze_cluster
         run: node tools/build.js
