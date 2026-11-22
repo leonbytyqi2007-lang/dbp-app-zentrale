@@ -2,8 +2,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createDiagnosticSession } = require('../session');
-const { createController } = require('./controller');
-const { sessionToUnits, applySessionToController } = require('./session-screen-bridge');
+const { createController } = require('../src/controller');
+const { sessionToUnits, applySessionToController } = require('../src/session-screen-bridge');
 
 test('completed three-service scan populates existing renderer controller', () => {
   const session = createDiagnosticSession();
