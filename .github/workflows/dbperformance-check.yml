@@ -118,12 +118,17 @@ jobs:
           node tools/test_page.js
           node tools/test_profiles.js
           node tools/test_i18n.js
+      - name: Apply DBPerformance title branding to isolated upstream checkout
+        run: node apps/dbp_navigation/tools/apply-branding.js dist/dbp-navigation-upstream
+      - name: Verify branded locale consistency
+        working-directory: dist/dbp-navigation-upstream/apps/robertn_waze_cluster
+        run: node tools/test_i18n.js
       - name: Build upstream source package
         working-directory: dist/dbp-navigation-upstream/apps/robertn_waze_cluster
         run: node tools/build.js
       - name: Verify source archive contents and upstream license
         run: node apps/dbp_navigation/tools/check-source-package.js
-      - name: Upload original source build (not DBPerformance branded)
+      - name: Upload DBPerformance-titled upstream source build (not separate app identity)
         uses: actions/upload-artifact@v4
         with:
           name: navigation-upstream-source-only
