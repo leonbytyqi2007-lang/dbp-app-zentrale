@@ -34,3 +34,21 @@ test('host never connects transport without verified external owner',()=>{
  options.onReady({closeState:()=>Promise.resolve()},{seats:{}});
  assert.equal(connected,true);
 });
+
+test('startup failure closes renderer and disconnects read-only adapter',()=>{
+ let options, closed=0, disconnected=0;
+ class GPU {connect(){throw Error('renderer unavailable')} close(){closed++}}
+ class Screen {on(){}}
+ createPrototypeRuntime({appId:'dbp_seats',packageRoot:path.join(__dirname,'../../apps/dbp_seats'),
+   createHost:o=>(options=o),RenderClient:GPU,ScreenApp:Screen,
+   attachHost:()=>({disconnect(){disconnected++}})});
+ assert.throws(()=>options.onReady({closeState:()=>Promise.resolve()},{seats:{}}),/renderer unavailable/);
+ assert.equal(closed,1);assert.equal(disconnected,1);
+ options.onShutdown();
+ assert.equal(closed,1);assert.equal(disconnected,1);
+});
+test('invalid transport owner callback rejected before SDK host is created',()=>{
+ assert.throws(()=>createPrototypeRuntime({appId:'dbp_seats',
+   packageRoot:path.join(__dirname,'../../apps/dbp_seats'),createHost:()=>{throw Error('should not create')},
+   RenderClient:class {},ScreenApp:class {},attachHost:()=>{},onAdapter:true}),/onAdapter callback required/);
+});
