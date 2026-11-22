@@ -35,6 +35,10 @@ function createDiagnosticSession() {
       }
       return snapshot();
     },
+    fail(error) {
+      state = { ...state, status: 'error', error: String(error && error.message || error) };
+      return snapshot();
+    },
     reset() {
       state = { status: 'idle', categories: empty(), updatedAt: null, error: null };
       return snapshot();
