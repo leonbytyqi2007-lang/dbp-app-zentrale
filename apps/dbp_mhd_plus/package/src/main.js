@@ -203,8 +203,11 @@ function sendMhd(data) {
     return diag.physical(DME, 0x2F, data, 3000).then((u) => {
         log('MHD 2F', bytes(data), '->', bytes(u));
         if (u && u[0] === 0x6F && data.every((b, i) => u[i + 1] === b)) return;
-        if (u && u[0] === 0x7F && NOT_NOW.indexOf(u[2]) < 0) T.mhd.ok = false;   // refused for good: the page's "no MHD map"
-        throw new Error(u && u[0] === 0x7F ? 'Not available on this car (no MHD answer)' : 'No answer from the DME');
+        // Only explicit unsupported-service/subfunction codes mark MHD unavailable.
+        // Busy, pending, invalid conditions and transient faults must remain retryable.
+        if (u && u[0] === 0x7F && [0x11, 0x12].indexOf(u[2]) >= 0) T.mhd.ok = false;
+        if (u && u[0] === 0x7F) throw new Error('DME refused request (NRC ' + hex(u[2]) + ') · no change confirmed');
+        throw new Error('No matching DME acknowledgement · no change confirmed');
     });
 }
 
@@ -245,7 +248,14 @@ function setMap(card, n) {
     const t = T[tuneOf(card)];
     // Only an exact, supported map number may reach the DME (reject fractions and coerced strings).
     if (!Number.isInteger(n) || n < 1 || n > t.slots) return Promise.resolve();
-    return run(card, `map ${n}`, () => t.sendMap(n).then(() => { t.map = n; return `Map ${n} · DME acknowledged (active map not verified)`; }));
+    return run(card, `map ${n}`, () => t.sendMap(n).then(() => {
+        t.map = n;
+        return `Map ${n} · DME acknowledged (active map not verified)`;
+    }, (e) => {
+        // A failed or ambiguous write cannot establish which map is active.
+        t.map = null;
+        throw e;
+    }));
 }
 
 function setBurbles(slot) {
