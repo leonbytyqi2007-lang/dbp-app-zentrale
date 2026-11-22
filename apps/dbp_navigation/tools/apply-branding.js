@@ -44,5 +44,8 @@ let page=fs.readFileSync(pagePath,'utf8');
 const generalHeading="[HEAD_GENERAL_NAME, t('General')]";
 if(!page.includes(generalHeading))throw Error('Upstream main page heading changed');
 page=page.replace(generalHeading,"[HEAD_GENERAL_NAME, 'DBPerformance · ' + t('General')]");
+const hudHeading="[HEAD_HUD_NAME, t('HUD')]";
+if(!page.includes(hudHeading))throw Error('Upstream HUD heading changed');
+page=page.replace(hudHeading,"[HEAD_HUD_NAME, 'DBPerformance · ' + t('HUD')]");
 fs.writeFileSync(pagePath,page);
 console.log('Branded '+changed+' locale titles. Original upstream app ID and native services unchanged.');
