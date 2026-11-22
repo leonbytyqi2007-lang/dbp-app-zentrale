@@ -5,6 +5,12 @@ const http = require('http');
 const os = require('os');
 const path = require('path');
 const bridge = require('../src/bridge-status');
+// Prevent a tested observer from diverging from the one actually shipped on iDrive.
+assert.strictEqual(
+    fs.readFileSync(path.join(__dirname, '../src/bridge-status.js'), 'utf8'),
+    fs.readFileSync(path.join(__dirname, '../package/src/bridge-status.js'), 'utf8'),
+    'Packaged bridge source must match tested bridge source'
+);
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dbp-bridge-'));
 const socket = path.join(dir, 'mock.sock');
 let mode = 'ok';
@@ -25,6 +31,8 @@ const server = http.createServer((req, res) => {
         await new Promise((resolve, reject) => server.listen(socket, e => e ? reject(e) : resolve()));
         let st = await bridge.readStatus({socketPath:socket});
         assert.strictEqual(st.installed, true);
+        assert.strictEqual(st.version, '1.0.0');
+        assert.strictEqual(st.state, 'listening_unverified');
         assert.strictEqual(st.hotspotReady, true);
         assert.strictEqual(st.mhdCompatible, false);
         assert.strictEqual(st.canFlash, false);
