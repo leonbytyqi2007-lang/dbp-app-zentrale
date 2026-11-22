@@ -9,8 +9,11 @@ WORKFLOW = ROOT / '.github/workflows/noah-bridge-build.yml'
 def check(content):
     if chr(92) + 'n          assert ' in content:
         raise ValueError('Literal escaped newline inside Python assertion')
-    if chr(92) * 2 + chr(10) in content:
-        raise ValueError('Double-backslash line continuation in shell script')
+    # Check shell continuation only at the end of an indented command line.
+    # Literal backslashes inside embedded source strings are not shell syntax.
+    for line in content.splitlines():
+        if line.startswith('          ') and line.rstrip().endswith(chr(92) * 2):
+            raise ValueError('Double-backslash line continuation in shell script')
     for required in ('python3 tools/build-store-catalog.py',
                      'python3 tools/render-store-preview.py',
                      'python3 tools/build-store-distribution.py',

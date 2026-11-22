@@ -19,7 +19,7 @@ class WorkflowGuardTests(unittest.TestCase):
 
     def test_rejects_double_shell_backslash(self):
         with self.assertRaisesRegex(ValueError, 'Double-backslash'):
-            ci_guard.check('python command ' + chr(92) * 2 + chr(10) + ' next')
+            ci_guard.check('          python command ' + chr(92) * 2 + chr(10) + chr(10) + ' next')
 
 
 if __name__ == '__main__':
