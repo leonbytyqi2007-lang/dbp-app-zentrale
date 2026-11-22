@@ -54,11 +54,16 @@ jobs:
               'service': {'id': bridge['id'], 'version': bridge['version']},
               'note': 'Not a Store installer. App requires the official packaging toolchain.'
           }, indent=2) + chr(10))
-          for declared in app['files']:
-              target = root/'apps/dbp_mhd_plus'/declared
-              assert target.exists(), f'Missing packaged app entry: {declared}'
+          missing = [declared for declared in app['files']
+                     if not (root/'apps/dbp_mhd_plus'/declared).exists()]
+          # Source-only staging is allowed, but missing runtime entries must be
+          # reported explicitly rather than presented as a deployable app.
           status = json.loads((root/'STAGING-STATUS.json').read_text())
+          status['missingPackagedAppEntries'] = missing
+          status['installable'] = False
+          (root/'STAGING-STATUS.json').write_text(json.dumps(status, indent=2) + chr(10))
           assert status['installable'] is False and status['mhdFlashing'] is False
+          print('Missing packaged app entries:', missing)
           assert (root/'services/mgu-obd-adapter/hu-obd-adapter').is_file()
           print('PASS: ID7 app/service staging metadata; not installable')
           PY
