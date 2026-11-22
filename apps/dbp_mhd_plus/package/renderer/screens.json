@@ -27,14 +27,14 @@
             "sel": 0,
             "chips": [
               [
-                "DME not asked yet",
+                "DME noch nicht abgefragt",
                 "warn"
               ]
             ],
             "title": "Live-Anpassungen",
             "sub": "DBPerformance MHD+ · iDrive 7",
             "back": false,
-            "credit": "MHD Live Adjustments based on IterioDev (MIT)",
+            "credit": "MHD Live-Anpassungen basierend auf IterioDev (MIT)",
             "hu": "id7"
           }
         },
@@ -208,7 +208,7 @@
           "w": 880,
           "h": 96,
           "opts": {
-            "items": "Open, Close, OEM",
+            "items": "Öffnen, Schliessen, OEM",
             "sel": -1,
             "disabled": true
           }
@@ -304,7 +304,7 @@
           "w": 880,
           "h": 96,
           "opts": {
-            "items": "On, Off",
+            "items": "Ein, Aus",
             "sel": -1,
             "disabled": true
           }
@@ -334,14 +334,14 @@
             "sel": 1,
             "chips": [
               [
-                "DME not asked yet",
+                "DME noch nicht abgefragt",
                 "warn"
               ]
             ],
             "title": "MHD Connect",
             "sub": "DBPerformance MHD+ · iDrive 7",
             "back": false,
-            "credit": "MHD Live Adjustments based on IterioDev (MIT)",
+            "credit": "MHD Live-Anpassungen basierend auf IterioDev (MIT)",
             "hu": "id7"
           }
         },
