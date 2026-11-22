@@ -14,6 +14,21 @@ const oneWay = analyze([{direction:'phone_to_car',transport:'tcp',port:6801,byte
 assert.strictEqual(oneWay.tcpRequestObserved, true);
 assert.strictEqual(oneWay.tcpResponseObserved, false);
 assert.strictEqual(oneWay.tcpTransportObserved, false);
+const unsolicited = analyze([
+    {direction:'car_to_phone',transport:'tcp',port:6801,bytes:'00000003000212f462'},
+    {direction:'phone_to_car',transport:'tcp',port:6801,bytes:'000000030001f41222'},
+]);
+assert.strictEqual(unsolicited.tcpTransportObserved, false, 'response must follow request');
+const controlsOnly = analyze([
+    {direction:'phone_to_car',transport:'tcp',port:6801,bytes:'000000000012'},
+    {direction:'car_to_phone',transport:'tcp',port:6801,bytes:'000000000012'},
+]);
+assert.strictEqual(controlsOnly.tcpTransportObserved, false, 'control frames are not diagnostic exchange');
+const wrongTypes = analyze([
+    {direction:'phone_to_car',transport:'tcp',port:6801,bytes:'000000030002f41222'},
+    {direction:'car_to_phone',transport:'tcp',port:6801,bytes:'00000003000112f462'},
+]);
+assert.strictEqual(wrongTypes.tcpTransportObserved, false, 'diagnostic message types must match directions');
 assert.strictEqual(result.discoveryProbes, 1);
 assert.strictEqual(result.hsfzFrames, 2);
 assert.strictEqual(result.mhdIdentityVerified, false);
