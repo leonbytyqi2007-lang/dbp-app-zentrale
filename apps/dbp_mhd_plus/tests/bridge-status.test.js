@@ -64,6 +64,24 @@ async function main() {
     }
     assert.strictEqual(bridge.checkStatus({ version: '1.0.0', state: 'running', enabled: false,
         clientConnected: true }).clientConnected, false);
+    // A fake client or a spoofed claim of MHD support must never unlock flashing.
+    for (const state of ['running', 'listening_unverified']) {
+        const observed = bridge.checkStatus({ version: '1.0.0', state, enabled: true,
+            address: '192.0.2.2:6801', clientConnected: true,
+            mhdCompatible: true, canFlash: true });
+        assert.strictEqual(observed.hotspotReady, true);
+        assert.strictEqual(observed.clientConnected, true);
+        assert.strictEqual(observed.mhdCompatible, false);
+        assert.strictEqual(observed.canFlash, false);
+        assert.strictEqual(bridge.connectionStage(observed), 'DIAGNOSTIC_CLIENT_UNKNOWN');
+    }
+    for (const state of ['starting', 'stopped', 'error']) {
+        const observed = bridge.checkStatus({ version: '1.0.0', state, enabled: true,
+            address: '192.0.2.2:6801', clientConnected: true });
+        assert.strictEqual(observed.hotspotReady, false);
+        assert.strictEqual(observed.clientConnected, false);
+        assert.strictEqual(bridge.connectionStage(observed), 'BRIDGE_NOT_READY');
+    }
     await assert.rejects(bridge.readStatus({ http: mockTransport(503, '{}') }));
     await assert.rejects(bridge.readStatus({ http: mockTransport(200, 'not json') }));
     await assert.rejects(bridge.readStatus({ http: mockTransport(200, 'x'.repeat(16385)) }));
