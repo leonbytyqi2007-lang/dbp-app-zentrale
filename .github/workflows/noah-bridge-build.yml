@@ -259,6 +259,31 @@ jobs:
               for p in files))
           PY
           ( cd dbp-id7-staging && sha256sum -c SHA256SUMS >/dev/null )
+      - name: Generate DBPerformance Store catalog (informational only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/build-store-catalog.py --output dbp-store-catalog.json
+          python3 - <<'PY'
+          import json, pathlib
+          catalog = json.loads(pathlib.Path('dbp-store-catalog.json').read_text())
+          assert catalog['schema'] == 1
+          assert len(catalog['apps']) == 5
+          assert all(a['installable'] is False for a in catalog['apps'])
+          assert all(a['vehicleTested'] is False for a in catalog['apps'])
+          assert all('ID7' in a['mguHmi'] for a in catalog['apps'])
+          assert {a['id'] for a in catalog['apps']} == {
+              'dbp_live_data', 'dbp_ambient', 'dbp_fault_codes',
+              'dbp_mhd_plus', 'dbp_navigation'}
+          print('PASS: Store catalog metadata validated:', len(catalog['apps']), 'apps')
+          PY
+      - name: Upload Store catalog preview (not installable)
+        uses: actions/upload-artifact@v4
+        with:
+          name: dbperformance-store-catalog-preview
+          path: dbp-store-catalog.json
+          if-no-files-found: error
+          retention-days: 7
       - name: Upload MHD+ source package (not installable)
         uses: actions/upload-artifact@v4
         with:
