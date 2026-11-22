@@ -26,7 +26,7 @@ function mockTransport(code, body, options) {
         };
         return req;
     }};
-    return { http, get requestOptions() { return requestOptions; } };
+    return { request: http.request, get requestOptions() { return requestOptions; } };
 }
 
 async function main() {
@@ -45,7 +45,7 @@ async function main() {
         { version: '1.0.0', state: 'running', enabled: 'true' },
         { version: '1.0.0', state: 'running', enabled: true, clientConnected: true },
         { version: 'x', state: 'running', enabled: true },
-        { version: '1.0.0', state: 'unexpected', enabled: true }
+        { version: '1.0.0', state: '', enabled: true }
     ]) {
         if (response.version === '1.0.0' && response.enabled === true && response.state === 'running') {
             assert.strictEqual(bridge.checkStatus(response).mhdCompatible, false);
