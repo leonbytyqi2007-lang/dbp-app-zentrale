@@ -138,6 +138,19 @@ jobs:
       - name: Build upstream source package
         working-directory: dist/dbp-navigation-upstream/apps/robertn_waze_cluster
         run: node tools/build.js
+      - name: Verify built RHMI tile titles
+        run: |
+          node - <<'NODE'
+          const fs=require('fs');
+          const dir='dist/dbp-navigation-upstream/apps/robertn_waze_cluster/package/rhmiData/variantGroups/Common/texts';
+          const files=fs.readdirSync(dir).filter(f=>f.endsWith('.json'));
+          if(!files.length)throw Error('No RHMI text bundles');
+          for(const name of files){
+            const data=JSON.parse(fs.readFileSync(dir+'/'+name,'utf8'));
+            if(data.SID_WOC_TITLE!=='DBPerformance Navigation')throw Error('Incorrect tile title in '+name);
+          }
+          console.log('PASS: '+files.length+' RHMI tile titles branded');
+          NODE
       - name: Verify source archive contents and upstream license
         run: node apps/dbp_navigation/tools/check-source-package.js
       - name: Upload DBPerformance-titled upstream source build (not separate app identity)
