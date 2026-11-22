@@ -78,6 +78,7 @@ jobs:
           node apps/dbp_fault_codes/tests/dtc.test.js
           node apps/dbp_fault_codes/tests/uds-dtc.test.js
           node apps/dbp_fault_codes/tests/diagnostic-view.test.js
+          node apps/dbp_fault_codes/tests/screens.test.js
 
       - name: Archive MHD+ source (NOT installable)
         run: |
