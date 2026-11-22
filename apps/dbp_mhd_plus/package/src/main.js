@@ -230,7 +230,8 @@ function run(card, label, fn) {
 
 function setMap(card, n) {
     const t = T[tuneOf(card)];
-    if (!(n >= 1 && n <= t.slots)) return Promise.resolve();   // the tab's maps only, nothing sent otherwise
+    // Only an exact, supported map number may reach the DME (reject fractions and coerced strings).
+    if (!Number.isInteger(n) || n < 1 || n > t.slots) return Promise.resolve();
     return run(card, `map ${n}`, () => t.sendMap(n).then(() => { t.map = n; return `Map ${n} · accepted by the DME`; }));
 }
 
