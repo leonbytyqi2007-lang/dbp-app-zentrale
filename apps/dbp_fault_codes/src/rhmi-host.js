@@ -3,6 +3,7 @@
  * Uses decoded results only; does not open TASU or send ECU requests. */
 const {createController} = require('./controller');
 const {bindRenderer} = require('./renderer-binding');
+const {decodeReports} = require('./report-intake');
 const STATES = Object.freeze(['overview','details']);
 function attachHost(screenApp, rhmiApp, hosts) {
   if (!screenApp || typeof screenApp.bindHosts !== 'function' || typeof screenApp.on !== 'function')
@@ -37,6 +38,7 @@ function attachHost(screenApp, rhmiApp, hosts) {
   controller.updateResults([]);
   return Object.freeze({
     updateResults: units => controller.updateResults(units),
+    acceptReplies: reports => controller.updateResults(decodeReports(reports)),
     state: () => controller.state(),
     states: STATES
   });
