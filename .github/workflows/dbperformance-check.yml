@@ -104,6 +104,10 @@ jobs:
       - name: Stage branded ID7 prototype source assets
         run: |
           node tools/build-id7-prototype-assets.js /tmp/dbp-id7-prototype-assets
+          test -f /tmp/dbp-id7-prototype-assets/dbp_seats/src/rhmi-host.js
+          test -f /tmp/dbp-id7-prototype-assets/dbp_drive_recorder/src/rhmi-host.js
+          node --check /tmp/dbp-id7-prototype-assets/dbp_seats/src/prototype-runtime.js
+          node --check /tmp/dbp-id7-prototype-assets/dbp_drive_recorder/src/rhmi-host.js
           test -f /tmp/dbp-id7-prototype-assets/dbp_seats/renderer/screenapp.js
           test -f /tmp/dbp-id7-prototype-assets/dbp_drive_recorder/renderer/gpu.js
           node --check /tmp/dbp-id7-prototype-assets/dbp_seats/renderer/screenapp.js
