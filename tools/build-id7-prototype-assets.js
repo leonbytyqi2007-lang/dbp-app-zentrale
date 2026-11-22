@@ -57,7 +57,7 @@ function stage(destination) {
       "createPrototypeRuntime({appId: " + JSON.stringify(app) + ", packageRoot: path.resolve(__dirname, '..'),",
       "  createHost, RenderClient, ScreenApp, attachHost});",
       ""
-    ].join('\\n'));
+    ].join('\n'));
     fs.writeFileSync(path.join(target, 'icon.png'), logo);
     if (digest(fs.readFileSync(path.join(target, 'icon.png'))) !== digest(logo)) throw new Error('Logo mismatch');
     fs.writeFileSync(path.join(target, 'SOURCE_ONLY.json'), JSON.stringify({
