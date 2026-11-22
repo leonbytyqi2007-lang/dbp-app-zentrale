@@ -53,7 +53,13 @@ jobs:
               'app': {'id': app['name'], 'version': app['version']},
               'service': {'id': bridge['id'], 'version': bridge['version']},
               'note': 'Not a Store installer. App requires the official packaging toolchain.'
-          }, indent=2) + '\\n')
+          }, indent=2) + chr(10))
+          for declared in app['files']:
+              target = root/'apps/dbp_mhd_plus'/declared
+              assert target.exists(), f'Missing packaged app entry: {declared}'
+          status = json.loads((root/'STAGING-STATUS.json').read_text())
+          assert status['installable'] is False and status['mhdFlashing'] is False
+          assert (root/'services/mgu-obd-adapter/hu-obd-adapter').is_file()
           print('PASS: ID7 app/service staging metadata; not installable')
           PY
       - name: Upload ID7 integration staging bundle (not installable)
