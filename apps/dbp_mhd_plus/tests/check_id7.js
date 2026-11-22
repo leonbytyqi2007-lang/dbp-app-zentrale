@@ -105,7 +105,13 @@ assert(mhdPackage.store.description.includes('ECU flashing disabled'),
 
 // Flashing UI is a non-operational workflow until an authorized MHD transport exists.
 assert.strictEqual(connect.title, 'MHD Flashing');
-for (const name of ['flashHeading','flashSteps','flashSafety','flashHint'])
+for (const name of ['flashHeading','flashStepSeg','flashSafety','flashHint'])
   assert(connect.components.some(c => c.name === name), 'missing flashing workflow: '+name);
 assert(connect.components.some(c => c.name === 'flashSafety' && c.opts.text.includes('GESPERRT')));
 assert(!connect.components.some(c => c.name.startsWith('flash') && c.onTap), 'no flash actions without transport');
+
+const stepNav = connect.components.find(c => c.name === 'flashStepSeg');
+assert(stepNav && stepNav.gpu === 'teleSeg' && !stepNav.opts.disabled);
+assert.strictEqual(stepNav.opts.items.split(',').length, 4);
+assert(main.includes("if (name === 'flashStepSeg')"), 'flash information navigation must be wired');
+assert(main.includes('information tabs cannot dispatch diagnostic writes'), 'information tabs must not dispatch ECU writes');
