@@ -18,7 +18,7 @@ assert(main.includes("i === 0 || i === 1) ? setCooling('cool', i === 0) : Promis
 assert(main.includes("fn && Number.isInteger(sel) && sel >= 0"), 'only integer UI selections are accepted');
 assert(main.includes("i >= 0 && i < FLAPS.length ? setFlap('flap', FLAPS[i]) : Promise.resolve()"), 'invalid flap index must not dispatch diagnostic writes');
 assert(main.includes('bridgeStatus.connectionStage(bridge)'), 'connect UI must derive the bridge readiness stage');
-assert(main.includes('A diagnostic client is attached; MHD identity is unverified'), 'BM3 client must not be labeled MHD connected');
+assert(main.includes('Diagnose-Client verbunden; MHD-Zugehörigkeit nicht bestätigt'), 'BM3 client must not be labeled MHD connected');
 assert(main.includes('BRIDGE_NOT_READY') && main.includes('AWAITING_DIAGNOSTIC_CLIENT'), 'connect UI must distinguish unavailable and waiting states');
 assert(main.includes("require('./bridge-status.js')"));
 assert(!main.includes('dbpNav0: (i) => setMap'));
@@ -41,7 +41,7 @@ for(const screen of screens){
   assert.strictEqual(nav.opts.tabs,'Live-Anpassungen, MHD Connect','two-page navigation labels');
 }
 assert(main.includes("screens.st.name === 'connect') checkBridge(); else poll()"), 'connect page must use read-only bridge observer');
-assert(main.includes("FLASH DISABLED"), 'bridge page must not imply ECU flashing is supported');
+assert(main.includes("FLASHEN DEAKTIVIERT"), 'bridge page must not imply ECU flashing is supported');
 
 // Source-level safety regression checks. Hardware behaviour still requires vehicle testing.
 assert(main.includes('const dmeFresh = () => dmeOk === true'), 'writes must require confirmed fresh DME status');
