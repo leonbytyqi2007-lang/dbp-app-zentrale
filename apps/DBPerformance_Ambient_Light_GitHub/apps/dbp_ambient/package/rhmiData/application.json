@@ -1,0 +1,59 @@
+{
+  "schemaVersion": "1.0.0",
+  "application": {
+    "uuid": "b6326dbd-8e37-46e1-bb3a-80b3be9fd57c",
+    "type": "OnlineApp",
+    "name": "dbp_ambient",
+    "vendor": "custom",
+    "version": "1.0.0",
+    "defaultLanguage": "en_GB",
+    "uiDescriptions": [
+      {
+        "applicationFilePath": "./uiDescriptions/ID7/application.xml",
+        "uiDescriptionFilePath": "./uiDescriptions/ID7/uiDescription.json",
+        "hmi": [
+          "ID7"
+        ]
+      },
+      {
+        "applicationFilePath": "./uiDescriptions/ID8/application.xml",
+        "uiDescriptionFilePath": "./uiDescriptions/ID8/uiDescription.json",
+        "hmi": [
+          "ID8"
+        ]
+      }
+    ],
+    "stringBundleUuid": "663e99ef-c8e6-4078-a00a-4b7a7171b19f",
+    "resourceBundleUuid": "49f2f4d5-b59a-4e72-aa28-f3a0f782a7b1",
+    "variantGroups": [
+      {
+        "stringsPath": "./variantGroups/Common/texts",
+        "hmi": [
+          "ID7",
+          "ID8"
+        ],
+        "brands": [
+          "BMW"
+        ],
+        "resourcesPath": "./resources"
+      }
+    ],
+    "entryPoints": [
+      {
+        "uuid": "0d78acc1-31dd-437a-ad36-f98c7527f000",
+        "textId": "SID_2",
+        "insertionStateId": 20974,
+        "insertionFocusId": 2,
+        "appearance": "DEFAULT",
+        "insertionMode": "INSERT_BELOW",
+        "insertionOrder": 0,
+        "insertionPriority": 0,
+        "insertionGroup": 0,
+        "isGroupHeader": false,
+        "availability": "ENABLED",
+        "icon": "iteriodev_ambient_icon.png"
+      }
+    ],
+    "appletId": 20127
+  }
+}
