@@ -16,7 +16,8 @@
     "src/phone-bridge-readiness.js",
     "src/hsfz-inspector.js",
     "src/hsfz-stream-decoder.js",
-    "src/enet-session-simulator.js"
+    "src/enet-session-simulator.js",
+    "src/enet-discovery-simulator.js"
   ],
   "sdk": [
     "oap-sdk/src/core/OnlineApp.js",
