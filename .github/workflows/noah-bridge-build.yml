@@ -87,7 +87,7 @@ jobs:
           assert 'services/mgu-obd-adapter/UPSTREAM_COMMIT' in inventory
           assert 'apps/dbp_mhd_plus/package.json' in inventory
           (root/'SHA256SUMS').write_text(''.join(
-              f'{digest}  {name}\\n' for name, digest in inventory.items()))
+              f'{digest}  {name}' + chr(10) for name, digest in inventory.items()))
           print('Verified staged files:', len(inventory))
           print('Missing app runtime entries:', status['missingPackagedAppEntries'])
           PY
