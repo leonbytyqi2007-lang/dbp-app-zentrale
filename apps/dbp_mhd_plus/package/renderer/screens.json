@@ -354,7 +354,7 @@
           "w": 870,
           "h": 42,
           "opts": {
-            "text": "CONNECTION",
+            "text": "NOAHBG BRIDGE",
             "size": 25,
             "font": "bold",
             "color": "#8b9099",
@@ -373,7 +373,7 @@
             "text": "UNAVAILABLE",
             "size": 57,
             "font": "bold",
-            "color": "#f2f2f2",
+            "color": "#69C9F0",
             "wrap": false
           }
         },
@@ -386,7 +386,7 @@
           "w": 870,
           "h": 75,
           "opts": {
-            "text": "No verified MHD connection over the vehicle hotspot",
+            "text": "BM3-only service · checking local bridge status",
             "size": 24,
             "font": "label",
             "color": "#8b9099",
@@ -402,7 +402,7 @@
           "w": 870,
           "h": 42,
           "opts": {
-            "text": "MHD STATUS",
+            "text": "MHD CONNECTION",
             "size": 25,
             "font": "bold",
             "color": "#8b9099",
@@ -421,7 +421,7 @@
             "text": "UNVERIFIED",
             "size": 57,
             "font": "bold",
-            "color": "#f2f2f2",
+            "color": "#E0A849",
             "wrap": false
           }
         },
@@ -434,7 +434,7 @@
           "w": 870,
           "h": 75,
           "opts": {
-            "text": "Noahbg Bridge v1.0.0 supports BM3 diagnostics only",
+            "text": "MHD transport not verified · no connection claimed",
             "size": 24,
             "font": "label",
             "color": "#8b9099",
@@ -450,7 +450,7 @@
           "w": 870,
           "h": 42,
           "opts": {
-            "text": "FLASHING",
+            "text": "ECU FLASHING",
             "size": 25,
             "font": "bold",
             "color": "#8b9099",
@@ -469,7 +469,7 @@
             "text": "DISABLED",
             "size": 57,
             "font": "bold",
-            "color": "#f2f2f2",
+            "color": "#E33136",
             "wrap": false
           }
         },
@@ -482,7 +482,7 @@
           "w": 870,
           "h": 75,
           "opts": {
-            "text": "No ECU flashing capability in this version",
+            "text": "Disabled · no programming requests sent",
             "size": 24,
             "font": "label",
             "color": "#8b9099",
