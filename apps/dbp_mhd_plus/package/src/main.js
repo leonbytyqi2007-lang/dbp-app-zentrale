@@ -391,10 +391,15 @@ function render() {
     screens.set('bridge0Value', { text: bridge.installed ? (bridge.enabled ? 'BRIDGE FOUND' : 'BRIDGE OFF') : 'NOT DETECTED', color: bridge.installed && bridge.enabled ? OK : AMBER });
     screens.set('bridge0Sub', { text: bridge.installed ? ('Noahbg v' + bridge.version + ' / ' + bridge.state + (bridge.hotspotReady ? ' / Hotspot active' : ' / Hotspot inactive')) : 'Status unavailable: bridge absent, inaccessible or not responding', color: DIM });
     // A client on the BM3-only bridge is not an MHD client: never present it as MHD connected.
-    screens.set('bridge1Value', { text: bridge.installed && bridge.clientConnected ? 'BM3 CLIENT SEEN' : 'MHD UNVERIFIED', color: AMBER });
-    screens.set('bridge1Sub', { text: bridge.installed && bridge.clientConnected
-        ? 'Diagnostic client on BM3-only bridge; MHD connection not verified'
-        : 'Bridge v1.0.0 is BM3-only; no verified MHD connection', color: DIM });
+    const bridgeStage = bridgeStatus.connectionStage(bridge);
+    const bridgeStageText = {
+        BRIDGE_NOT_DETECTED: ['MHD UNVERIFIED', 'Bridge unavailable; no MHD connection verified'],
+        BRIDGE_NOT_READY: ['BRIDGE NOT READY', 'Bridge is disabled or hotspot listener is inactive'],
+        AWAITING_DIAGNOSTIC_CLIENT: ['WAITING FOR CLIENT', 'BM3-only bridge ready; no diagnostic client detected'],
+        DIAGNOSTIC_CLIENT_UNKNOWN: ['DIAG CLIENT SEEN', 'A diagnostic client is attached; MHD identity is unverified']
+    }[bridgeStage];
+    screens.set('bridge1Value', { text: bridgeStageText[0], color: AMBER });
+    screens.set('bridge1Sub', { text: bridgeStageText[1], color: DIM });
     screens.set('bridge2Value', { text: 'FLASH DISABLED', color: CRIT });
     screens.set('bridge2Sub', { text: bridgeLastChecked
         ? (bridgeLastError ? 'Status check failed · no diagnostic requests sent'
