@@ -1,0 +1,14 @@
+'use strict';
+const assert=require('assert');
+const fs=require('fs');
+const path=require('path');
+const m=require('../upstream.json');
+assert.match(m.upstream.commit,/^[a-f0-9]{40}$/);
+assert.strictEqual(m.upstream.repository,'robertnisipeanu/idrive-apps');
+assert.strictEqual(m.upstream.appPath,'apps/robertn_waze_cluster');
+assert.strictEqual(m.installed,false);
+assert.strictEqual(m.vehicleValidated,false);
+const script=fs.readFileSync(path.join(__dirname,'../tools/prepare-upstream.js'),'utf8');
+assert.match(script,/checkout/);
+assert.match(script,/commit mismatch/);
+console.log('PASS: pinned upstream source metadata');
