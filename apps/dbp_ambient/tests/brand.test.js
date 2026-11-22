@@ -8,7 +8,7 @@ for(const s of design.screens) {
  assert(header,'Missing OEM+ header '+s.name);
  assert.strictEqual(header.opts.app,'DBPerformance');
  assert.strictEqual(header.opts.hu,'id7');
- assert(header.opts.sub.includes('Ambient lighting'));
+ assert(header.opts.sub.includes('Ambientebeleuchtung'), 'German customer-facing header expected');
 }
 const pkg=require('../package/package.json');
 const app=require('../app.json');
