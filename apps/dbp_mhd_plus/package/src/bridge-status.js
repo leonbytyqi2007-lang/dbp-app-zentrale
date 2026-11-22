@@ -32,6 +32,14 @@ function checkStatus(value) {
         canFlash: false
     };
 }
+// Distinguish service health from verified MHD connectivity before exposing any UI status.
+function connectionStage(status) {
+    if (!status || status.installed !== true) return 'BRIDGE_NOT_DETECTED';
+    if (!status.enabled || !status.hotspotReady) return 'BRIDGE_NOT_READY';
+    if (!status.clientConnected) return 'AWAITING_DIAGNOSTIC_CLIENT';
+    // Noahbg's connected client can be BM3; never promote it to MHD readiness.
+    return 'DIAGNOSTIC_CLIENT_UNKNOWN';
+}
 function readStatus(options) {
     options = options || {};
     const socketPath = options.socketPath || DEFAULT_SOCKET;
@@ -77,4 +85,4 @@ function readStatus(options) {
         } catch (e) { finish(e); }
     });
 }
-module.exports = { DEFAULT_SOCKET, checkStatus, readStatus };
+module.exports = { DEFAULT_SOCKET, checkStatus, connectionStage, readStatus };
