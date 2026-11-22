@@ -1,20 +1,25 @@
 # DBPerformance MHD+ — installation readiness (iDrive 7)
 
-**Status: NOT INSTALLABLE from this repository checkout.** The `package/package.json` declares `main: javascript/runner.js`, but that generated runner is absent from source control. GitHub's source checks do not produce or validate an installable vehicle package.
+**Status: SOURCE-ONLY / NOT VEHICLE-VALIDATED.** The repository already contains an offline OAP linker at `apps/dbp_mhd_plus/scripts/link-oap.js` and its implementation at `tools/upstream-oap/oap_link.js`. This was overlooked in the earlier readiness note. No compiled archive or on-car installation has been verified.
 
-## Build chain that still needs verification
+## Actual available build path
 
-1. Source: `package/src/main.js`, GPU renderer and `rhmiData` are present.
-2. The generated `package/javascript/runner.js` must be created by the correct pinned BMW MGU/OAP build tooling. Never substitute a hand-written stub.
-3. Verify `oap-sdk@24.10.2`, `mgu-deploy@0.7.5`, build-tool licensing/access, and Node runtime compatibility in an isolated build environment.
-4. Validate that the resulting archive includes `javascript/runner.js`, `icon.png`, `manifest.json`, `permissions.json`, `renderer/`, `rhmiData/`, and required dependencies.
-5. Independently check app registration, permissions, signatures, and supported deployment procedure on a non-production test unit before any vehicle installation.
+1. Prepare the authorized MHD+ source bundle with `mgu-app.json` and entry module `src/main.js` (the linker validates these).
+2. Supply a **locally held, authorized OAP SDK donor bundle**. The linker intentionally refuses to compile without one. Do not commit, upload, or publish the donor.
+3. Run offline, replacing the placeholders with real local paths:
 
-## Current blockers
+   ```sh
+   node apps/dbp_mhd_plus/scripts/link-oap.js --source /private/path/dbp-oap-source --donor /private/path/authorized-oap.tgz --out /private/path/dbp-mhd-plus.tgz
+   ```
 
-- **BUILD BLOCKED:** no validated generated runner or installable archive from CI.
-- **VEHICLE BLOCKED:** no physical iDrive 7 install/startup test.
-- **MHD BLOCKED:** iOS MHD protocol compatibility and real DME read not verified.
-- **FLASH DISABLED:** no programming support; Noah bridge read-only limits remain unchanged.
+4. The linker checks the output archive is nonempty and refuses to overwrite the donor or an existing output. The underlying linker may reuse a donor entry point or its loader, so **do not assume the generated entry point must be `javascript/runner.js`**.
+5. Before any installation, inspect the built archive's `package.json` `main` path, ensure that referenced entry exists, verify required renderer/RHMI resources, permissions and SDK dependencies, and run an isolated launch test. CI source checks are not a substitute for this.
 
-**Do not install or advertise this as a functioning release.** Next deliverable is a reproducible build in CI with archive inspection, not another offline ENET-only test.
+## Blockers and gates
+
+- **DONOR / BUILD:** no authorized donor supplied or reproducible compiled artifact validated in CI.
+- **HARDWARE:** no iDrive 7 installation, startup, HMI navigation or permissions validated.
+- **MHD iOS:** no real iPhone discovery or DME read confirmed.
+- **FLASH:** disabled; Noah's read-only bridge protections must not be bypassed.
+
+**Do not install or describe this as a working release.** Next engineering milestone: source-package preflight plus offline archive validation using an authorized donor in a private build environment; never publish proprietary donor contents or vehicle identifiers.
