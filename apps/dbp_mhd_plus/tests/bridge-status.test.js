@@ -38,6 +38,11 @@ async function main() {
     assert.strictEqual(status.clientConnected, true);
     assert.strictEqual(status.mhdCompatible, false);
     assert.strictEqual(status.canFlash, false);
+    assert.strictEqual(bridge.connectionStage(status), 'DIAGNOSTIC_CLIENT_UNKNOWN');
+    assert.strictEqual(bridge.connectionStage(null), 'BRIDGE_NOT_DETECTED');
+    assert.strictEqual(bridge.connectionStage({ installed:true, enabled:false }), 'BRIDGE_NOT_READY');
+    assert.strictEqual(bridge.connectionStage({ installed:true, enabled:true, hotspotReady:false }), 'BRIDGE_NOT_READY');
+    assert.strictEqual(bridge.connectionStage({ installed:true, enabled:true, hotspotReady:true, clientConnected:false }), 'AWAITING_DIAGNOSTIC_CLIENT');
     assert.deepStrictEqual({ method: transport.requestOptions.method,
         path: transport.requestOptions.path, socketPath: transport.requestOptions.socketPath },
         { method: 'GET', path: '/status', socketPath: bridge.DEFAULT_SOCKET });
