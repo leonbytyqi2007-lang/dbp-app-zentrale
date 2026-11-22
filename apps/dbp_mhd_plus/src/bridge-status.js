@@ -53,6 +53,7 @@ function readStatus(options) {
                 res.setEncoding('utf8');
                 res.on('data', chunk => {
                     receivedBytes += Buffer.byteLength(chunk, 'utf8');
+                    data += chunk;
                     if (receivedBytes > MAX_BYTES) {
                         finish(new Error('oversized bridge status'));
                         req.destroy();
