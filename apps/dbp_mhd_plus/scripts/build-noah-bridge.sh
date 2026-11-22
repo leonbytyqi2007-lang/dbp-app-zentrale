@@ -74,7 +74,8 @@ assert header[4] == 2 and header[5] == 1, "Expected 64-bit little-endian ELF"
 assert int.from_bytes(header[18:20], "little") == 62, "Expected x86-64 AMD64 binary"
 print("PASS: checksums, service units, permissions, ID7 and Linux AMD64 binary")
 PY
-( cd "$dest" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS )
 printf '%s\n' "$actual" > "$dest/UPSTREAM_COMMIT"
+# Include the provenance marker in the artifact checksum inventory.
+( cd "$dest" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS && sha256sum -c SHA256SUMS )
 echo "Validated upstream artifacts copied to: $dest"
 echo "BM3-only: not MHD compatible, not installed, no flashing enabled."
