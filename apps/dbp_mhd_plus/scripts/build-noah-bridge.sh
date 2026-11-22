@@ -49,7 +49,7 @@ for entry in manifest["files"]:
     assert actual == entry["sha256"], f"Checksum mismatch: {entry['path']}"
 binary = root / "hu-obd-adapter"
 header = binary.read_bytes()[:20]
-assert header[:4] == b"\\x7fELF", "Not an ELF binary"
+assert header[:4] == bytes([0x7f]) + b"ELF", "Not an ELF binary"
 assert header[4] == 2 and header[5] == 1, "Expected 64-bit little-endian ELF"
 assert int.from_bytes(header[18:20], "little") == 62, "Expected x86-64 AMD64 binary"
 print("PASS: manifest checksums, ID7 compatibility, Linux AMD64 binary")
