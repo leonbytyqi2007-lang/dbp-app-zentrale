@@ -16,6 +16,16 @@ All DBPerformance applications must look and behave like one product family.
 - M-color accents only in small areas: light blue `#54A9DE`, dark blue `#193B81`, red `#C43C4B`.
 - Avoid neon borders, colorful cards, and large saturated backgrounds.
 
+## Approved visual concept (2026-11-22)
+- User approved the four-app black/silver OEM+ visual concept as the target design direction, **not** as a claim that the screens already render this way.
+- Common DBPerformance wordmark/logo area, restrained M tri-color mark, consistent left-side navigation and content cards across apps.
+- The concept image uses stronger colored highlights than the production palette: implement accents sparingly, preserving the premium OEM+ appearance.
+- MHD+ retains the agreed **two-page** interaction: Live Adjustments (MapSwitch, Valves, Max Cooling) and separate MHD Connect. Do not copy the concept illustration\'s fictional Stage buttons as implemented features.
+- Fault Codes includes a future fault-clearing action with explicit confirmation and safety gating; no ECU-write operation should be enabled until transport, supported ECUs, permissions and on-car tests are validated.
+- Live Data retains real measured values, with no hard-coded demo readings presented as vehicle data.
+- Ambient Light retains existing zones, presets, brightness and drive-mode controls.
+- Treat all visual mockup values, connectivity indicators and vehicle imagery as illustrative only.
+
 ## Layout
 - Reference design: 2880 x 960. Validate actual iDrive 7 scaling and controller focus on hardware.
 - Consistent shell: common header region `x=0, y=76, w=2880, h=172`; content begins below `y=248`.
