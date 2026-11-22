@@ -12,7 +12,8 @@
     "src/bridge-status.js",
     "src/flash-workflow.js",
     "src/map-catalog.js",
-    "src/flash-selection.js"
+    "src/flash-selection.js",
+    "src/phone-bridge-readiness.js"
   ],
   "sdk": [
     "oap-sdk/src/core/OnlineApp.js",
