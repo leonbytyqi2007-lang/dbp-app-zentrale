@@ -1,6 +1,6 @@
 {
   "name": "dbp_mhd_plus",
-  "version": "1.2.0",
+  "version": "0.5.0",
   "description": "Live Adjustments for MHD- and MG Flasher-tuned BMWs, one tab each: engine map (MHD 1-4, MG Flasher 1-5), MG Flasher burble slots 0-5, Max Cooling (On with the engine running) and the exhaust flap (open / close / back to the DME) over TASU to the DME 0x12; GPU renderer screen. Port of idrive7-apps live_adjustments (MIT); MG Flasher from its fork bmw-idrive7-advokat (MIT)",
   "private": false,
   "main": "javascript/runner.js",
