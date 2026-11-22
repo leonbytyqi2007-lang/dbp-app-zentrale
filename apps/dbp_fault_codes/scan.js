@@ -44,19 +44,12 @@ function createFaultScan({ target = 0x12, request, timeoutMs = 5000, clock = Dat
       return session.receive(responses, clock());
     } catch (error) {
       // A partial scan is an error, never a clean report.
-      return session.receive(responses, clock()).status === 'error'
-        ? sessionFailure(error)
-        : session.getState();
+      return session.fail(error);
     } finally {
       running = false;
     }
   }
 
-  function sessionFailure(error) {
-    // The session's existing error state already rejects partial scans.
-    // Surface the actual transport failure instead of only 'missing category'.
-    return { ...session.getState(), error: error.message };
-  }
 
   return { run, getState: session.getState, reset: session.reset };
 }
