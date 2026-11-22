@@ -1,6 +1,7 @@
 'use strict';
-/* Offline-only ENET connection lease. The caller supplies monotonic time so
- * tests never use wall clocks or timers. No network access, ECU requests or VIN.
+/* Offline-only ENET connection lease for idle discovery/diagnostic sessions.
+ * This must NEVER be used to time-limit an ECU programming operation.
+ * The caller supplies monotonic time; no network access or ECU requests.
  */
 function createLease(ttlMs) {
   if (!Number.isSafeInteger(ttlMs) || ttlMs < 100 || ttlMs > 60000)
