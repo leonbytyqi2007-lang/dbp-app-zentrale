@@ -49,7 +49,7 @@ const { createGuard }                  = require('./tasu-guard.js');
 const { createHost }                   = require('./online-host.js');
 const flap                             = require('./flap.js');
 const bridgeStatus                     = require('./bridge-status.js');
-const flashSelection = require('./flash-selection.js').createFlashSelection(); // trusted metadata only
+const phoneBridge = require('./phone-bridge-readiness.js'); // phone owns MHD maps and flash workflow
 let flashInfoStep = 0; // informational navigation only; never triggers an ECU command
 
 const LOG = '[dbp_mhd_plus]';
@@ -331,18 +331,17 @@ function render() {
     screens.set('bridge0Sub', { text: bridge.installed ? ('Noahbg v' + bridge.version + ' / ' + bridge.state + (bridge.hotspotReady ? ' / Hotspot active' : ' / Hotspot inactive')) : 'Noahbg OBD Bridge not installed or status socket inaccessible', color: DIM });
     screens.set('bridge1Value', { text: bridge.installed && bridge.clientConnected ? 'CLIENT ONLINE' : 'MHD UNVERIFIED', color: AMBER });
     screens.set('bridge1Sub', { text: 'Bridge v1.0.0 is BM3-only; client connection does not prove MHD', color: DIM });
-    const selection = flashSelection.state();
-    const flash = selection.workflow;
-    screens.set('flashHeading', { text: 'FLASHING-WORKFLOW · ' + flash.status, color: CRIT });
+    const bridgePlan = phoneBridge.assess({bridgeReadOnly:true});
+    screens.set('flashHeading', { text: 'HANDY → IDRIVE → DME · NICHT BEREIT', color: CRIT });
     const flashInfo = [
-        ['ECU-IDENTIFIKATION', flash.ecu ? 'ECU: ' + flash.ecu.id : 'ECU noch nicht identifiziert · keine Flash-Verbindung'],
-        ['FLASH-MAP', flash.map ? 'Map: ' + flash.map.id : 'Keine Flash-Map hinterlegt · ' + selection.maps.length + ' ECU-spezifische Einträge'],
-        ['SICHERHEITSPRÜFUNG', flash.checks ? 'Prüfstatus erfasst · Flashen weiterhin gesperrt' : 'Spannung, Zündung und ECU-Kompatibilität nicht bestätigt'],
-        ['FLASH-STATUS', 'GESPERRT · kein autorisierter MHD-Flash-Transport']
+        ['HANDY / MHD', 'Originale MHD-App verwaltet Maps und startet Flashvorgänge'],
+        ['WLAN / ENET', 'Handy zu iDrive: MHD-Protokoll noch nicht verifiziert'],
+        ['INTERNE DME', 'iDrive zu DME: Programmierpfad nicht verifiziert'],
+        ['BRIDGE-STATUS', 'GESPERRT · kein autorisierter MHD-Flash-Transport']
     ][flashInfoStep];
     screens.set('flashStepSeg', { sel: flashInfoStep, disabled: false });
     screens.set('flashSafety', { text: flashInfo[0] + ' · ' + flashInfo[1], color: CRIT });
-    screens.set('flashHint', { text: 'Nur Anzeige · ' + flash.blockers.join(' · '), color: DIM });
+    screens.set('flashHint', { text: 'Nur Anzeige · ' + bridgePlan.blockers.join(' · '), color: DIM });
     screens.set('bridge2Value', { text: 'FLASH DISABLED', color: CRIT });
     screens.set('bridge2Sub', { text: 'Read-only status integration. No programming requests.', color: DIM });
 }
