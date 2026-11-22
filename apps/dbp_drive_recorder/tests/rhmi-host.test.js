@@ -11,6 +11,8 @@ test('recorder host updates verified metadata and never exposes recording action
  host.connect();assert.equal(host.accept({sequence:1,receivedAt:now,status:'idle',clips:[{id:'clip',createdAt:1,durationSeconds:30}]}),true);
  assert.equal(values.get('value1'),'1');assert.equal(values.get('value2'),'30 sec');
  await assert.rejects(nav.close('other'),/Unknown/);
+ events.hide();assert.equal(values.get('value1'),'--');
+ assert.equal(host.accept({sequence:2,receivedAt:now,status:'recording',clips:[]}),false);
  host.disconnect();assert.equal(values.get('value1'),'--');
  assert.equal(events.change,undefined);
  assert.equal(host.startRecording,undefined);
