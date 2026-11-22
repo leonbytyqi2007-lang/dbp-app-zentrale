@@ -1,0 +1,39 @@
+'use strict';
+/**
+ * Stage offline ID7 UI assets with the canonical DBPerformance launcher logo.
+ * SOURCE ASSETS ONLY: no OAP runtime, BMW SDK, package manifest or installable bundle.
+ */
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const ROOT = path.resolve(__dirname, '..');
+const APPS = Object.freeze(['dbp_seats', 'dbp_drive_recorder']);
+function stage(destination) {
+  if (!destination || !path.isAbsolute(destination)) throw new TypeError('Absolute destination required');
+  const root = path.resolve(destination);
+  if (root === ROOT || ROOT.startsWith(root + path.sep) || root.startsWith(ROOT + path.sep))
+    throw new Error('Destination must be outside repository');
+  const logo = fs.readFileSync(path.join(ROOT, 'design/assets/dbperformance-logo.png'));
+  const digest = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
+  for (const app of APPS) {
+    const source = path.join(ROOT, 'apps', app);
+    const renderer = JSON.parse(fs.readFileSync(path.join(source, 'renderer/screens.json'), 'utf8'));
+    const rhmi = JSON.parse(fs.readFileSync(path.join(source, 'rhmiData/uiDescriptions/ID7/uiDescription.json'), 'utf8'));
+    const screens = renderer.screens.map(s => s.name);
+    const states = Object.values(rhmi.containers).filter(c => c.type === 'state').map(c => c.name);
+    if (JSON.stringify(screens) !== JSON.stringify(states)) throw new Error('ID7 state mismatch: ' + app);
+    const target = path.join(root, app);
+    fs.mkdirSync(path.join(target, 'renderer'), {recursive:true});
+    fs.mkdirSync(path.join(target, 'rhmiData/uiDescriptions/ID7'), {recursive:true});
+    fs.copyFileSync(path.join(source, 'renderer/screens.json'), path.join(target, 'renderer/screens.json'));
+    fs.copyFileSync(path.join(source, 'rhmiData/uiDescriptions/ID7/uiDescription.json'), path.join(target, 'rhmiData/uiDescriptions/ID7/uiDescription.json'));
+    fs.writeFileSync(path.join(target, 'icon.png'), logo);
+    if (digest(fs.readFileSync(path.join(target, 'icon.png'))) !== digest(logo)) throw new Error('Logo mismatch');
+    fs.writeFileSync(path.join(target, 'SOURCE_ONLY.json'), JSON.stringify({
+      app, hmi:'ID7', screens, canonicalLogoSha256:digest(logo),
+      installable:false, missing:['BMW OAP SDK donor','renderer runtime','vehicle transport validation']
+    }, null, 2) + '\n');
+  }
+}
+if (require.main === module) stage(path.resolve(process.argv[2] || '/tmp/dbp-id7-source-assets'));
+module.exports = {stage, APPS};
