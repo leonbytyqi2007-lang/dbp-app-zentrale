@@ -17,7 +17,9 @@ assert(main.includes("i >= 0 && i < 4 ? setMap('map', i + 1) : Promise.resolve()
 assert(main.includes("i === 0 || i === 1) ? setCooling('cool', i === 0) : Promise.resolve()"), 'invalid cooling index must not dispatch diagnostic writes');
 assert(main.includes("fn && Number.isInteger(sel) && sel >= 0"), 'only integer UI selections are accepted');
 assert(main.includes("i >= 0 && i < FLAPS.length ? setFlap('flap', FLAPS[i]) : Promise.resolve()"), 'invalid flap index must not dispatch diagnostic writes');
-assert(main.includes('Bridge v1.0.0 is BM3-only'));
+assert(main.includes('bridgeStatus.connectionStage(bridge)'), 'connect UI must derive the bridge readiness stage');
+assert(main.includes('A diagnostic client is attached; MHD identity is unverified'), 'BM3 client must not be labeled MHD connected');
+assert(main.includes('BRIDGE_NOT_READY') && main.includes('AWAITING_DIAGNOSTIC_CLIENT'), 'connect UI must distinguish unavailable and waiting states');
 assert(main.includes("require('./bridge-status.js')"));
 assert(!main.includes('dbpNav0: (i) => setMap'));
 for(const [i,s] of screens.entries()){
