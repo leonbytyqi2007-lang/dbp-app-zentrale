@@ -277,6 +277,66 @@
             "size": 38,
             "color": "#A5AAB2"
           }
+        },
+        {
+          "name": "ecuPrev",
+          "rtype": "gpu",
+          "gpu": "teleSeg",
+          "x": 50,
+          "y": 830,
+          "w": 670,
+          "h": 90,
+          "opts": {
+            "title": "PREV ECU",
+            "choices": "PREV ECU",
+            "sel": -1,
+            "color": "#54A9DE"
+          }
+        },
+        {
+          "name": "ecuNext",
+          "rtype": "gpu",
+          "gpu": "teleSeg",
+          "x": 755,
+          "y": 830,
+          "w": 670,
+          "h": 90,
+          "opts": {
+            "title": "NEXT ECU",
+            "choices": "NEXT ECU",
+            "sel": -1,
+            "color": "#54A9DE"
+          }
+        },
+        {
+          "name": "pagePrev",
+          "rtype": "gpu",
+          "gpu": "teleSeg",
+          "x": 1460,
+          "y": 830,
+          "w": 670,
+          "h": 90,
+          "opts": {
+            "title": "PREV PAGE",
+            "choices": "PREV PAGE",
+            "sel": -1,
+            "color": "#54A9DE"
+          }
+        },
+        {
+          "name": "pageNext",
+          "rtype": "gpu",
+          "gpu": "teleSeg",
+          "x": 2165,
+          "y": 830,
+          "w": 670,
+          "h": 90,
+          "opts": {
+            "title": "NEXT PAGE",
+            "choices": "NEXT PAGE",
+            "sel": -1,
+            "color": "#54A9DE"
+          }
         }
       ]
     }
