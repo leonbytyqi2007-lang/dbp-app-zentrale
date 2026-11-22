@@ -58,6 +58,21 @@ Official MHD documentation:
 
 **Engineering implication:** aim for a platform-neutral phone-to-vehicle network transport, but separately validate official MHD app discovery on both OSes. **Do not** assume the BM3 ENET port numbers or the adapter WiFi SSID establish MHD compatibility. Do not impersonate MHD's adapter without an authorized specification. Prioritize a documented, read-only DME-code/identity connection test before any ECU programming design. There is **no verified adapterless MHD flashing path** in this repository.
 
+## ENET network prerequisite and discovery checkpoint
+
+Official MHD [Connecting to Car](https://mhd-tuning.atlassian.net/wiki/spaces/MFS2/pages/11173892/Connecting+to+Car) documents the MHD WiFi adapter connection separately from direct ENET cable connection. The ENET cable is documented for iOS with a physical Ethernet interface and automatic IP configuration; the official WiFi adapter works with both iOS and Android. Neither guide documents the **BMW MGU's built-in WiFi hotspot** as a supported replacement.
+
+The [MHD Universal adapter](https://mhdtuning.com/pages/mhd-wireless-adapter/1000) uses ENET for F/G-series BMWs, but an ENET-capable car does **not** imply the MGU hotspot routes the required discovery or diagnostic traffic. Noahbg's BM3 listener is not a generic ENET router and must not be represented as one.
+
+**Read-only engineering checkpoint, before writing a relay:**
+1. Determine whether the target MGU hotspot isolates WiFi clients from the car Ethernet diagnostic network. Document routing and interface availability without changing network configuration.
+2. With ignition on and a known-supported MHD app/vehicle, check whether the official app detects a supported adapter/vehicle using the documented MHD connection method; record OS, app version, IP addressing and whether discovery succeeds. Do not initiate programming.
+3. If discovery fails, distinguish *WiFi reachability*, *MHD adapter discovery* and *ECU diagnostics* as separate failure stages. An HTTP status response from Noahbg proves none of the latter two.
+4. Do not implement port-forwarding, spoofing or diagnostic write passthrough until the network topology and authorized MHD transport specification are confirmed.
+5. A future connection smoke test should be read-only (MHD's documented **Codes → Read DME Codes**) and should run on a supported, controlled test setup before any programming discussion.
+
+**Current blocker:** no verified MGU hotspot-to-vehicle ENET route or documented MHD-compatible adapter discovery on this setup. This is a transport compatibility research task, not a UI/CI failure.
+
 ## Packaging and safety boundary
 
 The deployed source tree is under `package/`, including `package/src/main.js` and `package/renderer/screens.json`. The sibling `src/` directory and `design/four-pages-DRAFT.json` are not evidence that those screens are packaged. A green GitHub Actions result validates offline structure and tests only, not a compiled MGU installation or real DME responses. MHD Connect reports the status of an optional BM3-only bridge; it does not establish an MHD connection.
