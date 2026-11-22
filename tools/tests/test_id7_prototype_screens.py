@@ -22,7 +22,9 @@ class PrototypeScreenTests(unittest.TestCase):
                 components = screen['components']
                 self.assertEqual(len({c['name'] for c in components}), len(components))
                 self.assertEqual([c['opts']['color'] for c in components if c['name'].startswith('accent')], list(COLORS))
-                self.assertIn('No verified vehicle data', next(c for c in components if c['name'] == 'notice')['opts']['text'])
+                notice = next(c for c in components if c['name'] == 'notice')['opts']['text']
+                expected_notice = 'Keine bestätigten Fahrzeugdaten · nur lesend' if app == 'dbp_seats' else 'No verified vehicle data · Read-only'
+                self.assertEqual(notice, expected_notice)
                 self.assertTrue(all(c['gpu'] not in ('teleSeg', 'button') for c in components))
                 self.assertEqual([c['opts']['text'] for c in components if c['name'].startswith('value')], ['--'] * 3)
                 for component in components:
