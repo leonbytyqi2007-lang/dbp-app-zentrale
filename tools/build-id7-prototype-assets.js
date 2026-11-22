@@ -44,12 +44,26 @@ function stage(destination) {
       fs.copyFileSync(path.join(source, 'src', entry), path.join(target, 'src', entry));
     }
     fs.copyFileSync(path.join(ROOT, 'tools/id7-prototype-runtime.js'), path.join(target, 'src', 'prototype-runtime.js'));
+    fs.copyFileSync(path.join(ROOT, 'apps/dbp_mhd_plus/package/src/online-host.js'), path.join(target, 'src', 'online-host.js'));
+    fs.writeFileSync(path.join(target, 'src', 'main.js'), [
+      "'use strict';",
+      "// Source-only startup: no vehicle transport, no vehicle commands.",
+      "const path = require('path');",
+      "const {createHost} = require('./online-host');",
+      "const {createPrototypeRuntime} = require('./prototype-runtime');",
+      "const {RenderClient} = require('../renderer/kit/renderd');",
+      "const {ScreenApp} = require('../renderer/screenapp');",
+      "const {attachHost} = require('./rhmi-host');",
+      "createPrototypeRuntime({appId: " + JSON.stringify(app) + ", packageRoot: path.resolve(__dirname, '..'),",
+      "  createHost, RenderClient, ScreenApp, attachHost});",
+      ""
+    ].join('\\n'));
     fs.writeFileSync(path.join(target, 'icon.png'), logo);
     if (digest(fs.readFileSync(path.join(target, 'icon.png'))) !== digest(logo)) throw new Error('Logo mismatch');
     fs.writeFileSync(path.join(target, 'SOURCE_ONLY.json'), JSON.stringify({
       app, hmi:'ID7', screens, canonicalLogoSha256:digest(logo),
       installable:false, rendererRuntimeStaged:true, readOnlyAdapterStaged:true,
-      missing:['BMW OAP SDK donor','OAP application lifecycle/runner','vehicle transport validation','hardware testing']
+      missing:['BMW OAP SDK donor','deployable OAP package manifest and runner','vehicle transport validation','hardware testing']
     }, null, 2) + '\n');
   }
 }
