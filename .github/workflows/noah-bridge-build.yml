@@ -1,6 +1,12 @@
 name: Noah OBD Bridge isolated build
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - develop/dbp-mhd-plus-id7
+    paths:
+      - 'apps/dbp_mhd_plus/scripts/build-noah-bridge.sh'
+      - '.github/workflows/noah-bridge-build.yml'
 
 permissions:
   contents: read
