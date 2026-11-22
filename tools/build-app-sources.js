@@ -34,7 +34,10 @@ function build(output) {
         const work = fs.mkdtempSync(path.join(os.tmpdir(), 'dbp-oap-'));
         try {
             copy(path.join(app, 'mgu-app.json'), path.join(work, 'mgu-app.json'));
-            for (const moduleName of manifest.modules) copy(path.join(app, moduleName.replace(/^src\\//, 'package/src/')), path.join(work, moduleName));
+            for (const moduleName of manifest.modules) {
+                if (!moduleName.startsWith('src/') || moduleName.includes('..')) throw Error('Invalid module path');
+                copy(path.join(app, 'package', moduleName), path.join(work, moduleName));
+            }
             copy(path.join(app, 'package'), path.join(work, 'package'));
             fs.rmSync(path.join(work, 'package/javascript'), { recursive: true, force: true });
             const pkgPath = path.join(work, 'package/package.json');
