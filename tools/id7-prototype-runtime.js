@@ -46,7 +46,7 @@ function createPrototypeRuntime({appId, packageRoot, createHost, RenderClient, S
     onShutdown() {
       if (adapter) adapter.disconnect();
       if (screen && typeof screen.close === 'function') screen.close();
-      if (gpu && typeof gpu.disconnect === 'function') gpu.disconnect();
+      if (gpu && typeof gpu.close === 'function') gpu.close();
     }
   });
 }
