@@ -147,10 +147,10 @@ const SOURCES = {   // name: [interface, { field: handler }, { field: poll ms }]
 
 // ---- values in metric units (undefined = no data) -------------------------------------------
 const o = {};           // OBD key -> { value, at } | { err }
-const obdVal = (k) => (o[k] && 'value' in o[k] ? o[k].value : undefined);
+const obdVal = (k) => (o[k] && 'value' in o[k] && Date.now() - o[k].at < OBD_FRESH_MS ? o[k].value : undefined);
 // one PID per request (multi off): each fast PID comes round only every ~12 requests
 const obdFresh = (k) => o[k] && 'value' in o[k] && Date.now() - o[k].at < OBD_FRESH_MS;
-const busC = (r, cal) => (valid(r, 255) ? cal(r) : undefined);
+const busC = (field, r, cal) => (busFresh(field) && valid(r, 255) ? cal(r) : undefined);
 let gearK = CAL.gearK;
 const V = {
     // the bus while it answers (polled every 50-100 ms), OBD (a round trip per value) only as fallback
@@ -163,14 +163,14 @@ const V = {
         if (ps.length && obdVal('baro') !== undefined) return (Math.max.apply(null, ps) - obdVal('baro')) / 100;
         return V.fesBoost();
     },
-    fesBoost: () => (valid(raw.sportBoost, 255) ? CAL.fesBoostBar(raw.sportBoost) : undefined),
+    fesBoost: () => (busFresh('FES.statusSwitchDriveDynamicSport2') && valid(raw.sportBoost, 255) ? CAL.fesBoostBar(raw.sportBoost) : undefined),
     torque: () => (busFresh('FES.statusActualValueTorque2') && valid(raw.torque, 65535) ? CAL.torqueNm(raw.torque)
         : obdVal('torquePct') !== undefined && obdVal('refTorque') ? obdVal('torquePct') * obdVal('refTorque') / 100 : undefined),
     power: () => (V.torque() !== undefined && V.rpm() !== undefined ? V.torque() * V.rpm() / 9549.3 : undefined),   // kW
     iat: () => obdVal('iat'),
-    coolant: () => busC(raw.coolant, CAL.engineC),
-    oil: () => busC(raw.oil, CAL.engineC),
-    outside: () => busC(raw.outside, CAL.outsideC),
+    coolant: () => busC('CDS.statusEngineTemperature', raw.coolant, CAL.engineC),
+    oil: () => busC('CDS.statusEngineTemperature', raw.oil, CAL.engineC),
+    outside: () => busC('Env.ExteriorTemperature', raw.outside, CAL.outsideC),
     // ponytail: the unit isn't documented - mV, 10 mV, 100 mV and V each put 6-16 V in their own range, so the size
     // of the number picks it; the details page shows the raw value to check it against
     volt: () => {
@@ -197,12 +197,12 @@ function gearOf(v) {
     return g && g !== 'N/P' ? g : null;
 }
 function gearText() {
-    const g = gearOf(raw.viGear);
+    const g = busFresh('Gearbox.statusGearboxDrive') ? gearOf(raw.viGear) : null;
     if (g) return g;                                                 // authoritative engaged gear
-    const stage = STAGENAME[raw.viStage];
+    const stage = busFresh('Gearbox.statusGearboxDrive') ? STAGENAME[raw.viStage] : undefined;
     if (stage && stage !== 'D') return stage;                        // P / R / N at standstill (D with no gear falls through)
     const moving = V.speed() > 0;
-    if (moving && typeof raw.ddsGear === 'number' && raw.ddsGear >= 20 && raw.ddsGear <= 27) return String(raw.ddsGear - 19);
+    if (moving && busFresh('Display.functionalLibraryData') && typeof raw.ddsGear === 'number' && raw.ddsGear >= 20 && raw.ddsGear <= 27) return String(raw.ddsGear - 19);
     if (!moving) return stage || '-';
     const est = obd.estimateGear(V.rpm(), V.speed(), gearK);
     gearK = est.k;
