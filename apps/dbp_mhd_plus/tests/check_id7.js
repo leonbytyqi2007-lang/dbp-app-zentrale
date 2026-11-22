@@ -47,7 +47,7 @@ assert(main.includes("FLASHEN DEAKTIVIERT"), 'bridge page must not imply ECU fla
 assert(main.includes('const dmeFresh = () => dmeOk === true'), 'writes must require confirmed fresh DME status');
 assert(main.includes('if (!dmeFresh())'), 'diagnostic writes must be blocked on stale DME status');
 assert(main.includes('const waitingForDme = !dmeFresh()'), 'UI must disable commands without fresh status');
-assert(main.includes("text: 'DME status missing or stale · map state unverified'"), 'unknown map state must be visible');
+assert(main.includes("text: 'DME-Status fehlt oder veraltet · aktive Map nicht bestätigt'"), 'unknown map state must be visible');
 assert(main.includes('return r.pct !== undefined'), 'negative flap replies must not count as DME health');
 assert(main.includes('if (r.pct === undefined) flapPct = null'), 'invalid flap values must be cleared');
 assert(main.includes('t.map = null;\n        throw e;'), 'failed map requests must clear uncertain map');
