@@ -14,6 +14,7 @@ assert.deepStrictEqual(Object.values(rhmi.containers).filter(c=>c.type==='state'
 const main=fs.readFileSync(path.join(root,'package/src/main.js'),'utf8');
 assert(main.includes("const STATES = ['mapswitch', 'connect']"));
 assert(main.includes("mapSeg: (i) => setMap('map', i + 1)"));
+assert(main.includes("i >= 0 && i < FLAPS.length ? setFlap('flap', FLAPS[i]) : Promise.resolve()"), 'invalid flap index must not dispatch diagnostic writes');
 assert(main.includes('Bridge v1.0.0 is BM3-only'));
 assert(main.includes("require('./bridge-status.js')"));
 assert(!main.includes('dbpNav0: (i) => setMap'));
