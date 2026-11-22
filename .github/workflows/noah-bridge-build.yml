@@ -214,6 +214,14 @@ jobs:
           JS
           tar -tzf dbp-mhd-plus-source-id7.tar.gz | grep -Fx 'package/package.json'
           tar -tzf dbp-mhd-plus-source-id7.tar.gz | grep -Fx 'src/main.js'
+          # Exercise the real linker wrapper's no-donor safety gate.
+          # It must fail before producing any compiled OAP artifact.
+          if node apps/dbp_mhd_plus/scripts/link-oap.js \\
+            --source dbp-oap-source --out dbp-mhd-plus-compiled.tgz; then
+            echo 'ERROR: linker accepted missing donor' >&2
+            exit 1
+          fi
+          test ! -e dbp-mhd-plus-compiled.tgz
           # An OAP donor is required for a genuine browserify SDK link.
           # A donor can be supplied as a protected CI file later; never
           # download or guess a BMW SDK, and never publish donor contents.
