@@ -4,7 +4,7 @@
 const MODES=Object.freeze({
   CLUSTER:'cluster',
   HUD:'hud',
-  BOTH:'cluster-hud',
+  BOTH:'both',
   OFF:'off'
 });
 const OPTIONS=Object.freeze([
