@@ -1,0 +1,22 @@
+'use strict';
+const assert=require('assert');
+const fs=require('fs');
+const path=require('path');
+const root=path.resolve(__dirname,'..');
+assert.strictEqual(fs.readFileSync(path.join(root,'src/enet-interface-guard.js'),'utf8'),
+  fs.readFileSync(path.join(root,'package/src/enet-interface-guard.js'),'utf8'));
+const create=require('../src/enet-interface-guard').createInterfaceGuard;
+const original={wlan0:[{family:'IPv4',internal:false,address:'192.168.8.1'}]};
+const config={explicitConsent:true,interfaceName:'wlan0',address:'192.168.8.1',interfaces:original};
+assert.throws(()=>create({interfaceName:'wlan0',address:'192.168.8.1',interfaces:original}),/consent/);
+const guard=create(config);
+assert.strictEqual(guard.snapshot().interfaceStable,true);
+assert.strictEqual(guard.check(original).interfaceStable,true);
+assert.strictEqual(guard.check({wlan0:[{family:'IPv4',internal:false,address:'192.168.8.2'}]}).requiresRevalidation,true);
+assert.strictEqual(guard.check(original).interfaceStable,false);
+assert.strictEqual(guard.snapshot().listenerEnabled,false);
+assert.strictEqual(guard.snapshot().ecuConnected,false);
+assert.strictEqual(guard.snapshot().flashingAvailable,false);
+const missing=create(config);
+assert.strictEqual(missing.check({eth0:original.wlan0}).interfaceStable,false);
+console.log('PASS: ENET interface drift fails closed and requires fresh explicit verification');
