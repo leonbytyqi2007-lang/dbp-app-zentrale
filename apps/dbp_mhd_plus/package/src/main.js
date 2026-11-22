@@ -49,6 +49,7 @@ const { createGuard }                  = require('./tasu-guard.js');
 const { createHost }                   = require('./online-host.js');
 const flap                             = require('./flap.js');
 const bridgeStatus                     = require('./bridge-status.js');
+const flashWorkflow = require('./flash-workflow.js').createFlashWorkflow();
 
 const LOG = '[dbp_mhd_plus]';
 // One ID7 RHMI host state per visible page. Page changes never send DME commands.
@@ -380,7 +381,7 @@ function render() {
         : [[dmeOk === null ? 'DME noch nicht abgefragt' : dmeFresh() ? 'DME antwortet' : 'DME offline oder Status veraltet', dmeFresh() ? 'ok' : 'warn']];
     // Two standalone pages; the first contains three controls. Navigation never writes to DME.
     STATES.forEach((name, i) => screens.set('dbpNav' + i, {
-        sel: i, title: ['Live-Anpassungen', 'MHD Connect'][i],
+        sel: i, title: ['Live-Anpassungen', 'MHD Flashing'][i],
         sub: 'DBPerformance MHD+ · iDrive 7', chips: chip,
     }));
     slotCard('map', m, 'MAP', m.map, m.map === null ? -1 : m.map - 1);
@@ -400,6 +401,14 @@ function render() {
     }[bridgeStage];
     screens.set('bridge1Value', { text: bridgeStageText[0], color: AMBER });
     screens.set('bridge1Sub', { text: bridgeStageText[1], color: DIM });
+    const flash = flashWorkflow.snapshot();
+    screens.set('flashHeading', { text: 'FLASHING-WORKFLOW · ' + flash.status, color: CRIT });
+    screens.set('flashSteps', { text: '1 ECU: ' + (flash.ecu ? flash.ecu.id : 'FEHLT') +
+        '    2 MAP: ' + (flash.map ? flash.map.id : 'FEHLT') +
+        '    3 CHECK: ' + (flash.checks ? 'ERFASST' : 'OFFEN') +
+        '    4 FLASH: GESPERRT', color: DIM });
+    screens.set('flashSafety', { text: 'STATUS: GESPERRT · ' + flash.blockers.join(' · '), color: CRIT });
+    screens.set('flashHint', { text: 'Nur Anzeige. ECU-Erkennung, Map-Auswahl und Flashen erfordern eine autorisierte MHD-Schnittstelle.', color: DIM });
     screens.set('bridge2Value', { text: 'FLASHEN DEAKTIVIERT', color: CRIT });
     screens.set('bridge2Sub', { text: bridgeLastChecked
         ? (bridgeLastError ? 'Statusprüfung fehlgeschlagen · keine Diagnosebefehle gesendet'
