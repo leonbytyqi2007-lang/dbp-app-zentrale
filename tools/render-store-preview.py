@@ -29,7 +29,8 @@ def render(catalog):
   <p>{description}</p><p class="requires">Requires: {requires}</p>
   <span class="status">Preview only · Not installable</span></div>
 </article>'''.format(id=esc(ident), name=esc(app['name']), version=esc(app['version']),
-                     description=esc(app['description']), requires=esc(requires),\n                     search=esc(' '.join((ident, app['name'], app['description'], requires)).casefold())))
+                     description=esc(app['description']), requires=esc(requires),
+                     search=esc(' '.join((ident, app['name'], app['description'], requires)).casefold())))
     return '''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DBPerformance Store · iDrive 7</title>
