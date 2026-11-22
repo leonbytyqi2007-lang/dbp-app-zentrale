@@ -6,6 +6,8 @@
 function parseReportByStatus(bytes) {
   if (!Array.isArray(bytes) || bytes.length < 3 || bytes[0] !== 0x59 || bytes[1] !== 0x02)
     throw Error('Not a positive UDS 0x19/0x02 response');
+  if (bytes.length > 4099) throw Error('Too many UDS DTC records');
+  if (!bytes.every(n => Number.isInteger(n) && n >= 0 && n <= 255)) throw Error('Invalid UDS response byte');
   if ((bytes.length - 3) % 4 !== 0) throw Error('Truncated UDS DTC records');
   const availableStatusMask = bytes[2], records = [];
   for (let i=3;i<bytes.length;i+=4) {
