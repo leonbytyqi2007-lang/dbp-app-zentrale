@@ -25,6 +25,7 @@ All DBPerformance applications must look and behave like one product family.
 - Live Data retains real measured values, with no hard-coded demo readings presented as vehicle data.
 - Ambient Light retains existing zones, presets, brightness and drive-mode controls.
 - Treat all visual mockup values, connectivity indicators and vehicle imagery as illustrative only.
+- **No fixed vehicle or tuning profile in the UI:** do not display illustrative labels such as `X3M F97`, `Stage 2`, `E50`, `102 Oktan`, or an assumed engine, map or fuel blend. This product must remain vehicle-neutral. Only show verified values actually reported by a connected supported vehicle/ECU, and otherwise show a clear unavailable/not-connected state.
 
 ## Layout
 - Reference design: 2880 x 960. Validate actual iDrive 7 scaling and controller focus on hardware.
