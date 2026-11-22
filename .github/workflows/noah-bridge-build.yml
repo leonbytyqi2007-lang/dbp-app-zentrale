@@ -47,6 +47,23 @@ jobs:
           runner.write_text("'use strict';" + chr(10) + "require('./main.js');" + chr(10))
           PY
           for source in dbp-id7-staging/apps/dbp_mhd_plus/javascript/*.js; do node --check "$source"; done
+          # Verify local CommonJS dependencies without executing vehicle-control code.
+          python3 - <<'PY'
+          import pathlib, re
+          root = pathlib.Path('dbp-id7-staging/apps/dbp_mhd_plus/javascript')
+          checked = 0
+          for script in sorted(root.glob('*.js')):
+              content = script.read_text()
+              for relative in re.findall(r"""require\\(\\s*['"]([.][^'"]+)['"]\\s*\\)""", content):
+                  target = (script.parent / relative).resolve()
+                  assert target.is_relative_to(root.resolve()), f'Unsafe local import: {relative}'
+                  if target.suffix == '':
+                      target = target.with_suffix('.js')
+                  assert target.is_file(), f'Missing local module {relative} required by {script.name}'
+                  checked += 1
+          assert checked >= 5, f'Expected MHD+ local imports, got {checked}'
+          print('PASS: local CommonJS imports resolved:', checked)
+          PY
           cp -a noah-bridge-build/. dbp-id7-staging/services/mgu-obd-adapter/
           python3 - <<'PY'
           import json, pathlib
