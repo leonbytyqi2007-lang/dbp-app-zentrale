@@ -19,7 +19,7 @@ function analyze(records) {
     if (!Array.isArray(records) || records.length > MAX_RECORDS) throw Error('expected <=512 packet records');
     const summary = { observed: records.length, discoveryProbes: 0, hsfzFrames: 0,
         invalidFrames: 0, unknownFrames: 0, udp6811: 0, tcp6801: 0,
-        discoveryObserved: false, tcpTransportObserved: false,
+        discoveryObserved: false, discoveryReplyObserved: false, tcpTransportObserved: false,
         tcpRequestObserved: false, tcpResponseObserved: false,
         mhdIdentityVerified: false, ecuResponseVerified: false, flashingVerified: false };
     const pendingBySession = new Map();
@@ -36,6 +36,11 @@ function analyze(records) {
         const frame = classifyDatagram(Buffer.from(r.bytes, 'hex'));
         if (frame.kind === 'ENET_DISCOVERY_PROBE' && r.transport === 'udp' &&
             r.port === 6811 && r.direction === 'phone_to_car') summary.discoveryProbes++;
+        else if (frame.kind === 'HSFZ_FRAME' && frame.type === 0x11 &&
+            r.transport === 'udp' && r.port === 6811 && r.direction === 'car_to_phone') {
+            // A structurally valid discovery response is not proof of MHD identity.
+            summary.discoveryReplyObserved = true;
+        }
         else if (frame.kind === 'HSFZ_FRAME' && r.transport === 'tcp' && r.port === 6801) {
             summary.hsfzFrames++;
             // HSFZ type 1 is a diagnostic request; type 2 is a diagnostic reply.
