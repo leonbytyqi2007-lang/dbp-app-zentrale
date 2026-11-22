@@ -72,7 +72,7 @@ def main():
     parser.add_argument('--output', required=True)
     args = parser.parse_args()
     output = Path(args.output)
-    output.write_text(json.dumps(catalog(), indent=2, ensure_ascii=False) + '\\n', encoding='utf-8')
+    output.write_text(json.dumps(catalog(), indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
     print('Wrote Store catalog:', output)
 
 
