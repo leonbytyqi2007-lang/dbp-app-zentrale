@@ -20,11 +20,21 @@ function createPrototypeRuntime({appId, packageRoot, createHost, RenderClient, S
   const design = JSON.parse(fs.readFileSync(path.join(root, 'renderer/screens.json'), 'utf8'));
   if (design.screens.length !== 1 || design.screens[0].name !== config.state)
     throw new Error('Unexpected prototype screen');
-  let screen = null, adapter = null, gpu = null;
+  let screen = null, adapter = null, gpu = null, stopped = false;
+  const disconnect = () => { if (adapter) adapter.disconnect(); };
+  const shutdown = () => {
+    if (stopped) return;
+    stopped = true;
+    disconnect();
+    if (screen && typeof screen.close === 'function') screen.close();
+    if (gpu && typeof gpu.close === 'function') gpu.close();
+  };
   return createHost({
     states:[config.state],
     log,
     onReady(rhmi, hosts) {
+      if (stopped) return;
+      if (screen) throw new Error('ID7 host already initialized');
       if (!hosts || !hosts[config.state]) throw new Error('Missing RHMI state');
       gpu = new RenderClient(appId, {info:log || (()=>{}), warn:log || (()=>{}), error:log || (()=>{})});
       screen = new ScreenApp(gpu, design, {view:'id7',log:{info:log || (()=>{})}});
@@ -42,12 +52,8 @@ function createPrototypeRuntime({appId, packageRoot, createHost, RenderClient, S
       });
       gpu.connect();
     },
-    onHidden() { if (adapter) adapter.disconnect(); },
-    onShutdown() {
-      if (adapter) adapter.disconnect();
-      if (screen && typeof screen.close === 'function') screen.close();
-      if (gpu && typeof gpu.close === 'function') gpu.close();
-    }
+    onHidden: disconnect,
+    onShutdown: shutdown
   });
 }
 module.exports = {createPrototypeRuntime,APPS};
