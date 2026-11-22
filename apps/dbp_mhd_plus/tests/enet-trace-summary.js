@@ -22,7 +22,7 @@ function analyze(records) {
         discoveryObserved: false, tcpTransportObserved: false,
         tcpRequestObserved: false, tcpResponseObserved: false,
         mhdIdentityVerified: false, ecuResponseVerified: false, flashingVerified: false };
-    let pendingDiagnosticRequest = false;
+    let pendingDiagnosticRequest = null;
     for (const r of records) {
         if (!r || typeof r !== 'object' || Array.isArray(r)) throw Error('invalid packet record');
         if (!['phone_to_car','car_to_phone'].includes(r.direction)) throw Error('invalid direction');
@@ -41,11 +41,16 @@ function analyze(records) {
             // Alive/control frames and an unsolicited reply do not prove exchange.
             if (r.direction === 'phone_to_car' && frame.type === 1) {
                 summary.tcpRequestObserved = true;
-                pendingDiagnosticRequest = true;
+                // Match reply addressing in reverse; do not retain or report payloads.
+                const raw = Buffer.from(r.bytes, 'hex');
+                pendingDiagnosticRequest = [raw[6], raw[7]];
             }
             if (r.direction === 'car_to_phone' && frame.type === 2 && pendingDiagnosticRequest) {
-                summary.tcpResponseObserved = true;
-                pendingDiagnosticRequest = false;
+                const raw = Buffer.from(r.bytes, 'hex');
+                if (raw[6] === pendingDiagnosticRequest[1] && raw[7] === pendingDiagnosticRequest[0]) {
+                    summary.tcpResponseObserved = true;
+                    pendingDiagnosticRequest = null;
+                }
             }
         }
         else if (frame.kind.startsWith('INVALID_')) summary.invalidFrames++;
