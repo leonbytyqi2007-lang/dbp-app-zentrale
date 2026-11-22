@@ -19,6 +19,12 @@
       "kind": "app",
       "path": "apps/dbp_fault_codes",
       "build": "unit"
+    },
+    {
+      "id": "dbp_mhd_plus",
+      "kind": "app",
+      "path": "apps/dbp_mhd_plus",
+      "build": "unit"
     }
   ]
 }
