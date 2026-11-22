@@ -335,9 +335,9 @@ function render() {
 
 // a choice tapped (o: the segments' opts, sel = the part tapped); render() sets sel back to what the DME accepted
 const CHOICES = {
-    mapSeg: (i) => setMap('map', i + 1),
+    mapSeg: (i) => Number.isInteger(i) && i >= 0 && i < 4 ? setMap('map', i + 1) : Promise.resolve(),
     flapSeg: (i) => Number.isInteger(i) && i >= 0 && i < FLAPS.length ? setFlap('flap', FLAPS[i]) : Promise.resolve(),
-    coolSeg: (i) => setCooling('cool', i === 0),
+    coolSeg: (i) => Number.isInteger(i) && (i === 0 || i === 1) ? setCooling('cool', i === 0) : Promise.resolve(),
 };
 const navigationPage = (name) => {
     const index = /^dbpNav([0-1])$/.exec(name);
@@ -346,10 +346,10 @@ const navigationPage = (name) => {
 function onChange(name, o) {
     const fn = CHOICES[name], sel = o && o.sel;   // read now: render() below sets sel back on this same object
     const target = navigationPage(name);
-    if (target && sel >= 0 && sel < STATES.length && (!screens.st || screens.st.name !== STATES[sel])) {
+    if (target && Number.isInteger(sel) && sel >= 0 && sel < STATES.length && (!screens.st || screens.st.name !== STATES[sel])) {
         // Navigate through the HMI host stack; never send ECU writes on page selection.
         showScreen(STATES[sel]);
-    } else if (fn && sel >= 0) {
+    } else if (fn && Number.isInteger(sel) && sel >= 0) {
         Promise.resolve().then(() => fn(sel)).catch((e) => log(`${name} failed:`, e));
     }
     render();
