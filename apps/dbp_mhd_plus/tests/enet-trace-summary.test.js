@@ -73,13 +73,18 @@ const interleavedWrongReply = analyze([
     {direction:'car_to_phone',transport:'tcp',port:6801,session:'b',bytes:'00000003000212f462'},
 ]);
 assert.strictEqual(interleavedWrongReply.tcpTransportObserved, false, 'a response from the wrong session must not match');
+const syntheticVin = 'WBA12345678901234'; // synthetic test-only identifier, never a real VIN
+const discoveryReply = Buffer.concat([Buffer.from('000000170011', 'hex'), Buffer.from('BMWVIN' + syntheticVin, 'ascii')]).toString('hex');
 const discoveryRoundTrip = analyze([
     {direction:'phone_to_car',transport:'udp',port:6811,bytes:'000000000011'},
-    {direction:'car_to_phone',transport:'udp',port:6811,bytes:'00000001001100'},
+    {direction:'car_to_phone',transport:'udp',port:6811,bytes:discoveryReply},
 ]);
 assert.strictEqual(discoveryRoundTrip.discoveryObserved, true);
 assert.strictEqual(discoveryRoundTrip.discoveryReplyObserved, true);
 assert.strictEqual(discoveryRoundTrip.mhdIdentityVerified, false, 'discovery is not MHD identity');
+assert.strictEqual(analyze([{direction:'car_to_phone',transport:'udp',port:6811,bytes:discoveryReply}]).discoveryReplyObserved, false, 'reply without preceding probe');
+assert.strictEqual(analyze([{direction:'phone_to_car',transport:'udp',port:6811,bytes:'000000000011'}, {direction:'car_to_phone',transport:'udp',port:6811,bytes:'00000001001100'}]).discoveryReplyObserved, false, 'generic type 0x11 is not BMWVIN identification');
+assert(!JSON.stringify(discoveryRoundTrip).includes(syntheticVin), 'VIN must never appear in summary');
 assert.strictEqual(analyze([{direction:'phone_to_car',transport:'udp',port:6811,bytes:'000000000011'}]).discoveryReplyObserved, false);
 assert.strictEqual(result.discoveryProbes, 1);
 assert.strictEqual(result.hsfzFrames, 2);
