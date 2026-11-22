@@ -9,7 +9,7 @@ test('recorder host updates verified metadata and never exposes recording action
  const host=attachHost(screen,rhmi,{id:3000},{clock:()=>now,maxAgeMs:1000});
  assert.equal(values.get('value1'),'--');
  host.connect();assert.equal(host.accept({sequence:1,receivedAt:now,status:'idle',clips:[{id:'clip',createdAt:1,durationSeconds:30}]}),true);
- assert.equal(values.get('value1'),'1');assert.equal(values.get('value2'),'30 sec');
+ assert.equal(values.get('value1'),'1');assert.equal(values.get('value2'),'0:30 min');
  await assert.rejects(nav.close('other'),/Unknown/);
  events.closed('hmi');assert.equal(values.get('value1'),'--');
  assert.equal(host.accept({sequence:2,receivedAt:now,status:'recording',clips:[]}),false);
