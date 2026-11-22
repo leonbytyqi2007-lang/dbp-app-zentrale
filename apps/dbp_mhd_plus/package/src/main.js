@@ -49,8 +49,7 @@ const { createGuard }                  = require('./tasu-guard.js');
 const { createHost }                   = require('./online-host.js');
 const flap                             = require('./flap.js');
 const bridgeStatus                     = require('./bridge-status.js');
-const flashWorkflow = require('./flash-workflow.js').createFlashWorkflow();
-const flashCatalog = require('./map-catalog.js').createMapCatalog(); // empty until trusted metadata is supplied
+const flashSelection = require('./flash-selection.js').createFlashSelection(); // trusted metadata only
 let flashInfoStep = 0; // informational navigation only; never triggers an ECU command
 
 const LOG = '[dbp_mhd_plus]';
@@ -403,11 +402,12 @@ function render() {
     }[bridgeStage];
     screens.set('bridge1Value', { text: bridgeStageText[0], color: AMBER });
     screens.set('bridge1Sub', { text: bridgeStageText[1], color: DIM });
-    const flash = flashWorkflow.snapshot();
+    const selection = flashSelection.state();
+    const flash = selection.workflow;
     screens.set('flashHeading', { text: 'FLASHING-WORKFLOW · ' + flash.status, color: CRIT });
     const flashInfo = [
         ['ECU-IDENTIFIKATION', flash.ecu ? 'ECU: ' + flash.ecu.id : 'ECU noch nicht identifiziert · keine Flash-Verbindung'],
-        ['FLASH-MAP', flash.map ? 'Map: ' + flash.map.id : 'Keine Flash-Map hinterlegt · ' + (flash.ecu ? flashCatalog.forEcu(flash.ecu.id).length : 0) + ' ECU-spezifische Einträge'],
+        ['FLASH-MAP', flash.map ? 'Map: ' + flash.map.id : 'Keine Flash-Map hinterlegt · ' + selection.maps.length + ' ECU-spezifische Einträge'],
         ['SICHERHEITSPRÜFUNG', flash.checks ? 'Prüfstatus erfasst · Flashen weiterhin gesperrt' : 'Spannung, Zündung und ECU-Kompatibilität nicht bestätigt'],
         ['FLASH-STATUS', 'GESPERRT · kein autorisierter MHD-Flash-Transport']
     ][flashInfoStep];
