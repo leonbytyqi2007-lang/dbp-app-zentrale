@@ -47,6 +47,9 @@ jobs:
           runner.write_text("'use strict';" + chr(10) + "require('./main.js');" + chr(10))
           PY
           for source in dbp-id7-staging/apps/dbp_mhd_plus/javascript/*.js; do node --check "$source"; done
+          for source in dbp-id7-staging/apps/dbp_mhd_plus/renderer/*.js dbp-id7-staging/apps/dbp_mhd_plus/renderer/kit/*.js; do
+            if [[ -f "$source" ]]; then node --check "$source"; fi
+          done
           # Verify local CommonJS dependencies without executing vehicle-control code.
           python3 - <<'PY'
           import pathlib, re
@@ -75,6 +78,13 @@ jobs:
           source = json.loads((root/'apps/dbp_mhd_plus/mgu-app.json').read_text())
           assert source['id'] == app['name'] and source['version'] == app['version']
           assert source['tree'] == 'package'
+          # The MHD+ entrypoint loads the GPU renderer at runtime. These
+          # files are not listed in the source module manifest, so verify them.
+          renderer = root/'apps/dbp_mhd_plus/renderer'
+          for required in ('screens.json', 'kit/renderd.js', 'screenapp.js'):
+              assert (renderer/required).is_file(), f'Missing renderer runtime: {required}'
+          design = json.loads((renderer/'screens.json').read_text())
+          assert [screen['name'] for screen in design['screens']] == ['mapswitch', 'connect']
           for module in source['modules']:
               assert (root/'apps/dbp_mhd_plus'/module).is_file(), f'Missing source module: {module}'
           (root/'STAGING-STATUS.json').write_text(json.dumps({
