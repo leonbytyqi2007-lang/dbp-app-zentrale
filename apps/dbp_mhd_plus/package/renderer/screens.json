@@ -7,7 +7,7 @@
     {
       "name": "mapswitch",
       "kind": "gpu",
-      "title": "MapSwitch",
+      "title": "Live Adjustments",
       "entry": true,
       "bg": "#000000",
       "bgArea": "app",
@@ -23,7 +23,7 @@
           "opts": {
             "app": "DBPerformance",
             "icon": "engineGear",
-            "tabs": "MapSwitch, Valves, Cooling, MHD Connect",
+            "tabs": "Live Adjustments, MHD Connect",
             "sel": 0,
             "chips": [
               [
@@ -31,8 +31,8 @@
                 "warn"
               ]
             ],
-            "title": "MapSwitch",
-            "sub": "DBPerformance MHD+ \u00b7 iDrive 7",
+            "title": "Live Adjustments",
+            "sub": "DBPerformance MHD+ · iDrive 7",
             "back": false,
             "credit": "MHD Live Adjustments based on IterioDev (MIT)",
             "hu": "id7"
@@ -133,50 +133,14 @@
             "sel": -1,
             "disabled": false
           }
-        }
-      ]
-    },
-    {
-      "name": "valves",
-      "kind": "gpu",
-      "title": "Valves Control",
-      "entry": false,
-      "bg": "#000000",
-      "bgArea": "app",
-      "components": [
-        {
-          "name": "dbpNav1",
-          "rtype": "gpu",
-          "gpu": "teleShell",
-          "x": 0,
-          "y": 76,
-          "w": 2880,
-          "h": 172,
-          "opts": {
-            "app": "DBPerformance",
-            "icon": "engineGear",
-            "tabs": "MapSwitch, Valves, Cooling, MHD Connect",
-            "sel": 1,
-            "chips": [
-              [
-                "DME not asked yet",
-                "warn"
-              ]
-            ],
-            "title": "Valves Control",
-            "sub": "DBPerformance MHD+ \u00b7 iDrive 7",
-            "back": false,
-            "credit": "MHD Live Adjustments based on IterioDev (MIT)",
-            "hu": "id7"
-          }
         },
         {
           "name": "flapHair",
           "rtype": "gpu",
           "gpu": "rect",
-          "x": 40,
+          "x": 1000,
           "y": 248,
-          "w": 900,
+          "w": 880,
           "h": 2,
           "opts": {
             "color": "#22272f",
@@ -187,9 +151,9 @@
           "name": "flapLabel",
           "rtype": "gpu",
           "gpu": "text",
-          "x": 40,
+          "x": 1000,
           "y": 273,
-          "w": 900,
+          "w": 880,
           "h": 31,
           "opts": {
             "text": "EXHAUST FLAP",
@@ -205,9 +169,9 @@
           "name": "flapValue",
           "rtype": "gpu",
           "gpu": "text",
-          "x": 40,
+          "x": 1000,
           "y": 340,
-          "w": 900,
+          "w": 880,
           "h": 160,
           "opts": {
             "text": "--",
@@ -222,9 +186,9 @@
           "name": "flapSub",
           "rtype": "gpu",
           "gpu": "text",
-          "x": 40,
+          "x": 1000,
           "y": 501,
-          "w": 900,
+          "w": 880,
           "h": 31,
           "opts": {
             "text": "Not read / not requested yet",
@@ -239,59 +203,23 @@
           "name": "flapSeg",
           "rtype": "gpu",
           "gpu": "teleSeg",
-          "x": 40,
+          "x": 1000,
           "y": 720,
-          "w": 900,
+          "w": 880,
           "h": 96,
           "opts": {
             "items": "Open, Close, OEM",
             "sel": -1,
             "disabled": false
           }
-        }
-      ]
-    },
-    {
-      "name": "cooling",
-      "kind": "gpu",
-      "title": "Max Cooling",
-      "entry": false,
-      "bg": "#000000",
-      "bgArea": "app",
-      "components": [
-        {
-          "name": "dbpNav2",
-          "rtype": "gpu",
-          "gpu": "teleShell",
-          "x": 0,
-          "y": 76,
-          "w": 2880,
-          "h": 172,
-          "opts": {
-            "app": "DBPerformance",
-            "icon": "engineGear",
-            "tabs": "MapSwitch, Valves, Cooling, MHD Connect",
-            "sel": 2,
-            "chips": [
-              [
-                "DME not asked yet",
-                "warn"
-              ]
-            ],
-            "title": "Max Cooling",
-            "sub": "DBPerformance MHD+ \u00b7 iDrive 7",
-            "back": false,
-            "credit": "MHD Live Adjustments based on IterioDev (MIT)",
-            "hu": "id7"
-          }
         },
         {
           "name": "coolHair",
           "rtype": "gpu",
           "gpu": "rect",
-          "x": 40,
+          "x": 1960,
           "y": 248,
-          "w": 900,
+          "w": 880,
           "h": 2,
           "opts": {
             "color": "#22272f",
@@ -302,9 +230,9 @@
           "name": "coolLabel",
           "rtype": "gpu",
           "gpu": "text",
-          "x": 40,
+          "x": 1960,
           "y": 273,
-          "w": 900,
+          "w": 880,
           "h": 31,
           "opts": {
             "text": "MAX COOLING",
@@ -320,9 +248,9 @@
           "name": "coolValue",
           "rtype": "gpu",
           "gpu": "text",
-          "x": 40,
+          "x": 1960,
           "y": 340,
-          "w": 900,
+          "w": 880,
           "h": 160,
           "opts": {
             "text": "--",
@@ -337,9 +265,9 @@
           "name": "coolSub",
           "rtype": "gpu",
           "gpu": "text",
-          "x": 40,
+          "x": 1960,
           "y": 501,
-          "w": 900,
+          "w": 880,
           "h": 31,
           "opts": {
             "text": "Not read / not requested yet",
@@ -354,9 +282,9 @@
           "name": "coolNote",
           "rtype": "gpu",
           "gpu": "text",
-          "x": 40,
+          "x": 1960,
           "y": 547,
-          "w": 900,
+          "w": 880,
           "h": 62,
           "opts": {
             "text": "Fans and pump at full, engine above 500 rpm",
@@ -371,9 +299,9 @@
           "name": "coolSeg",
           "rtype": "gpu",
           "gpu": "teleSeg",
-          "x": 40,
+          "x": 1960,
           "y": 720,
-          "w": 900,
+          "w": 880,
           "h": 96,
           "opts": {
             "items": "On, Off",
@@ -392,7 +320,7 @@
       "bgArea": "app",
       "components": [
         {
-          "name": "dbpNav3",
+          "name": "dbpNav1",
           "rtype": "gpu",
           "gpu": "teleShell",
           "x": 0,
@@ -402,8 +330,8 @@
           "opts": {
             "app": "DBPerformance",
             "icon": "engineGear",
-            "tabs": "MapSwitch, Valves, Cooling, MHD Connect",
-            "sel": 3,
+            "tabs": "Live Adjustments, MHD Connect",
+            "sel": 1,
             "chips": [
               [
                 "DME not asked yet",
@@ -411,7 +339,7 @@
               ]
             ],
             "title": "MHD Connect",
-            "sub": "DBPerformance MHD+ \u00b7 iDrive 7",
+            "sub": "DBPerformance MHD+ · iDrive 7",
             "back": false,
             "credit": "MHD Live Adjustments based on IterioDev (MIT)",
             "hu": "id7"
