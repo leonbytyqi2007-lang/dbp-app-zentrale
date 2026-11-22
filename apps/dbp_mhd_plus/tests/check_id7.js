@@ -38,7 +38,7 @@ for(const name of ['mapValue','mapSub','mapSeg','flapValue','flapSub','flapSeg',
 }
 for(const screen of screens){
   const nav=screen.components.find(c=>c.name==='dbpNav'+states.indexOf(screen.name));
-  assert.strictEqual(nav.opts.tabs,'Live Adjustments, MHD Connect','two-page navigation labels');
+  assert.strictEqual(nav.opts.tabs,'Live-Anpassungen, MHD Connect','two-page navigation labels');
 }
 assert(main.includes("screens.st.name === 'connect') checkBridge(); else poll()"), 'connect page must use read-only bridge observer');
 assert(main.includes("FLASH DISABLED"), 'bridge page must not imply ECU flashing is supported');
@@ -64,16 +64,16 @@ console.log('PASS: two ID7 host/screens, navigation, source modules and bridge s
 // DBPerformance M-colour layout contract: keep all three reused controls visible,
 // preserve their labels, and do not imply a verified MHD transport on the second page.
 for (const [name, label, accent] of [
-  ['mapHair', 'MAPSWITCH', '#69C9F0'],
-  ['flapHair', 'VALVE CONTROL', '#253B8E'],
-  ['coolHair', 'MAX COOLING', '#E33136'],
+  ['mapHair', 'MAP-WECHSEL', '#69C9F0'],
+  ['flapHair', 'KLAPPENSTEUERUNG', '#253B8E'],
+  ['coolHair', 'MAXIMALE KÜHLUNG', '#E33136'],
 ]) {
   const line = live.components.find(c => c.name === name);
   assert(line && line.opts.color === accent, name + ' must retain DBPerformance M accent');
   assert(live.components.some(c => c.opts && c.opts.text === label), label + ' missing');
 }
-assert(connect.components.some(c => c.opts && c.opts.text === 'MHD CONNECTION'));
-assert(connect.components.some(c => c.opts && c.opts.text === 'ECU FLASHING'));
+assert(connect.components.some(c => c.opts && c.opts.text === 'MHD-VERBINDUNG'));
+assert(connect.components.some(c => c.opts && c.opts.text === 'STEUERGERÄT-FLASHEN'));
 assert(!connect.components.some(c => c.opts && c.opts.text === 'MHD CONNECTED'),
   'do not show an unverified MHD connection as connected');
 
