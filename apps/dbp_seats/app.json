@@ -1,0 +1,13 @@
+{
+  "id": "dbp_seats",
+  "version": "0.1.0",
+  "title": "DBPerformance Seats",
+  "description": "iDrive 7 seat status prototype. Read-only display of verified heating, ventilation and memory data; no seat movement commands.",
+  "mguHmi": [
+    "ID7"
+  ],
+  "status": "prototype",
+  "needs": [
+    "renderer"
+  ]
+}
