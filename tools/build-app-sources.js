@@ -28,7 +28,7 @@ function build(output) {
     const index = { schema: 1, kind: 'oap-source-only', installable: false, apps: [] };
     for (const id of APPS) {
         const app = path.join(ROOT, 'apps', id);
-        const manifest = link.readManifest(app);
+        const manifest = JSON.parse(fs.readFileSync(path.join(app, 'mgu-app.json'), 'utf8'));
         if (manifest.id !== id || manifest.tree !== 'package' || !manifest.modules.includes('src/main.js'))
             throw Error('Unexpected OAP source manifest: ' + id);
         const work = fs.mkdtempSync(path.join(os.tmpdir(), 'dbp-oap-'));
@@ -45,6 +45,7 @@ function build(output) {
             if (pkg.name !== id || pkg.version !== manifest.version) throw Error('Package identity mismatch: ' + id);
             pkg.main = 'javascript/app.js';
             fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n');
+            link.readManifest(work);
             const filename = id + '-' + manifest.version + '-source.tgz';
             const archive = path.join(output, filename);
             const names = link.packSource(work, archive);
