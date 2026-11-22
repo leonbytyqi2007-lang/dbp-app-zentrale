@@ -81,6 +81,7 @@ jobs:
           node apps/dbp_fault_codes/tests/screens.test.js
           node apps/dbp_fault_codes/tests/screen-model.test.js
           node apps/dbp_fault_codes/tests/controller.test.js
+          node apps/dbp_fault_codes/tests/input-adapter.test.js
           node apps/dbp_ambient/tests/brand.test.js
           node design/tests/oem-plus.test.js
           node apps/dbp_navigation/tests/integration.test.js
