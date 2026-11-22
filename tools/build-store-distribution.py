@@ -35,7 +35,7 @@ def verify(directory):
     catalog = json.loads((root / FILES['catalog']).read_text(encoding='utf-8'))
     if catalog['catalogType'] != 'informational-not-installable':
         raise ValueError('Distribution is not a preview catalog')
-    if (len(catalog['apps']) != 5 or any(app['installable'] is not False
+    if (not isinstance(catalog.get('apps'), list) or not catalog['apps'] or any(app['installable'] is not False
             or app['vehicleTested'] is not False for app in catalog['apps'])):
         raise ValueError('Unsafe app readiness metadata')
     html = (root / FILES['preview']).read_text(encoding='utf-8')
