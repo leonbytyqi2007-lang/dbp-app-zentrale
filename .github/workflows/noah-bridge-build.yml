@@ -1,0 +1,33 @@
+name: Noah OBD Bridge isolated build
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-noah-bridge:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build and validate pinned upstream Noah Bridge (BM3 only)
+        shell: bash
+        run: |
+          bash apps/dbp_mhd_plus/scripts/build-noah-bridge.sh 3853c99c99c1e610ae0dee3547a1429b0c097300
+      - name: Upload uninstalled build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: noah-obd-bridge-id7-bm3-only
+          path: noah-bridge-build/
+          if-no-files-found: error
+          retention-days: 7
