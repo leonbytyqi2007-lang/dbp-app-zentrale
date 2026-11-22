@@ -230,7 +230,7 @@ function sendMgf(did, v, tries) {
             return new Promise((res) => setTimeout(res, MGF_BUSY_MS)).then(() => sendMgf(did, v, n + 1));
         }
         if (u && u[0] === 0x7F && NOT_NOW.indexOf(u[2]) < 0) T.mgf.ok = false;   // refused for good: no Custom Code
-        throw new Error(u && u[0] === 0x7F ? `Not available on this car (NRC ${hex(u[2])})` : 'No answer from the DME');
+        throw new Error(u && u[0] === 0x7F ? `Not available on this car (NRC ${hex(u[2])})` : 'Keine Antwort vom Steuergerät');
     });
 }
 
@@ -288,7 +288,7 @@ function mhdFlap(k) {
     return diag.physical(DME, 0x2F, flap.MHD[k], 3000).then((u) => {
         log('flap MHD', k, '->', bytes(u));
         const r = flap.onMhd(k, u);
-        if (r === 'busy') throw new Error(u ? `The DME refused: ${nrcText(u)}` : 'No answer from the DME');
+        if (r === 'busy') throw new Error(u ? `DME hat abgelehnt: ${nrcText(u)}` : 'Keine Antwort vom Steuergerät');
         flapMhd = r === 'held';
         return flapMhd ? 'mhd' : null;
     });
@@ -301,19 +301,19 @@ function bmwFlap(k) {
         return diag.physical(DME, 0x2F, flap.command(flapKind, k), 3000);
     }).then((u) => {
         log('flap', flapKind, k, '->', bytes(u));
-        if (!u) throw new Error('No answer from the DME');
-        if (u[0] === 0x7F) throw new Error(`The DME refused: ${nrcText(u)}`);
+        if (!u) throw new Error('Keine Antwort vom Steuergerät');
+        if (u[0] === 0x7F) throw new Error(`DME hat abgelehnt: ${nrcText(u)}`);
         return 'bmw';
     });
 }
 
 // the MHD tab asks MHD's control first; the MG Flasher tab goes straight to BMW's job (no MG Flasher flap request known)
 function setFlap(card, k) {
-    return run(card, `flap ${k}`, () => (tuneOf(card) === 'mhd' ? mhdFlap(k) : Promise.resolve(null)).then((via) => via || bmwFlap(k)).then((via) => {
+    return run(card, `Klappe ${k === 'open' ? 'öffnen' : k === 'close' ? 'schliessen' : 'OEM'}`, () => (tuneOf(card) === 'mhd' ? mhdFlap(k) : Promise.resolve(null)).then((via) => via || bmwFlap(k)).then((via) => {
         override = k === 'oem' ? null : k;
         overrideUntil = via === 'mhd' ? Infinity : Date.now() + OVERRIDE_MS;
         return readFlap().then(() => (k === 'oem' ? 'Steuerung an DME zurückgegeben'
-            : `${k === 'open' ? 'Open' : 'Closed'} · ${via === 'mhd' ? 'held by MHD' : 'accepted by the DME'}`));
+            : `${k === 'open' ? 'Offen' : 'Geschlossen'} · ${via === 'mhd' ? 'von MHD gehalten' : 'von DME bestätigt'}`));
     }));
 }
 
@@ -346,7 +346,7 @@ function slotCard(c, t, word, v, sel) {
     screens.set(`${c}Value`, { text: none ? '--' : disconnected ? 'MAP UNBEKANNT' : v === null ? 'MAP --' : 'LETZTE MAP ' + v, color: none ? FAINT : disconnected ? AMBER : v === null ? DIM : TEXT })
         .set(`${c}Sub`, none ? { text: t.none, color: CRIT }
             : disconnected ? { text: 'DME-Status fehlt oder veraltet · aktive Map nicht bestätigt', color: AMBER }
-            : line(c, v === null ? `Tap a ${word.toLowerCase()}: sends a change request` : 'Letzte von DME bestätigte Anfrage · aktive Map nicht verifiziert', v === null ? DIM : AMBER))
+            : line(c, v === null ? `Eine ${word.toLowerCase()} wählen: sendet Änderungsanfrage` : 'Letzte von DME bestätigte Anfrage · aktive Map nicht verifiziert', v === null ? DIM : AMBER))
         .set(`${c}Note`, { hidden: tuneOf(c) !== tune || none })
         .set(`${c}Seg`, { sel: none || disconnected || v === null ? -1 : sel, disabled: !!busy || none || waitingForDme });
 }
@@ -356,10 +356,10 @@ function flapCard(c) {
     const held = !!override && overrideUntil === Infinity;      // MHD holds it until the next press
     const left = override && !held ? Math.max(0, Math.ceil((overrideUntil - Date.now()) / 1000)) : 0;
     const pos = flap.state(flapPct), none = flapFound === false;
-    screens.set(`${c}Value`, { text: none ? 'NONE' : pos || '--', color: pos === 'OPEN' ? AMBER : pos ? TEXT : DIM })
+    screens.set(`${c}Value`, { text: none ? 'KEINE' : pos === 'OPEN' ? 'OFFEN' : pos === 'CLOSED' ? 'GESCHLOSSEN' : pos || '--', color: pos === 'OPEN' ? AMBER : pos ? TEXT : DIM })
         .set(`${c}Sub`, none ? { text: 'Dieses Steuergerät hat keine elektrische Abgasklappe', color: DIM }
-            : line(c, held ? `${override === 'open' ? 'Open' : 'Closed'} · MHD holds it until you change it`
-                : left ? `${override === 'open' ? 'Open' : 'Closed'} for ${left} s more, then the DME decides`
+            : line(c, held ? `${override === 'open' ? 'Offen' : 'Geschlossen'} · MHD hält die Stellung bis zur nächsten Änderung`
+                : left ? `${override === 'open' ? 'Offen' : 'Geschlossen'} noch ${left} s, danach übernimmt die DME`
                     : flapPct === null ? 'Klappenstellung noch nicht ausgelesen' : `DME steuert die Klappe: ${flapPct} %`, held || left ? OK : DIM))
         .set(`${c}Seg`, { sel: override === 'open' ? 0 : override === 'close' ? 1 : flapFound === true ? 2 : -1, disabled: !!busy || none });
 }
