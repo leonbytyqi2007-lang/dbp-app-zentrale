@@ -37,4 +37,12 @@ if(width<128||height<128||width>2048||height>2048)throw Error('Logo dimensions o
 const iconPath=path.join(app,'package/rhmiData/variantGroups/Common/images/robertn_waze_cluster_icon.png');
 if(!fs.existsSync(iconPath))throw Error('Upstream app icon missing');
 fs.copyFileSync(logoPath,iconPath);
+// Add a small, vehicle-neutral DBPerformance heading to the existing RHMI page.
+// Preserve all original controls, labels, states, and native map services.
+const pagePath=path.join(app,'src/robertn_waze_cluster.js');
+let page=fs.readFileSync(pagePath,'utf8');
+const generalHeading="[HEAD_GENERAL_NAME, t('General')]";
+if(!page.includes(generalHeading))throw Error('Upstream main page heading changed');
+page=page.replace(generalHeading,"[HEAD_GENERAL_NAME, 'DBPerformance · ' + t('General')]");
+fs.writeFileSync(pagePath,page);
 console.log('Branded '+changed+' locale titles. Original upstream app ID and native services unchanged.');
