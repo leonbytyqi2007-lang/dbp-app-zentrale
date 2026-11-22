@@ -22,8 +22,7 @@ function analyze(records) {
         discoveryObserved: false, tcpTransportObserved: false,
         tcpRequestObserved: false, tcpResponseObserved: false,
         mhdIdentityVerified: false, ecuResponseVerified: false, flashingVerified: false };
-    let pendingDiagnosticRequest = null;
-    let pendingSession = null;
+    const pendingBySession = new Map();
     for (const r of records) {
         if (!r || typeof r !== 'object' || Array.isArray(r)) throw Error('invalid packet record');
         if (!['phone_to_car','car_to_phone'].includes(r.direction)) throw Error('invalid direction');
@@ -45,16 +44,17 @@ function analyze(records) {
                 summary.tcpRequestObserved = true;
                 // Match reply addressing in reverse; do not retain or report payloads.
                 const raw = Buffer.from(r.bytes, 'hex');
-                pendingDiagnosticRequest = [raw[6], raw[7]];
-                pendingSession = r.session === undefined ? null : r.session;
+                pendingBySession.set(r.session === undefined ? '' : r.session, [raw[6], raw[7]]);
             }
-            if (r.direction === 'car_to_phone' && frame.type === 2 && pendingDiagnosticRequest) {
-                const raw = Buffer.from(r.bytes, 'hex');
-                if (raw[6] === pendingDiagnosticRequest[1] && raw[7] === pendingDiagnosticRequest[0] &&
-                    (pendingSession === null ? r.session === undefined : r.session === pendingSession)) {
-                    summary.tcpResponseObserved = true;
-                    pendingDiagnosticRequest = null;
-                    pendingSession = null;
+            if (r.direction === 'car_to_phone' && frame.type === 2) {
+                const key = r.session === undefined ? '' : r.session;
+                const pending = pendingBySession.get(key);
+                if (pending) {
+                    const raw = Buffer.from(r.bytes, 'hex');
+                    if (raw[6] === pending[1] && raw[7] === pending[0]) {
+                        summary.tcpResponseObserved = true;
+                        pendingBySession.delete(key);
+                    }
                 }
             }
         }
