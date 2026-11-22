@@ -52,7 +52,7 @@ const bridgeStatus                     = require('./bridge-status.js');
 
 const LOG = '[dbp_mhd_plus]';
 // One ID7 RHMI host state per visible page. Page changes never send DME commands.
-const STATES = ['mapswitch', 'valves', 'cooling', 'connect'];
+const STATES = ['mapswitch', 'connect'];
 
 // the linked bundle is javascript/app.js: the package root is one up, the app's data folder beside it (the Store's)
 const SOURCE = typeof __dirname === 'string' ? path.join(__dirname, '..') : `/var/opt/public/oap/oap_${process.getuid()}/source`;
@@ -315,9 +315,9 @@ function render() {
     const m = T.mhd;
     const chip = m.ok === false ? [['MHD not found', 'crit']]
         : [[dmeOk === null ? 'DME not asked yet' : dmeOk ? 'DME answers' : 'DME not answering', dmeOk ? 'ok' : 'warn']];
-    // Four standalone pages share no automatically activated vehicle control.
+    // Two standalone pages; the first contains three controls. Navigation never writes to DME.
     STATES.forEach((name, i) => screens.set('dbpNav' + i, {
-        sel: i, title: ['MapSwitch', 'Valves Control', 'Max Cooling', 'MHD Connect'][i],
+        sel: i, title: ['Live Adjustments', 'MHD Connect'][i],
         sub: 'DBPerformance MHD+ · iDrive 7', chips: chip,
     }));
     slotCard('map', m, 'MAP', m.map, m.map === null ? -1 : m.map - 1);
@@ -340,7 +340,7 @@ const CHOICES = {
     coolSeg: (i) => setCooling('cool', i === 0),
 };
 const navigationPage = (name) => {
-    const index = /^dbpNav([0-3])$/.exec(name);
+    const index = /^dbpNav([0-1])$/.exec(name);
     return index ? STATES[Number(index[1])] : null;
 };
 function onChange(name, o) {
