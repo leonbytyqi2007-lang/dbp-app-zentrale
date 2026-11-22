@@ -1,6 +1,6 @@
 'use strict';
 
-const { mergeDiagnosticResponses } = require('./diagnostics');
+const { mergeDiagnosticResponses, decodeDiagnosticResponse } = require('./diagnostics');
 
 const CATEGORIES = ['stored', 'pending', 'permanent'];
 const empty = () => ({ stored: [], pending: [], permanent: [] });
@@ -23,6 +23,11 @@ function createDiagnosticSession() {
     receive(responses, timestamp = Date.now()) {
       try {
         if (!Number.isFinite(timestamp) || timestamp < 0) throw new RangeError('Invalid timestamp');
+        if (!Array.isArray(responses)) throw new TypeError('Expected diagnostic response list');
+        // An empty or partial scan must never be presented as "no faults".
+        const received = new Set(responses.map(response => decodeDiagnosticResponse(response).category));
+        const missing = CATEGORIES.filter(category => !received.has(category));
+        if (missing.length) throw new Error('Incomplete diagnostic scan: missing ' + missing.join(', '));
         const categories = mergeDiagnosticResponses(responses);
         state = { status: 'ready', categories, updatedAt: timestamp, error: null };
       } catch (error) {
