@@ -89,3 +89,14 @@ const ambientPackage = JSON.parse(fs.readFileSync(
   path.join(repoRoot, 'apps/dbp_ambient/package/package.json'), 'utf8'));
 assert(ambientPackage.files.includes('icon.png'),
   'Ambient Light must include its branded launcher icon in the packaged files');
+
+
+// Guard the actual packaged MHD+ launcher logo as well as Ambient Light's icon.
+const mhdLauncher = fs.readFileSync(path.join(root, 'package/icon.png'));
+assert.strictEqual(sha256(mhdLauncher), sha256(canonicalLogo),
+  'MHD+ launcher icon must match the canonical DBPerformance logo');
+const mhdPackage = get('package/package.json');
+assert(mhdPackage.files.includes('icon.png'),
+  'MHD+ must ship the branded launcher icon');
+assert(mhdPackage.store.description.includes('ECU flashing disabled'),
+  'packaged store metadata must not claim MHD flashing works');
