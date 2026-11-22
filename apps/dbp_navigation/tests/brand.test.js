@@ -1,0 +1,17 @@
+'use strict';
+const assert=require('assert');
+const {viewModel,THEME}=require('../brand');
+const offline=viewModel(null);
+assert.strictEqual(offline.brand,'DBPerformance');
+assert.strictEqual(offline.logoReady,false);
+assert.strictEqual(offline.connection.connected,false);
+assert.ok(offline.options.every(o=>!o.enabled&&!o.selected));
+assert.strictEqual(THEME.background,'#050607');
+const control={connectedRender:()=>true,connectedPatch:()=>true,shownOn:()=> 'cluster',canChooseShownOn:()=>true,hudDisabled:()=>true};
+const online=viewModel(control);
+assert.strictEqual(online.options.find(o=>o.id==='cluster').selected,true);
+assert.strictEqual(online.options.find(o=>o.id==='hud').enabled,false);
+assert.strictEqual(online.options.find(o=>o.id==='both').enabled,false);
+assert.strictEqual(online.options.find(o=>o.id==='off').enabled,true);
+assert.match(online.attribution,/Robert Nisipeanu/);
+console.log('PASS: DBPerformance Navigation OEM+ branding model');
