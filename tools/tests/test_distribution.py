@@ -44,6 +44,22 @@ class DistributionTests(unittest.TestCase):
     def test_valid_distribution(self):
         self.assertEqual(distribution.verify(self.root)['schema'], 1)
 
+    def test_six_app_distribution(self):
+        self.catalog['apps'].append({'id': 'dbp_service', 'installable': False, 'vehicleTested': False})
+        (self.root / 'catalog.json').write_text(json.dumps(self.catalog))
+        (self.root / 'index.html').write_text(''.join(
+            '<article data-app-id="' + a['id'] + '"></article>' for a in self.catalog['apps']))
+        self.rehash()
+        self.assertEqual(distribution.verify(self.root)['schema'], 1)
+
+    def test_empty_catalog_rejected(self):
+        self.catalog['apps'] = []
+        (self.root / 'catalog.json').write_text(json.dumps(self.catalog))
+        (self.root / 'index.html').write_text('')
+        self.rehash()
+        with self.assertRaisesRegex(ValueError, 'readiness'):
+            distribution.verify(self.root)
+
     def test_tampered_file_rejected(self):
         (self.root / 'index.html').write_text('tampered')
         with self.assertRaisesRegex(ValueError, 'checksum'):
