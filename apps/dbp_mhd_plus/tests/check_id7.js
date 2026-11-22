@@ -74,3 +74,18 @@ assert(connect.components.some(c => c.opts && c.opts.text === 'MHD CONNECTION'))
 assert(connect.components.some(c => c.opts && c.opts.text === 'ECU FLASHING'));
 assert(!connect.components.some(c => c.opts && c.opts.text === 'MHD CONNECTED'),
   'do not show an unverified MHD connection as connected');
+
+
+// Cross-app launcher branding: Ambient Light's packaged icon must remain the
+// exact canonical DBPerformance logo. This checks bytes, not just a README claim.
+const crypto = require('crypto');
+const repoRoot = path.resolve(root, '../..');
+const canonicalLogo = fs.readFileSync(path.join(repoRoot, 'design/assets/dbperformance-logo.png'));
+const ambientLauncher = fs.readFileSync(path.join(repoRoot, 'apps/dbp_ambient/package/icon.png'));
+const sha256 = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
+assert.strictEqual(sha256(ambientLauncher), sha256(canonicalLogo),
+  'Ambient Light launcher icon must match the canonical DBPerformance logo');
+const ambientPackage = JSON.parse(fs.readFileSync(
+  path.join(repoRoot, 'apps/dbp_ambient/package/package.json'), 'utf8'));
+assert(ambientPackage.files.includes('icon.png'),
+  'Ambient Light must include its branded launcher icon in the packaged files');
