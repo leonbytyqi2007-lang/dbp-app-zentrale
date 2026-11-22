@@ -7,7 +7,7 @@
     {
       "name": "mapswitch",
       "kind": "gpu",
-      "title": "Live Adjustments",
+      "title": "Live-Anpassungen",
       "entry": true,
       "bg": "#050607",
       "bgArea": "app",
@@ -23,7 +23,7 @@
           "opts": {
             "app": "DBPerformance",
             "icon": "engineGear",
-            "tabs": "Live Adjustments, MHD Connect",
+            "tabs": "Live-Anpassungen, MHD Connect",
             "sel": 0,
             "chips": [
               [
@@ -31,7 +31,7 @@
                 "warn"
               ]
             ],
-            "title": "Live Adjustments",
+            "title": "Live-Anpassungen",
             "sub": "DBPerformance MHD+ · iDrive 7",
             "back": false,
             "credit": "MHD Live Adjustments based on IterioDev (MIT)",
@@ -60,7 +60,7 @@
           "w": 900,
           "h": 31,
           "opts": {
-            "text": "MAPSWITCH",
+            "text": "MAP-WECHSEL",
             "size": 24,
             "font": "bold",
             "spacing": 2,
@@ -95,7 +95,7 @@
           "w": 900,
           "h": 31,
           "opts": {
-            "text": "Not read / not requested yet",
+            "text": "Noch nicht ausgelesen oder angefragt",
             "size": 24,
             "font": "label",
             "align": "left",
@@ -112,7 +112,7 @@
           "w": 900,
           "h": 62,
           "opts": {
-            "text": "The engine light may flash while the map changes, that is normal",
+            "text": "Beim Map-Wechsel kann die Motorkontrollleuchte blinken.",
             "size": 24,
             "font": "label",
             "align": "left",
@@ -156,7 +156,7 @@
           "w": 880,
           "h": 31,
           "opts": {
-            "text": "VALVE CONTROL",
+            "text": "KLAPPENSTEUERUNG",
             "size": 24,
             "font": "bold",
             "spacing": 2,
@@ -191,7 +191,7 @@
           "w": 880,
           "h": 31,
           "opts": {
-            "text": "Not read / not requested yet",
+            "text": "Noch nicht ausgelesen oder angefragt",
             "size": 24,
             "font": "label",
             "align": "left",
@@ -235,7 +235,7 @@
           "w": 880,
           "h": 31,
           "opts": {
-            "text": "MAX COOLING",
+            "text": "MAXIMALE KÜHLUNG",
             "size": 24,
             "font": "bold",
             "spacing": 2,
@@ -270,7 +270,7 @@
           "w": 880,
           "h": 31,
           "opts": {
-            "text": "Not read / not requested yet",
+            "text": "Noch nicht ausgelesen oder angefragt",
             "size": 24,
             "font": "label",
             "align": "left",
@@ -287,7 +287,7 @@
           "w": 880,
           "h": 62,
           "opts": {
-            "text": "Fans and pump at full, engine above 500 rpm",
+            "text": "Lüfter und Pumpe auf Maximum, Motor über 500 U/min",
             "size": 24,
             "font": "label",
             "align": "left",
@@ -330,7 +330,7 @@
           "opts": {
             "app": "DBPerformance",
             "icon": "engineGear",
-            "tabs": "Live Adjustments, MHD Connect",
+            "tabs": "Live-Anpassungen, MHD Connect",
             "sel": 1,
             "chips": [
               [
@@ -354,7 +354,7 @@
           "w": 870,
           "h": 42,
           "opts": {
-            "text": "NOAHBG BRIDGE",
+            "text": "NOAHBG-BRIDGE",
             "size": 25,
             "font": "bold",
             "color": "#8b9099",
@@ -370,7 +370,7 @@
           "w": 870,
           "h": 100,
           "opts": {
-            "text": "UNAVAILABLE",
+            "text": "NICHT VERFÜGBAR",
             "size": 57,
             "font": "bold",
             "color": "#69C9F0",
@@ -386,7 +386,7 @@
           "w": 870,
           "h": 75,
           "opts": {
-            "text": "BM3-only service · checking local bridge status",
+            "text": "Nur BM3 unterstützt · lokaler Bridge-Status wird geprüft",
             "size": 24,
             "font": "label",
             "color": "#8b9099",
@@ -402,7 +402,7 @@
           "w": 870,
           "h": 42,
           "opts": {
-            "text": "MHD CONNECTION",
+            "text": "MHD-VERBINDUNG",
             "size": 25,
             "font": "bold",
             "color": "#8b9099",
@@ -418,7 +418,7 @@
           "w": 870,
           "h": 100,
           "opts": {
-            "text": "UNVERIFIED",
+            "text": "NICHT BESTÄTIGT",
             "size": 57,
             "font": "bold",
             "color": "#E0A849",
@@ -434,7 +434,7 @@
           "w": 870,
           "h": 75,
           "opts": {
-            "text": "MHD transport not verified · no connection claimed",
+            "text": "MHD-Übertragung nicht bestätigt · keine Verbindung nachgewiesen",
             "size": 24,
             "font": "label",
             "color": "#8b9099",
@@ -450,7 +450,7 @@
           "w": 870,
           "h": 42,
           "opts": {
-            "text": "ECU FLASHING",
+            "text": "STEUERGERÄT-FLASHEN",
             "size": 25,
             "font": "bold",
             "color": "#8b9099",
@@ -466,7 +466,7 @@
           "w": 870,
           "h": 100,
           "opts": {
-            "text": "DISABLED",
+            "text": "DEAKTIVIERT",
             "size": 57,
             "font": "bold",
             "color": "#E33136",
@@ -482,7 +482,7 @@
           "w": 870,
           "h": 75,
           "opts": {
-            "text": "Disabled · no programming requests sent",
+            "text": "Deaktiviert · keine Programmierbefehle gesendet",
             "size": 24,
             "font": "label",
             "color": "#8b9099",
