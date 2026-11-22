@@ -179,7 +179,16 @@ function poll() {
     if (!diag || polling || busy) return Promise.resolve();
     polling = true;
     return Promise.all([readRpm(), readFlap()])
-        .then((r) => { dmeOk = r[0] || r[1]; }, (e) => log('poll failed:', e))
+        .then((r) => {
+            dmeOk = !!(r[0] || r[1]);
+            if (!dmeOk) { rpm = null; rpmAt = 0; flapPct = null; }
+        }, (e) => {
+            dmeOk = false;
+            rpm = null;
+            rpmAt = 0;
+            flapPct = null;
+            log('poll failed:', e);
+        })
         .then(() => { polling = false; if (override && Date.now() > overrideUntil) override = null; render(); });
 }
 
