@@ -1,9 +1,8 @@
-
 name: DBPerformance App Check
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'develop/**']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -24,7 +23,45 @@ jobs:
 
       - name: Check repository configuration
         run: |
-          node -e "const fs=require('fs'); const repo=JSON.parse(fs.readFileSync('mgu-repo.json','utf8')); for(const app of repo.components){const dir=app.path; const config=JSON.parse(fs.readFileSync(dir+'/mgu-app.json','utf8')); const pkg=JSON.parse(fs.readFileSync(dir+'/'+config.tree+'/package.json','utf8')); if(config.id!==app.id || pkg.name!==app.id) throw Error('App ID mismatch: '+app.id); for(const mod of config.modules){if(!fs.existsSync(dir+'/'+config.tree+'/'+mod)) throw Error('Missing module: '+mod);} console.log('OK:',app.id);}"
+          node <<'NODE'
+          const fs = require('fs');
+          const path = require('path');
+          const repo = JSON.parse(fs.readFileSync('mgu-repo.json', 'utf8'));
+          if (!Array.isArray(repo.components)) throw Error('Missing components array');
+          const seen = new Set();
+          for (const app of repo.components) {
+            if (seen.has(app.id)) throw Error('Duplicate app ID: ' + app.id);
+            seen.add(app.id);
+            if (app.kind !== 'app') continue;
+            const dir = app.path;
+            if (!dir.startsWith('apps/') || dir.includes('..') || !fs.existsSync(dir)) {
+              throw Error('Invalid or missing app directory: ' + dir);
+            }
+            const configPath = path.join(dir, 'mgu-app.json');
+            if (!fs.existsSync(configPath)) {
+              // Prototypes are catalogued but do not yet have an installable source tree.
+              if (!fs.existsSync(path.join(dir, 'app.json'))) {
+                throw Error('Missing mgu-app.json or prototype app.json: ' + app.id);
+              }
+              const prototype = JSON.parse(fs.readFileSync(path.join(dir, 'app.json'), 'utf8'));
+              if (prototype.id !== app.id) throw Error('Prototype ID mismatch: ' + app.id);
+              console.log('PROTOTYPE (not buildable):', app.id);
+              continue;
+            }
+            const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+            if (config.id !== app.id) throw Error('App ID mismatch: ' + app.id);
+            if (!config.tree || !Array.isArray(config.modules)) throw Error('Invalid app config: ' + app.id);
+            const pkgPath = path.join(dir, config.tree, 'package.json');
+            const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+            if (pkg.name !== app.id) throw Error('Package ID mismatch: ' + app.id);
+            for (const mod of config.modules) {
+              if (!fs.existsSync(path.join(dir, config.tree, mod))) {
+                throw Error('Missing module in ' + app.id + ': ' + mod);
+              }
+            }
+            console.log('SOURCE OK:', app.id);
+          }
+          NODE
 
       - name: Check JavaScript syntax
         run: |
