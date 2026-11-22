@@ -18,6 +18,16 @@ function sameSubnet(local,remote,mask) {
   }
   return a.every(function(n,i){return (n&m[i])===(b[i]&m[i]);});
 }
+function usablePeer(local,remote,mask) {
+  if(!sameSubnet(local,remote,mask)||local===remote) return false;
+  const a=ipv4(local),b=ipv4(remote),m=ipv4(mask);
+  // Do not treat the network or directed broadcast address as a gateway.
+  const hostBits=b.map(function(n,i){return n & (~m[i]&255);});
+  const hostMask=m.map(function(n){return ~n&255;});
+  if(hostBits.every(function(n){return n===0;})) return false;
+  if(hostBits.every(function(n,i){return n===hostMask[i];})) return false;
+  return true;
+}
 function validIdentification(data) {
   if(!Buffer.isBuffer(data)||data.length<6||data.readUInt16BE(4)!==0x11||
     data.readUInt32BE(0)!==data.length-6) return false;
@@ -38,7 +48,7 @@ function evaluate(options) {
   replies.forEach(function(reply){
     if(!reply||reply.sourcePort!==6811||!validIdentification(reply.data)) return;
     try {
-      if(reply.sourceAddress!==local&&sameSubnet(local,reply.sourceAddress,mask) &&
+      if(usablePeer(local,reply.sourceAddress,mask) &&
         accepted.indexOf(reply.sourceAddress)<0) accepted.push(reply.sourceAddress);
     } catch(e) {return;}
   });
@@ -49,4 +59,4 @@ function evaluate(options) {
     flashingAvailable:false});
 }
 module.exports={evaluateDiscovery:evaluate,validIdentification:validIdentification,
-  sameSubnet:sameSubnet};
+  sameSubnet:sameSubnet,usablePeer:usablePeer};
