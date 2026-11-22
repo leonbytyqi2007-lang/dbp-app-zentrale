@@ -13,6 +13,9 @@ const MAX_BYTES = 16384;
 function clean(value, size) {
     return typeof value === 'string' ? value.replace(/[^a-zA-Z0-9_. -]/g, '').slice(0, size || 60) : '';
 }
+function isServing(state) {
+    return state === 'running' || state === 'listening_unverified';
+}
 function checkStatus(value) {
     if (!value || typeof value !== 'object' || Array.isArray(value) || typeof value.version !== 'string' ||
         typeof value.state !== 'string' || typeof value.enabled !== 'boolean')
@@ -25,8 +28,8 @@ function checkStatus(value) {
         version: clean(value.version, 16),
         state: clean(value.state, 48),
         enabled: value.enabled,
-        hotspotReady: typeof value.address === 'string' && value.address.trim().length > 0 && value.enabled && value.state === 'running',
-        clientConnected: value.clientConnected === true && value.enabled && value.state === 'running',
+        hotspotReady: typeof value.address === 'string' && value.address.trim().length > 0 && value.enabled && isServing(value.state),
+        clientConnected: value.clientConnected === true && value.enabled && isServing(value.state),
         // Source release 1.0.0 supports BM3 read protocol only; never label as MHD.
         mhdCompatible: false,
         canFlash: false
