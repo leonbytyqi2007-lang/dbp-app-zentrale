@@ -15,13 +15,14 @@ function view(units,selectedAddress,page) {
   const visible = chosen ? chosen.faults.slice(currentPage * 4, (currentPage + 1) * 4) : [];
   const position = chosen ? data.units.indexOf(chosen) + 1 : 0;
   const connected=data.units.length>0;
+  const obdOnly = connected && data.units.every(u => u.address === 'OBD');
   const result={
     ecuCountValue:{text:connected?String(data.unitCount):'--'},
     faultCountValue:{text:connected?String(data.faultCount):'--'},
-    overviewHint:{text:connected?'Decoded diagnostic results · read-only':'Waiting for a verified diagnostic connection. No ECU requests are sent.'},
+    overviewHint:{text:connected?(obdOnly?'OBD-II emissions diagnostics only · not a full BMW ECU scan':'Decoded diagnostic results · read-only'):'Waiting for a verified diagnostic connection. No ECU requests are sent.'},
     ecuTitle:{text:chosen?safeText(chosen.name,65):'NO CONTROL UNIT SELECTED'},
     ecuStatus:{text:chosen?'Address '+safeText(chosen.address,16)+' · '+faultTotal+' fault(s) · ECU '+position+'/'+data.unitCount+' · Page '+(currentPage+1)+'/'+pages:'Diagnostic connection not established'},
-    dtcPlaceholder:{text:chosen?(faultTotal?visible.map(f=>safeText(f.code,12)+'  '+safeText(f.status,12)).join('   |   '):'No stored fault codes in selected result'):'--   No scan results available'}
+    dtcPlaceholder:{text:chosen?(faultTotal?visible.map(f=>safeText(f.code,12)+'  '+safeText(f.status,12)).join('   |   '):(chosen.address === 'OBD' ? 'No stored, pending or permanent OBD-II codes reported' : 'No stored fault codes in selected result')):'--   No scan results available'}
   };
   return result;
 }
