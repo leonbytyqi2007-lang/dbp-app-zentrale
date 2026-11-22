@@ -4,8 +4,8 @@
  * This is NOT a deployable OAP runner: the caller must provide an authorized
  * BMW SDK host and renderer client, and verified packet transport.
  */
-const fs = require('node:fs');
-const path = require('node:path');
+const fs = require('fs');
+const path = require('path');
 const APPS = Object.freeze({
   dbp_seats: {state:'seats'},
   dbp_drive_recorder: {state:'recorder'}
