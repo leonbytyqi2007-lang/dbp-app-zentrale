@@ -22,6 +22,14 @@ screen.emit('change','ecuNext',{sel:0});
 assert.strictEqual(values.ecuTitle.text,'Transmission');
 assert.strictEqual(host.state().ecuIndex,1);
 assert.strictEqual(values.ecuNext.sel,-1);
+const snapshot=host.state();
+assert.throws(()=>host.acceptReplies([{kind:'OBD_03',reply:[-1]}]));
+assert.deepStrictEqual(host.state(),snapshot,'Invalid batch must not replace valid results');
+host.acceptReplies([{kind:'OBD_03',reply:[0x43,0x01,0x33]}]);
+assert.strictEqual(values.ecuTitle.text,'Engine / emissions (OBD-II)');
+host.disconnect();
+assert.strictEqual(values.ecuCountValue.text,'--');
+assert.strictEqual(host.state().ecuCount,0);
 Promise.all([screen.nav.open('details'),screen.nav.close('details')]).then(()=>{
  assert(calls.includes('open:details') && calls.includes('close:details'));
  return assert.rejects(screen.nav.open('clearFaults'));

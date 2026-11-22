@@ -7,7 +7,7 @@ Target: BMW iDrive 7, OEM+ black/silver with subtle BMW M accents.
 - Offline tests (`tests/dtc.test.js`).
 - No diagnostic-clear requests and no ECU writes.
 
-## Offline integration progress\n- Renderer navigation and guarded RHMI host adapter (mock-tested only).\n- Strict intake for supplied UDS 0x19/0x02 and OBD-II Mode 03 responses; rejects unknown commands and malformed byte payloads.\n- No diagnostic requests are initiated; results must be provided by a separate verified read-only transport.\n\n## Not implemented yet
+## Offline integration progress\n- Renderer navigation and guarded RHMI host adapter (mock-tested only).\n- Strict intake for supplied UDS 0x19/0x02 and OBD-II Mode 03 responses; rejects unknown commands and malformed byte payloads.\n- No diagnostic requests are initiated; results must be provided by a separate verified read-only transport.\n- Atomic reply batches: invalid input cannot overwrite a valid snapshot; disconnect explicitly clears stale ECU results.\n\n## Not implemented yet
 - MGU Store source package (`mgu-app.json`, complete package tree and actual OnlineApp bootstrap).
 - TASU/diagnostic transport for actual vehicle DTC reads.
 - Per-control-unit BMW fault scanning and fault descriptions.

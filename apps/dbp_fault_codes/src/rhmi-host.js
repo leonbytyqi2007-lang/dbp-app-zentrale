@@ -36,9 +36,12 @@ function attachHost(screenApp, rhmiApp, hosts) {
   // Startup intentionally shows no fabricated faults; a verified source must
   // explicitly call updateResults with decoded ECU data.
   controller.updateResults([]);
+  // Explicitly discard stale diagnostics when the source disconnects or a session ends.
+  // A rejected batch leaves the last valid snapshot untouched (atomic decode).
   return Object.freeze({
     updateResults: units => controller.updateResults(units),
     acceptReplies: reports => controller.updateResults(decodeReports(reports)),
+    disconnect: () => controller.updateResults([]),
     state: () => controller.state(),
     states: STATES
   });
