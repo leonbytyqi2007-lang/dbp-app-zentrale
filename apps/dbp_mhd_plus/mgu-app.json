@@ -10,7 +10,8 @@
     "src/tasu-guard.js",
     "src/online-host.js",
     "src/bridge-status.js",
-    "src/flash-workflow.js"
+    "src/flash-workflow.js",
+    "src/map-catalog.js"
   ],
   "sdk": [
     "oap-sdk/src/core/OnlineApp.js",
