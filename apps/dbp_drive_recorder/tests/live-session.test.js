@@ -1,0 +1,20 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {createRecorderSession} = require('../src/live-session');
+test('recorder metadata is discarded on disconnect or timeout', () => {
+  let now = 10000;
+  const session = createRecorderSession({maxAgeMs:1000,clock:()=>now});
+  const packet = {sequence:1,receivedAt:now,status:'idle',clips:[{id:'a',createdAt:9000,durationSeconds:30}]};
+  assert.equal(session.accept(packet),false);
+  session.connect();
+  assert.equal(session.accept(packet),true);
+  assert.equal(session.snapshot().clips.length,1);
+  assert.equal(session.accept(packet),false);
+  now += 1001;
+  assert.equal(session.snapshot().status,'unavailable');
+  session.disconnect();
+  assert.equal(session.snapshot().clips.length,0);
+  session.connect();
+  assert.equal(session.accept({...packet,receivedAt:now+1}),false);
+});
