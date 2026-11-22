@@ -95,6 +95,9 @@ jobs:
       - name: Validate Seats and Drive Recorder ID7 screen layouts
         run: python3 -m unittest discover -s tools/tests -p test_id7_prototype_screens.py -v
 
+      - name: Validate prototype RHMI host state contracts
+        run: python3 -m unittest discover -s tools/tests -p test_id7_host_contracts.py -v
+
       - name: Archive MHD+ source (NOT installable)
         run: |
           mkdir -p dist
