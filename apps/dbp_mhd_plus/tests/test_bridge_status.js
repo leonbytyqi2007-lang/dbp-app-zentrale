@@ -16,7 +16,8 @@ const server = http.createServer((req, res) => {
     if (mode === 'tooLarge') { res.end('x'.repeat(20000)); return; }
     res.setHeader('Content-Type', 'application/json');
     res.end(JSON.stringify({ version: '1.0.0', state: 'listening_unverified', enabled: true,
-        address: '192.0.2.2:6801', clientConnected: mode === 'connected' }));
+        address: '192.0.2.2:6801', clientConnected: mode === 'connected' || mode === 'spoofedMhd',
+        mhdCompatible: mode === 'spoofedMhd', canFlash: mode === 'spoofedMhd' }));
 });
 (async () => {
     try {
@@ -29,6 +30,12 @@ const server = http.createServer((req, res) => {
         mode = 'connected'; st = await bridge.readStatus({socketPath:socket});
         assert.strictEqual(st.clientConnected, true);
         assert.strictEqual(st.mhdCompatible, false);
+        // A service status (or unknown future fields) must never grant ECU flashing.
+        mode = 'spoofedMhd'; st = await bridge.readStatus({socketPath:socket});
+        assert.strictEqual(st.clientConnected, true);
+        assert.strictEqual(st.mhdCompatible, false);
+        assert.strictEqual(st.canFlash, false);
+        assert.strictEqual(st.installed, true);
         for (const m of ['httpError', 'badJson', 'tooLarge']) {
             mode = m;
             await assert.rejects(bridge.readStatus({socketPath:socket}));
