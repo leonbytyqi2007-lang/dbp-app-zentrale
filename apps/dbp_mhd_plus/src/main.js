@@ -49,6 +49,7 @@ const { createGuard }                  = require('./tasu-guard.js');
 const { createHost }                   = require('./online-host.js');
 const flap                             = require('./flap.js');
 const bridgeStatus                     = require('./bridge-status.js');
+const flashWorkflow = require('./flash-workflow.js').createFlashWorkflow();
 
 const LOG = '[dbp_mhd_plus]';
 // One ID7 RHMI host state per visible page. Page changes never send DME commands.
@@ -329,6 +330,14 @@ function render() {
     screens.set('bridge0Sub', { text: bridge.installed ? ('Noahbg v' + bridge.version + ' / ' + bridge.state + (bridge.hotspotReady ? ' / Hotspot active' : ' / Hotspot inactive')) : 'Noahbg OBD Bridge not installed or status socket inaccessible', color: DIM });
     screens.set('bridge1Value', { text: bridge.installed && bridge.clientConnected ? 'CLIENT ONLINE' : 'MHD UNVERIFIED', color: AMBER });
     screens.set('bridge1Sub', { text: 'Bridge v1.0.0 is BM3-only; client connection does not prove MHD', color: DIM });
+    const flash = flashWorkflow.snapshot();
+    screens.set('flashHeading', { text: 'FLASHING-WORKFLOW · ' + flash.status, color: CRIT });
+    screens.set('flashSteps', { text: '1 ECU: ' + (flash.ecu ? flash.ecu.id : 'FEHLT') +
+        '    2 MAP: ' + (flash.map ? flash.map.id : 'FEHLT') +
+        '    3 CHECK: ' + (flash.checks ? 'ERFASST' : 'OFFEN') +
+        '    4 FLASH: GESPERRT', color: DIM });
+    screens.set('flashSafety', { text: 'STATUS: GESPERRT · ' + flash.blockers.join(' · '), color: CRIT });
+    screens.set('flashHint', { text: 'Nur Anzeige. ECU-Erkennung, Map-Auswahl und Flashen erfordern eine autorisierte MHD-Schnittstelle.', color: DIM });
     screens.set('bridge2Value', { text: 'FLASH DISABLED', color: CRIT });
     screens.set('bridge2Sub', { text: 'Read-only status integration. No programming requests.', color: DIM });
 }
