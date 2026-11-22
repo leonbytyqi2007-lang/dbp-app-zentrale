@@ -41,3 +41,37 @@ test('rejects concurrent scans and times out an unresponsive transport', async (
   assert.match(result.error, /timed out/);
   resolve(frame(0x03, [0, 0]));
 });
+
+test('reports accurate progress without allowing UI callbacks to break the scan', async () => {
+  const events = [];
+  const scan = createFaultScan({
+    request: async ({ service }) => frame(service, [0, 0]),
+    onProgress: progress => { events.push(progress); if (progress.current === 'pending') throw new Error('UI failure'); }
+  });
+  assert.deepEqual(scan.getProgress(), { status: 'idle', completed: [], current: null });
+  const result = await scan.run();
+  assert.equal(result.status, 'ready');
+  assert.deepEqual(scan.getProgress(), { status: 'ready', completed: ['stored', 'pending', 'permanent'], current: null });
+  assert(events.some(progress => progress.current === 'pending'));
+  const snapshot = scan.getProgress();
+  snapshot.completed.push('fake');
+  assert.equal(scan.getProgress().completed.length, 3);
+  scan.reset();
+  assert.equal(scan.getProgress().status, 'idle');
+});
+
+test('cannot reset an active scan or falsely mark an incomplete scan complete', async () => {
+  let release;
+  const scan = createFaultScan({
+    request: () => new Promise(resolve => { release = resolve; }),
+    timeoutMs: 1000
+  });
+  const pending = scan.run();
+  assert.throws(() => scan.reset(), /Cannot reset/);
+  await new Promise(resolve => setImmediate(resolve));
+  release(null);
+  const result = await pending;
+  assert.equal(result.status, 'error');
+  assert.equal(scan.getProgress().status, 'error');
+  assert.deepEqual(scan.getProgress().completed, []);
+});
