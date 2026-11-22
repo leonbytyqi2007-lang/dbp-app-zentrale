@@ -268,7 +268,7 @@
           "w": 1700,
           "h": 28,
           "opts": {
-            "text": "Developed by IterioDev and RobertNisipeanu",
+            "text": "DBPerformance · Based on IterioDev and RobertNisipeanu",
             "size": 22,
             "color": "#6b7280",
             "font": "label",
@@ -534,7 +534,7 @@
             "w": 548,
             "h": 28,
             "opts": {
-              "text": "Developed by IterioDev and RobertNisipeanu",
+              "text": "DBPerformance · Based on IterioDev and RobertNisipeanu",
               "size": 20,
               "color": "#6b7280",
               "font": "label",
@@ -580,7 +580,7 @@
           "w": 2500,
           "h": 700,
           "opts": {
-            "text": "RPM 5200 RPM | gear 3 | boost 1.12 bar | 455 Nm | 312 hp | 87 km/h\ngear sources: ddsGear 22 ddsGearOld - ptGear - ptPos - viGear G3 viStage D gearMode - obd - est k=31.2\nFES: torque 2275 torquePct 64 powerPct 61 maxTorque - maxPower - sportBoost 112 sportBoostMax 150 | boost x0.01 1.12 bar\nengine: timing 12.5 ° | HPFP 180.0 bar | LPFP 5.2 bar | MAP 0x87 214.0 kPa\nmisfires (service 06): 6 cylinders counts 0,0,0,2,0,0\nbus: rpm 20800 ddsRpm 5200 speed 5568 latAcc 35585 lonAcc 30985 pedal 182 coolant 140 oil 152 outside 116\nOBD: throttleRel 64.0 pedalRel 71.0 iat 34.0 map 214.0 baro 101.0 | multi on\nOBD supported: DME 04 05 0B 0C 0D 0F 11 45 49 4A 87 | EGS A4\nchanges/s: rpm 19.8, speed 9.9, lat 9.8 | screen update 4 ms\nCDS ok | CDS2 ok | Vehicle2 ok | FES ok | DDS2 ok | TASU ok",
+            "text": "Waiting for vehicle readings. Values appear when the vehicle data sources respond.",
             "size": 26,
             "font": "label",
             "align": "left",
@@ -597,7 +597,7 @@
           "w": 1700,
           "h": 28,
           "opts": {
-            "text": "Developed by IterioDev and RobertNisipeanu",
+            "text": "DBPerformance · Based on IterioDev and RobertNisipeanu",
             "size": 22,
             "color": "#6b7280",
             "font": "label",
@@ -634,7 +634,7 @@
             "w": 1596,
             "h": 572,
             "opts": {
-              "text": "RPM 5200 RPM | gear 3 | boost 1.12 bar | 455 Nm | 312 hp | 87 km/h\ngear sources: ddsGear 22 ddsGearOld - ptGear - ptPos - viGear G3 viStage D gearMode - obd - est k=31.2\nFES: torque 2275 torquePct 64 powerPct 61 maxTorque - maxPower - sportBoost 112 sportBoostMax 150 | boost x0.01 1.12 bar\nengine: timing 12.5 ° | HPFP 180.0 bar | LPFP 5.2 bar | MAP 0x87 214.0 kPa\nmisfires (service 06): 6 cylinders counts 0,0,0,2,0,0\nbus: rpm 20800 ddsRpm 5200 speed 5568 latAcc 35585 lonAcc 30985 pedal 182 coolant 140 oil 152 outside 116\nOBD: throttleRel 64.0 pedalRel 71.0 iat 34.0 map 214.0 baro 101.0 | multi on\nOBD supported: DME 04 05 0B 0C 0D 0F 11 45 49 4A 87 | EGS A4\nchanges/s: rpm 19.8, speed 9.9, lat 9.8 | screen update 4 ms\nCDS ok | CDS2 ok | Vehicle2 ok | FES ok | DDS2 ok | TASU ok",
+              "text": "Waiting for vehicle readings. Values appear when the vehicle data sources respond.",
               "size": 22,
               "font": "label",
               "align": "left",
@@ -651,7 +651,7 @@
             "w": 700,
             "h": 28,
             "opts": {
-              "text": "Developed by IterioDev and RobertNisipeanu",
+              "text": "DBPerformance · Based on IterioDev and RobertNisipeanu",
               "size": 20,
               "color": "#6b7280",
               "font": "label",
@@ -962,7 +962,7 @@
           "w": 1700,
           "h": 28,
           "opts": {
-            "text": "Developed by IterioDev and RobertNisipeanu",
+            "text": "DBPerformance · Based on IterioDev and RobertNisipeanu",
             "size": 22,
             "color": "#6b7280",
             "font": "label",
@@ -1264,7 +1264,7 @@
             "w": 700,
             "h": 28,
             "opts": {
-              "text": "Developed by IterioDev and RobertNisipeanu",
+              "text": "DBPerformance · Based on IterioDev and RobertNisipeanu",
               "size": 20,
               "color": "#6b7280",
               "font": "label",
