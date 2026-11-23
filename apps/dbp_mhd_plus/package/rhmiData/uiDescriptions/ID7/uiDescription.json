@@ -46,6 +46,24 @@
           ]
         }
       }
+    },
+    "9000": {
+      "type": "state",
+      "name": "xhp",
+      "components": {
+        "9220": {
+          "type": "title",
+          "name": "colourTitle",
+          "rows": [
+            {
+              "Text": {
+                "value": "SID_0",
+                "type": "StringId"
+              }
+            }
+          ]
+        }
+      }
     }
   }
 }
