@@ -8,6 +8,11 @@ assert.strictEqual(fs.readFileSync(path.join(root,'src/enet-gateway-discovery-cl
   fs.readFileSync(path.join(root,'package/src/enet-gateway-discovery-client.js'),'utf8'));
 const client=require('../src/enet-gateway-discovery-client');
 async function run(){
+  assert.strictEqual(client.broadcastAddress('192.168.8.5','255.255.255.0'),'192.168.8.255');
+  assert.strictEqual(client.broadcastAddress('10.12.4.2','255.255.252.0'),'10.12.7.255');
+  assert.throws(function(){client.broadcastAddress('192.168.8.5','255.0.255.0');},/non-contiguous/);
+  await assert.rejects(client.discoverGateway({explicitConsent:true,
+    localAddress:'127.0.0.1',netmask:'255.0.0.0'}),/private hotspot/);
   const base={explicitConsent:true,localAddress:'127.0.0.1',
     targetAddress:'127.0.0.2',netmask:'255.0.0.0',timeoutMs:120};
   await assert.rejects(client.discoverGateway(Object.assign({},base,{explicitConsent:false})),/consent/);
