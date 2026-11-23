@@ -33,7 +33,7 @@ function createObserver(options){
  let lastDiscoveryProbeAt=null,lastTcpConnectAt=null,discoveryThenTcp=0;
  // Transient in-memory peer matching only; never expose or persist addresses.
  let probePeer=null;
- let unmatchedTcpConnections=0;
+ let unmatchedTcpConnections=0,correlatedDiagnosticSessions=0;
  const DISCOVERY_WINDOW_MS=5000;
  function observed(bytes){
   const now=Date.now();
@@ -52,6 +52,7 @@ function createObserver(options){
   controlFrames:controlFrames,lastDiscoveryProbeAt:lastDiscoveryProbeAt,
   lastTcpConnectAt:lastTcpConnectAt,discoveryThenTcp:discoveryThenTcp,
   unmatchedTcpConnections:unmatchedTcpConnections,
+  correlatedDiagnosticSessions:correlatedDiagnosticSessions,
   discoveryResponding:false,ecuConnected:false,mhdCompatible:false,flashingAvailable:false});}
  function close(){
   started=false;
@@ -81,10 +82,11 @@ function createObserver(options){
      if(client){rejectedClients++;socket.destroy();return;}
      client=socket;connections++;
      lastTcpConnectAt=Date.now();
+     let correlated=false,diagnosticCounted=false;
      if(lastDiscoveryProbeAt!==null && lastTcpConnectAt>=lastDiscoveryProbeAt &&
        lastTcpConnectAt-lastDiscoveryProbeAt<=DISCOVERY_WINDOW_MS &&
        socket.remoteAddress===probePeer){
-      discoveryThenTcp++;lastDiscoveryProbeAt=null;probePeer=null;
+      discoveryThenTcp++;correlated=true;lastDiscoveryProbeAt=null;probePeer=null;
      } else {unmatchedTcpConnections++;}
      const decoder=createDecoder();
      let sessionBytes=0;
@@ -98,7 +100,12 @@ function createObserver(options){
        const decoded=decoder.push(chunk);
        frames+=decoded.length;
        for(const frame of decoded){
-        if(frame.kind==='diagnostic_request') diagnosticRequests++;
+        if(frame.kind==='diagnostic_request'){
+         diagnosticRequests++;
+         if(correlated && !diagnosticCounted){
+          correlatedDiagnosticSessions++;diagnosticCounted=true;
+         }
+        }
         else if(frame.kind==='transfer_acknowledgement') transferAcks++;
         else controlFrames++;
        }

@@ -68,6 +68,7 @@ async function run(){
  assert.strictEqual(result.udpProbes,1);
  assert.strictEqual(result.tcpConnections,3);
  assert.strictEqual(result.discoveryThenTcp,1);
+ assert.strictEqual(result.correlatedDiagnosticSessions,1);
  assert.strictEqual(result.unmatchedTcpConnections,2);
  assert.strictEqual(Object.hasOwn(result,'probePeer'),false);
  assert.strictEqual(Object.hasOwn(result,'clientAddress'),false);
@@ -113,6 +114,7 @@ async function run(){
  assert.strictEqual(idleObserver.status().flashingAvailable,false);
  assert.strictEqual(idleObserver.status().diagnosticRequests,0);
  assert.strictEqual(idleObserver.status().discoveryThenTcp,0);
+ assert.strictEqual(idleObserver.status().correlatedDiagnosticSessions,0);
  assert.strictEqual(idleObserver.status().unmatchedTcpConnections,1);
  } finally { idleObserver.stop(); }
  console.log('PASS: passive phone-side ENET observation counts real UDP/TCP traffic without replies');
