@@ -60,6 +60,29 @@ assert.strictEqual(mod.validIdentification(padded),false);
 assert.strictEqual(mod.evaluateDiscovery(Object.assign({},base,{replies:[{
   sourceAddress:'192.168.8.1',sourcePort:6811,data:padded
 }]})).discoveryEvidenceValid,false);
+// Multiple BMWVIN markers in one frame must agree; conflicting or malformed
+// identification evidence must never be accepted as a verified gateway.
+function framed(body) {
+  const payload=Buffer.from(body,'ascii');
+  const data=Buffer.alloc(6+payload.length);
+  data.writeUInt32BE(payload.length,0);
+  data.writeUInt16BE(0x11,4);
+  payload.copy(data,6);
+  return data;
+}
+const sameVinTwice=framed('BMWVINWBS12345678901234BMWVINWBS12345678901234');
+assert.strictEqual(mod.validIdentification(sameVinTwice),true);
+const conflictingFrame=framed('BMWVINWBS12345678901234BMWVINWBA12345678901234');
+assert.strictEqual(mod.validIdentification(conflictingFrame),false);
+const truncatedSecondMarker=framed('BMWVINWBS12345678901234BMWVINWBA');
+assert.strictEqual(mod.validIdentification(truncatedSecondMarker),false);
+for(const data of [conflictingFrame,truncatedSecondMarker]) {
+  const result=mod.evaluateDiscovery(Object.assign({},base,{replies:[
+    {sourceAddress:'192.168.8.1',sourcePort:6811,data}
+  ]}));
+  assert.strictEqual(result.discoveryEvidenceValid,false);
+  assert.strictEqual(result.flashingAvailable,false);
+}
 const invalid=reply('192.168.8.1','INVALIDVIN1234567');
 assert.strictEqual(mod.validIdentification(invalid.data),false);
 const rejected=mod.evaluateDiscovery(Object.assign({},base,{replies:[

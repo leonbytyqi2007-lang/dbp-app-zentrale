@@ -28,14 +28,24 @@ function usablePeer(local,remote,mask) {
   if(hostBits.every(function(n,i){return n===hostMask[i];})) return false;
   return true;
 }
-function validIdentification(data) {
-  if(!Buffer.isBuffer(data)||data.length<6||data.length>4096||data.readUInt16BE(4)!==0x11||
-    data.readUInt32BE(0)!==data.length-6) return false;
+function identificationVin(data) {
+  if(!Buffer.isBuffer(data)||data.length<6||data.length>4096||
+    data.readUInt16BE(4)!==0x11||data.readUInt32BE(0)!==data.length-6) return null;
   const payload=data.slice(6);
-  const offset=payload.indexOf(Buffer.from('BMWVIN','ascii'));
-  if(offset<0||payload.length<offset+23) return false;
-  const vin=payload.slice(offset+6,offset+23).toString('ascii');
-  return /^[A-HJ-NPR-Z0-9]{17}$/.test(vin);
+  const marker=Buffer.from('BMWVIN','ascii');
+  let offset=0,found=null;
+  while((offset=payload.indexOf(marker,offset))!==-1) {
+    if(payload.length<offset+23) return null;
+    const vin=payload.slice(offset+6,offset+23).toString('ascii');
+    if(!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)) return null;
+    if(found!==null&&found!==vin) return null;
+    found=vin;
+    offset+=23;
+  }
+  return found;
+}
+function validIdentification(data) {
+  return identificationVin(data)!==null;
 }
 function evaluate(options) {
   options=options||{};
@@ -53,12 +63,11 @@ function evaluate(options) {
   // VINs remain transient and are never returned from this API.
   const observed=new Map(),conflicts=new Set();
   replies.forEach(function(reply){
-    if(!reply||reply.sourcePort!==6811||!validIdentification(reply.data)) return;
+    if(!reply||reply.sourcePort!==6811) return;
+    const vin=identificationVin(reply.data);
+    if(vin===null) return;
     try {
       if(!usablePeer(local,reply.sourceAddress,mask)) return;
-      const payload=reply.data.slice(6);
-      const offset=payload.indexOf(Buffer.from('BMWVIN','ascii'));
-      const vin=payload.slice(offset+6,offset+23).toString('ascii');
       const known=observed.get(reply.sourceAddress);
       if(known!==undefined && known!==vin) conflicts.add(reply.sourceAddress);
       else if(known===undefined) observed.set(reply.sourceAddress,vin);
