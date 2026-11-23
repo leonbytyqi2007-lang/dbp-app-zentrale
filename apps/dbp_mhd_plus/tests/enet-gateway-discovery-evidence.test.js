@@ -30,6 +30,24 @@ assert.strictEqual(good.ecuConnected,false);
 assert.strictEqual(good.mhdCompatible,false);
 const dup=mod.evaluateDiscovery(Object.assign({},base,{replies:[reply('192.168.8.1'),reply('192.168.8.1')]}));
 assert.strictEqual(dup.gatewayCandidates,1);
+// Conflicting VINs from the same IP must not become a verified gateway.
+const conflicted=mod.evaluateDiscovery(Object.assign({},base,{replies:[
+  reply('192.168.8.1'),reply('192.168.8.1','WBA12345678901234')]}));
+assert.strictEqual(conflicted.gatewayCandidates,0);
+assert.strictEqual(conflicted.gatewayAddress,null);
+assert.strictEqual(conflicted.ambiguous,true);
+assert.strictEqual(conflicted.discoveryEvidenceValid,false);
+assert.strictEqual(conflicted.ecuConnected,false);
+assert.strictEqual(conflicted.flashingAvailable,false);
+assert.strictEqual(JSON.stringify(conflicted).includes('WBA12345678901234'),false);
+// A conflicted IP also invalidates discovery when another peer looks valid.
+const mixed=mod.evaluateDiscovery(Object.assign({},base,{replies:[
+  reply('192.168.8.1'),reply('192.168.8.1','WBA12345678901234'),
+  reply('192.168.8.3')]}));
+assert.strictEqual(mixed.gatewayCandidates,1);
+assert.strictEqual(mixed.ambiguous,true);
+assert.strictEqual(mixed.discoveryEvidenceValid,false);
+assert.strictEqual(mixed.gatewayAddress,null);
 const ambiguous=mod.evaluateDiscovery(Object.assign({},base,{replies:[reply('192.168.8.1'),reply('192.168.8.3')]}));
 assert.strictEqual(ambiguous.gatewayAddress,null);
 assert.strictEqual(ambiguous.ambiguous,true);

@@ -47,17 +47,31 @@ function evaluate(options) {
   sameSubnet(local,local,mask);
   const replies=options.replies;
   if(!Array.isArray(replies)||replies.length>128) throw Error('bounded replies array required');
-  const accepted=[];
+  // A single source IP can send multiple valid-looking identifications.
+  // If those carry different VINs, reject that candidate and the overall
+  // discovery as ambiguous instead of accidentally treating it as verified.
+  // VINs remain transient and are never returned from this API.
+  const observed=new Map(),conflicts=new Set();
   replies.forEach(function(reply){
     if(!reply||reply.sourcePort!==6811||!validIdentification(reply.data)) return;
     try {
-      if(usablePeer(local,reply.sourceAddress,mask) &&
-        accepted.indexOf(reply.sourceAddress)<0) accepted.push(reply.sourceAddress);
+      if(!usablePeer(local,reply.sourceAddress,mask)) return;
+      const payload=reply.data.slice(6);
+      const offset=payload.indexOf(Buffer.from('BMWVIN','ascii'));
+      const vin=payload.slice(offset+6,offset+23).toString('ascii');
+      const known=observed.get(reply.sourceAddress);
+      if(known!==undefined && known!==vin) conflicts.add(reply.sourceAddress);
+      else if(known===undefined) observed.set(reply.sourceAddress,vin);
     } catch(e) {return;}
   });
+  const accepted=Array.from(observed.keys()).filter(function(address){
+    return !conflicts.has(address);
+  });
+  const ambiguous=conflicts.size>0||accepted.length>1;
+  const verified=accepted.length===1&&!ambiguous;
   return Object.freeze({gatewayCandidates:accepted.length,
-    gatewayAddress:accepted.length===1?accepted[0]:null,
-    ambiguous:accepted.length>1,discoveryEvidenceValid:accepted.length===1,
+    gatewayAddress:verified?accepted[0]:null,
+    ambiguous:ambiguous,discoveryEvidenceValid:verified,
     socketOpened:false,ecuConnected:false,mhdCompatible:false,
     flashingAvailable:false});
 }
