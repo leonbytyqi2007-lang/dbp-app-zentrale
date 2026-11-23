@@ -29,6 +29,7 @@ function createObserver(options){
  let bytesObserved=0,firstTrafficAt=null,lastTrafficAt=null;
  let unknownUdpDatagrams=0,udpBytesObserved=0,tcpBytesObserved=0;
  let timedOutClients=0,limitedClients=0;
+ let diagnosticRequests=0,transferAcks=0,controlFrames=0;
  function observed(bytes){
   const now=Date.now();
   if(firstTrafficAt===null) firstTrafficAt=now;
@@ -42,6 +43,8 @@ function createObserver(options){
   unknownUdpDatagrams:unknownUdpDatagrams,udpBytesObserved:udpBytesObserved,
   tcpBytesObserved:tcpBytesObserved,timedOutClients:timedOutClients,
   limitedClients:limitedClients,
+  diagnosticRequests:diagnosticRequests,transferAcks:transferAcks,
+  controlFrames:controlFrames,
   discoveryResponding:false,ecuConnected:false,mhdCompatible:false,flashingAvailable:false});}
  function close(){
   started=false;
@@ -75,7 +78,15 @@ function createObserver(options){
       if(sessionBytes>MAX_CLIENT_BYTES){limitedClients++;socket.destroy();return;}
       observed(chunk.length);
       tcpBytesObserved=Math.min(Number.MAX_SAFE_INTEGER,tcpBytesObserved+chunk.length);
-      try {frames+=decoder.push(chunk).length;}catch(e){invalidFrames++;socket.destroy();}
+      try {
+       const decoded=decoder.push(chunk);
+       frames+=decoded.length;
+       for(const frame of decoded){
+        if(frame.kind==='diagnostic_request') diagnosticRequests++;
+        else if(frame.kind==='transfer_acknowledgement') transferAcks++;
+        else controlFrames++;
+       }
+      }catch(e){invalidFrames++;socket.destroy();}
      });
      socket.on('error',function(){});
      socket.on('close',function(){if(client===socket)client=null;decoder.reset();});
