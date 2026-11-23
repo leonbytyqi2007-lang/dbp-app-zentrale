@@ -36,3 +36,21 @@ Original MHD phone app owns map files and initiates the operation. The ID7 head 
 - `bridge-status.js` reads the BM3-only Noah service's local status; it is not a MHD client adapter.
 - `flash-selection.js` and `map-catalog.js` are legacy offline metadata helpers, not a substitute for the maps stored in the original MHD phone app.
 - No DBPerformance MHD diagnostic TCP listener, phone handshake or programming transport has been implemented yet.
+
+## Independent ENET bridge reference (2026-11-23)
+
+- MHD's official hardware guide explicitly supports ENET cable connectivity for F/G BMW on iOS, but this **does not** establish that MHD accepts a head-unit hotspot as a supported adapter.
+  https://mhd-tuning.atlassian.net/wiki/spaces/MFS2/pages/5603339/Hardware+Requirements
+- `rawmind0/rawenet` is an independent open-source ENET gateway reference: it answers UDP 6811 discovery from cached vehicle identification and transparently forwards TCP 6801 bytes to a **real, reachable** vehicle ENET gateway. Its approach is not a replacement for the missing vehicle-side ENET connection inside the head unit.
+  https://github.com/rawmind0/rawenet
+- HSFZ's six-byte header and source/target addresses are documented in independent ENET references. Preserve framing and stream ordering; never treat TCP connect as an ECU diagnostic response.
+  https://scandoc.org/en/develop/elm327_hsfz.html
+- MHD says its Universal WiFi adapter supports both ENET and CAN, with CAN needed for xHP flashing on G-series/Supra ZF 8HP. Therefore **do not** assume xHP can reuse a pure ENET MHD bridge.
+  https://mhdtuning.com/pages/mhd-wireless-adapter
+
+### Concrete next transport gate
+
+1. Identify the head unit's real vehicle-side network interface and prove whether an ENET gateway is reachable from that interface (read-only UDP discovery, then TCP connect, no UDS payload).
+2. If real vehicle-side ENET exists, prototype a **loopback-only** transparent proxy against synthetic discovery and TCP servers, with bounded sessions, teardown and no diagnostic replay. Do not bind to the vehicle hotspot yet.
+3. If no real ENET path exists, use Noah's InternalTasu route for read-only ECU identification; it is **not** a transparent flash transport and cannot be silently substituted for it.
+4. Only after a real hardware route is proven should we investigate consented MHD discovery behavior and adapter acceptance. Flashing remains disabled.
