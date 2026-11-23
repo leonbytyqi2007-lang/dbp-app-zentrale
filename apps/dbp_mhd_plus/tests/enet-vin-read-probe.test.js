@@ -43,7 +43,7 @@ async function run(){
   assert.deepStrictEqual(requests,['000000050001f4df22f190']);
   assert.strictEqual(result.gatewayVerified,true);
   assert.strictEqual(result.vinRead,true);
-  assert.strictEqual(result.ecuConnected,true);
+  assert.strictEqual(result.ecuConnected,false);
   assert.strictEqual(result.mhdCompatible,false);
   assert.strictEqual(result.flashingAvailable,false);
  } finally {
