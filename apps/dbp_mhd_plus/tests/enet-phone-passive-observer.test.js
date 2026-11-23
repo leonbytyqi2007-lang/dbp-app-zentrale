@@ -26,6 +26,9 @@ async function run(){
  await sleep(70);
  assert.strictEqual(discoveryReplies,0);
  assert.strictEqual(observer.status().udpProbes,1);
+ assert.ok(observer.status().bytesObserved>=6);
+ assert.ok(observer.status().firstTrafficAt>0);
+ assert.ok(observer.status().lastTrafficAt>=observer.status().firstTrafficAt);
  await new Promise(function(resolve,reject){
   const socket=net.connect(ports.tcpPort,'127.0.0.1',function(){
    // HSFZ diagnostic frame: observation only, never an ECU response.
@@ -61,6 +64,8 @@ async function run(){
  assert.strictEqual(result.udpProbes,1);
  assert.strictEqual(result.tcpConnections,3);
  assert.strictEqual(result.hsfzFrames,1);
+ assert.ok(result.bytesObserved>=17,'only traffic counts, no payload is retained');
+ assert.ok(result.lastTrafficAt>=result.firstTrafficAt);
  assert.strictEqual(result.rejectedClients,1);
  assert.strictEqual(result.invalidFrames,1);
  assert.strictEqual(result.clientConnected,false);

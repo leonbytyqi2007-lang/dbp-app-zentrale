@@ -20,9 +20,17 @@ function createObserver(options){
   host=selected.address;udpPort=6811;tcpPort=6801;
  }
  let udp=null,tcp=null,client=null,probes=0,frames=0,connections=0,rejectedClients=0,invalidFrames=0,started=false;
+ let bytesObserved=0,firstTrafficAt=null,lastTrafficAt=null;
+ function observed(bytes){
+  const now=Date.now();
+  if(firstTrafficAt===null) firstTrafficAt=now;
+  lastTrafficAt=now;
+  bytesObserved=Math.min(Number.MAX_SAFE_INTEGER,bytesObserved+bytes);
+ }
  function status(){return Object.freeze({active:started,udpProbes:probes,
   tcpConnections:connections,rejectedClients:rejectedClients,invalidFrames:invalidFrames,
   hsfzFrames:frames,clientConnected:!!client,
+  bytesObserved:bytesObserved,firstTrafficAt:firstTrafficAt,lastTrafficAt:lastTrafficAt,
   discoveryResponding:false,ecuConnected:false,mhdCompatible:false,flashingAvailable:false});}
  function close(){
   started=false;
@@ -37,7 +45,7 @@ function createObserver(options){
    let settled=false;
    function fail(err){close();if(!settled){settled=true;reject(err);}}
    u.on('error',fail);
-   u.on('message',function(data){if(data.equals(PROBE)) probes++;});
+   u.on('message',function(data){if(data.equals(PROBE)){probes++;observed(data.length);}});
    u.bind(udpPort,host,function(){
     if(settled)return;
     const s=net.createServer(function(socket){
@@ -45,6 +53,7 @@ function createObserver(options){
      client=socket;connections++;
      const decoder=createDecoder();
      socket.on('data',function(chunk){
+      observed(chunk.length);
       try {frames+=decoder.push(chunk).length;}catch(e){invalidFrames++;socket.destroy();}
      });
      socket.on('error',function(){});
