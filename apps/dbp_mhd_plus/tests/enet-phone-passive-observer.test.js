@@ -68,6 +68,8 @@ async function run(){
  assert.strictEqual(result.udpProbes,1);
  assert.strictEqual(result.tcpConnections,3);
  assert.strictEqual(result.discoveryThenTcp,1);
+ assert.strictEqual(Object.hasOwn(result,'probePeer'),false);
+ assert.strictEqual(Object.hasOwn(result,'clientAddress'),false);
  assert.ok(result.lastTcpConnectAt>=result.firstTrafficAt);
  assert.strictEqual(result.hsfzFrames,1);
  assert.strictEqual(result.diagnosticRequests,1);

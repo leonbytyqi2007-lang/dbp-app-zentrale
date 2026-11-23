@@ -31,6 +31,8 @@ function createObserver(options){
  let timedOutClients=0,limitedClients=0;
  let diagnosticRequests=0,transferAcks=0,controlFrames=0;
  let lastDiscoveryProbeAt=null,lastTcpConnectAt=null,discoveryThenTcp=0;
+ // Transient in-memory peer matching only; never expose or persist addresses.
+ let probePeer=null;
  const DISCOVERY_WINDOW_MS=5000;
  function observed(bytes){
   const now=Date.now();
@@ -51,6 +53,7 @@ function createObserver(options){
   discoveryResponding:false,ecuConnected:false,mhdCompatible:false,flashingAvailable:false});}
  function close(){
   started=false;
+  probePeer=null;lastDiscoveryProbeAt=null;
   if(client){client.destroy();client=null;}
   if(udp){const s=udp;udp=null;try{s.close();}catch(e){}}
   if(tcp){const s=tcp;tcp=null;try{s.close();}catch(e){}}
@@ -62,10 +65,12 @@ function createObserver(options){
    let settled=false;
    function fail(err){close();if(!settled){settled=true;reject(err);}}
    u.on('error',fail);
-   u.on('message',function(data){
+   u.on('message',function(data,rinfo){
     udpBytesObserved=Math.min(Number.MAX_SAFE_INTEGER,udpBytesObserved+data.length);
     observed(data.length);
-    if(data.equals(PROBE)){probes++;lastDiscoveryProbeAt=Date.now();}
+    if(data.equals(PROBE)){
+     probes++;lastDiscoveryProbeAt=Date.now();probePeer=rinfo.address;
+    }
     else unknownUdpDatagrams++;
    });
    u.bind(udpPort,host,function(){
@@ -75,8 +80,9 @@ function createObserver(options){
      client=socket;connections++;
      lastTcpConnectAt=Date.now();
      if(lastDiscoveryProbeAt!==null && lastTcpConnectAt>=lastDiscoveryProbeAt &&
-       lastTcpConnectAt-lastDiscoveryProbeAt<=DISCOVERY_WINDOW_MS){
-      discoveryThenTcp++;lastDiscoveryProbeAt=null;
+       lastTcpConnectAt-lastDiscoveryProbeAt<=DISCOVERY_WINDOW_MS &&
+       socket.remoteAddress===probePeer){
+      discoveryThenTcp++;lastDiscoveryProbeAt=null;probePeer=null;
      }
      const decoder=createDecoder();
      let sessionBytes=0;
