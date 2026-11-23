@@ -69,8 +69,12 @@ function discover(options) {
     socket.bind(0,local,function(){
       if(finished) return;
       timer=setTimeout(function(){finish(null);},timeout);
-      if(!unicast) socket.setBroadcast(true);
-      socket.send(PROBE,6811,target,function(err){if(err) finish(err);});
+      // Some platforms throw synchronously when SO_BROADCAST cannot be enabled.
+      // Reject cleanly instead of crashing the app or leaving the socket open.
+      try {
+        if(!unicast) socket.setBroadcast(true);
+        socket.send(PROBE,6811,target,function(err){if(err) finish(err);});
+      } catch(e) {finish(e);}
     });
   });
 }
