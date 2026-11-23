@@ -4,14 +4,33 @@
  * This module is not a phone-side MHD adapter.
  */
 const dgram=require('dgram');
+const net=require('net');
 const evidence=require('./enet-gateway-discovery-evidence');
 const PROBE=Buffer.from('000000000011','hex');
+function broadcastAddress(local,mask) {
+  if(net.isIP(local)!==4||net.isIP(mask)!==4) throw Error('invalid IPv4 broadcast interface');
+  const a=local.split('.').map(Number),m=mask.split('.').map(Number);
+  let zero=false,hostBits=0;
+  for(let i=0;i<4;i++) for(let bit=7;bit>=0;bit--) {
+    const set=!!(m[i]&(1<<bit));
+    if(!set){zero=true;hostBits++;}
+    if(set&&zero) throw Error('non-contiguous broadcast netmask');
+  }
+  if(hostBits<2) throw Error('broadcast requires at least two host bits');
+  return a.map(function(n,i){return (n|(~m[i]&255));}).join('.');
+}
 function discover(options) {
   options=options||{};
   if(options.explicitConsent!==true) return Promise.reject(Error('explicit discovery consent required'));
-  const local=options.localAddress, mask=options.netmask, target=options.targetAddress;
+  const local=options.localAddress, mask=options.netmask;
+  const unicast=options.targetAddress!==undefined;
+  let target;
   try {
-    if(!evidence.usablePeer(local,target,mask)) throw Error('target must be a distinct subnet peer');
+    target=unicast?options.targetAddress:broadcastAddress(local,mask);
+    if(unicast&&!evidence.usablePeer(local,target,mask))
+      throw Error('target must be a distinct subnet peer');
+    if(!unicast&&(!/^((10)\\.|(172\\.(1[6-9]|2[0-9]|3[01]))\\.|(192\\.168)\\.)/.test(local)))
+      throw Error('broadcast discovery requires private hotspot IPv4');
   } catch(e) {return Promise.reject(e);}
   const timeout=options.timeoutMs===undefined?1500:options.timeoutMs;
   if(!Number.isInteger(timeout)||timeout<100||timeout>5000)
@@ -24,7 +43,7 @@ function discover(options) {
       if(finished) return;
       finished=true;
       if(timer!==null) clearTimeout(timer);
-      socket.close();
+      try {socket.close();} catch(closeError) {/* socket never bound */}
       if(err) return reject(err);
       try {resolve(evidence.evaluateDiscovery({explicitConsent:true,
         localAddress:local,netmask:mask,replies:replies}));}
@@ -32,15 +51,17 @@ function discover(options) {
     }
     socket.on('error',finish);
     socket.on('message',function(data,peer){
-      // Only accept replies from the explicitly selected peer on ENET UDP.
-      if(peer.address===target&&peer.port===6811&&evidence.validIdentification(data))
+      // Broadcast accepts valid subnet peers; evaluator rejects ambiguous gateways.
+      if((!unicast||peer.address===target)&&peer.port===6811&&
+        evidence.validIdentification(data))
         replies.push({sourceAddress:peer.address,sourcePort:peer.port,data:data});
     });
     socket.bind(0,local,function(){
       if(finished) return;
       timer=setTimeout(function(){finish(null);},timeout);
+      if(!unicast) socket.setBroadcast(true);
       socket.send(PROBE,6811,target,function(err){if(err) finish(err);});
     });
   });
 }
-module.exports={discoverGateway:discover};
+module.exports={discoverGateway:discover,broadcastAddress:broadcastAddress};
