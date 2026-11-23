@@ -20,28 +20,30 @@ function checkGateway(options) {
         ecuConnected:false,mhdCompatible:false,flashingAvailable:false});
     return new Promise(function(resolve,reject){
       const socket=new net.Socket();
-      let finished=false;
+      let finished=false,deadline=null;
+      function cleanup(){
+        if(deadline!==null){clearTimeout(deadline);deadline=null;}
+        if(signal)signal.removeEventListener('abort',onAbort);
+        socket.destroy();
+      }
       function onAbort(){
         if(finished) return;
         finished=true;
-        signal.removeEventListener('abort',onAbort);
-        socket.destroy();
+        cleanup();
         reject(Error('ENET reachability aborted'));
       }
       if(signal) signal.addEventListener('abort',onAbort,{once:true});
       function finish(reachable) {
         if(finished) return;
         finished=true;
-        if(signal) signal.removeEventListener('abort',onAbort);
-        socket.destroy();
+        cleanup();
         resolve(Object.freeze({discoveryVerified:true,tcpReachable:reachable,
           ecuConnected:false,mhdCompatible:false,flashingAvailable:false}));
       }
       if(signal&&signal.aborted) {onAbort();return;}
       // Absolute deadline: a stalled connection cannot evade the timeout by
       // producing intermittent socket activity.
-      const deadline=setTimeout(function(){finish(false);},timeout);
-      socket.once('close',function(){clearTimeout(deadline);});
+      deadline=setTimeout(function(){finish(false);},timeout);
       socket.once('error',function(){finish(false);});
       socket.once('connect',function(){finish(true);});
       // The source address must match the interface used for discovery.

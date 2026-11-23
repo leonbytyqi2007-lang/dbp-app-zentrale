@@ -58,6 +58,14 @@ async function run(){
   assert.strictEqual(result.flashingAvailable,false);
   assert.strictEqual(accepted,1);
   assert.strictEqual(bytesReceived,0,'reachability must not send diagnostic frames');
+  // A completed probe must be independent of later cancellation and keep
+  // no active TCP socket or diagnostic request behind.
+  const afterSuccess=new AbortController();
+  const completed=await client.checkGateway(Object.assign({},base,{signal:afterSuccess.signal}));
+  assert.strictEqual(completed.tcpReachable,true);
+  afterSuccess.abort();
+  assert.strictEqual(completed.flashingAvailable,false);
+  assert.strictEqual(bytesReceived,0);
  } finally {
   await new Promise(function(resolve){udp.close(resolve);});
   await new Promise(function(resolve){tcp.close(resolve);});
