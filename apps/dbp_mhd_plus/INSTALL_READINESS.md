@@ -13,7 +13,7 @@
    ```
 
 4. The linker checks the output archive is nonempty and refuses to overwrite the donor or an existing output. The underlying linker may reuse a donor entry point or its loader, so **do not assume the generated entry point must be `javascript/runner.js`**.
-5. Before any installation, inspect the built archive's `package.json` `main` path, ensure that referenced entry exists, verify required renderer/RHMI resources, permissions and SDK dependencies, and run an isolated launch test. CI source checks are not a substitute for this.
+5. Run the offline archive structural preflight: `python3 apps/dbp_mhd_plus/scripts/validate_oap_archive.py /private/path/dbp-mhd-plus.tgz`. This refuses missing entrypoints, unexpected app IDs, unsafe paths, and missing runtime assets. It does not run or install the archive.\n6. Before any installation, inspect the built archive's `package.json` `main` path, ensure that referenced entry exists, verify required renderer/RHMI resources, permissions and SDK dependencies, and run an isolated launch test. CI source checks are not a substitute for this.
 
 ## Blockers and gates
 

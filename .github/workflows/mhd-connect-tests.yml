@@ -7,6 +7,7 @@ on:
     paths:
       - 'apps/dbp_mhd_plus/src/**'
       - 'apps/dbp_mhd_plus/tests/**'
+      - 'apps/dbp_mhd_plus/scripts/validate_oap_archive.py'
       - 'apps/dbp_mhd_plus/package/src/**'
       - 'apps/dbp_mhd_plus/package/src/main.js'
       - 'apps/dbp_mhd_plus/package/renderer/screens.json'
@@ -31,3 +32,5 @@ jobs:
           node-version: '22'
       - name: Verify read-only bridge observer and package consistency
         run: node --test apps/dbp_mhd_plus/tests/*.test.js
+      - name: Validate offline OAP archive preflight tests
+        run: python3 -m unittest discover -s apps/dbp_mhd_plus/tests -p 'test_oap_archive.py'
