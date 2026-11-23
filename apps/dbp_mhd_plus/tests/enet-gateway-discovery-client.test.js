@@ -25,6 +25,20 @@ async function run(){
     /EADDRNOTAVAIL|address not available/i);
   await assert.rejects(client.discoverGateway({explicitConsent:true,localAddress:'192.168.8.2',
     netmask:'255.0.255.0'}),/non-contiguous/);
+  // Cancellation must fail closed, release the UDP socket and not report a gateway.
+  const cancelled=new AbortController();
+  cancelled.abort();
+  await assert.rejects(client.discoverGateway(Object.assign({},base,{signal:cancelled.signal})),
+    /discovery aborted/);
+  await assert.rejects(client.discoverGateway(Object.assign({},base,{signal:{aborted:false}})),
+    /invalid discovery abort signal/);
+  const active=new AbortController();
+  const pending=client.discoverGateway(Object.assign({},base,{timeoutMs:1000,signal:active.signal}));
+  active.abort();
+  await assert.rejects(pending,/discovery aborted/);
+  // After cancellation the same interface must still be available for discovery.
+  const afterCancel=await client.discoverGateway(base);
+  assert.strictEqual(afterCancel.discoveryEvidenceValid,false);
   // Actual UDP socket and six-byte probe; no synthetic gateway success.
   const result=await client.discoverGateway(base);
   assert.strictEqual(result.discoveryEvidenceValid,false);

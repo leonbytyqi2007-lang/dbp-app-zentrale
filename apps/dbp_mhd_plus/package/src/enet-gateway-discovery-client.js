@@ -37,6 +37,11 @@ function discover(options) {
     if(!privateAddress&&!loopbackTest)
       throw Error('discovery requires private hotspot IPv4');
   } catch(e) {return Promise.reject(e);}
+  const signal=options.signal;
+  if(signal!==undefined&&(!signal||typeof signal.addEventListener!=='function'||
+    typeof signal.removeEventListener!=='function'||typeof signal.aborted!=='boolean'))
+    return Promise.reject(Error('invalid discovery abort signal'));
+  if(signal&&signal.aborted) return Promise.reject(Error('discovery aborted'));
   const timeout=options.timeoutMs===undefined?1500:options.timeoutMs;
   if(!Number.isInteger(timeout)||timeout<100||timeout>5000)
     return Promise.reject(Error('invalid bounded discovery timeout'));
@@ -45,10 +50,13 @@ function discover(options) {
     const socket=dgram.createSocket('udp4'),replies=[];
     let replyLimitExceeded=false;
     let finished=false,timer=null;
+    function onAbort(){finish(Error('discovery aborted'));}
+    if(signal) signal.addEventListener('abort',onAbort,{once:true});
     function finish(err){
       if(finished) return;
       finished=true;
       if(timer!==null) clearTimeout(timer);
+      if(signal) signal.removeEventListener('abort',onAbort);
       try {socket.close();} catch(closeError) {/* socket never bound */}
       if(err) return reject(err);
       try {
@@ -61,12 +69,17 @@ function discover(options) {
     socket.on('error',finish);
     socket.on('message',function(data,peer){
       // Broadcast accepts valid subnet peers; evaluator rejects ambiguous gateways.
-      if((!unicast||peer.address===target)&&peer.port===6811&&
-        data.length<=1024&&evidence.validIdentification(data)) {
+      let allowed=false;
+      try {
+        allowed=(!unicast||peer.address===target)&&peer.port===6811&&
+          evidence.usablePeer(local,peer.address,mask);
+      } catch(e) {allowed=false;}
+      if(allowed&&data.length<=1024&&evidence.validIdentification(data)) {
         if(replies.length>=128) {replyLimitExceeded=true;return finish(Error('discovery reply limit exceeded'));}
         replies.push({sourceAddress:peer.address,sourcePort:peer.port,data:data});
       }
     });
+    if(signal&&signal.aborted) {finish(Error('discovery aborted'));return;}
     socket.bind(0,local,function(){
       if(finished) return;
       timer=setTimeout(function(){finish(null);},timeout);
