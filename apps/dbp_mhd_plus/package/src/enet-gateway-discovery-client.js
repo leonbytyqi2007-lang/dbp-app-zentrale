@@ -42,6 +42,7 @@ function discover(options) {
   // Fixed ENET discovery port; no caller-specified diagnostic destination.
   return new Promise(function(resolve,reject){
     const socket=dgram.createSocket('udp4'),replies=[];
+    let replyLimitExceeded=false;
     let finished=false,timer=null;
     function finish(err){
       if(finished) return;
@@ -49,16 +50,21 @@ function discover(options) {
       if(timer!==null) clearTimeout(timer);
       try {socket.close();} catch(closeError) {/* socket never bound */}
       if(err) return reject(err);
-      try {resolve(evidence.evaluateDiscovery({explicitConsent:true,
-        localAddress:local,netmask:mask,replies:replies}));}
+      try {
+        if(replyLimitExceeded) throw Error('discovery reply limit exceeded');
+        resolve(evidence.evaluateDiscovery({explicitConsent:true,
+          localAddress:local,netmask:mask,replies:replies}));
+      }
       catch(e){reject(e);}
     }
     socket.on('error',finish);
     socket.on('message',function(data,peer){
       // Broadcast accepts valid subnet peers; evaluator rejects ambiguous gateways.
       if((!unicast||peer.address===target)&&peer.port===6811&&
-        evidence.validIdentification(data))
+        data.length<=1024&&evidence.validIdentification(data)) {
+        if(replies.length>=128) {replyLimitExceeded=true;return finish(Error('discovery reply limit exceeded'));}
         replies.push({sourceAddress:peer.address,sourcePort:peer.port,data:data});
+      }
     });
     socket.bind(0,local,function(){
       if(finished) return;
