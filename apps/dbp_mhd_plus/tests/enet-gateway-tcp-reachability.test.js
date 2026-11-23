@@ -13,6 +13,14 @@ const base={explicitConsent:true,localAddress:'127.0.0.1',targetAddress:'127.0.0
 async function run(){
  await assert.rejects(client.checkGateway(Object.assign({},base,{explicitConsent:false})),/consent/);
  await assert.rejects(client.checkGateway(Object.assign({},base,{tcpTimeoutMs:9999})),/timeout/);
+ const cancelled=new AbortController();
+ cancelled.abort();
+ await assert.rejects(client.checkGateway(Object.assign({},base,{signal:cancelled.signal})),
+  /aborted/);
+ const active=new AbortController();
+ const pending=client.checkGateway(Object.assign({},base,{signal:active.signal,timeoutMs:1000}));
+ active.abort();
+ await assert.rejects(pending,/aborted/);
  const noGateway=await client.checkGateway(base);
  assert.strictEqual(noGateway.discoveryVerified,false);
  assert.strictEqual(noGateway.tcpReachable,false);

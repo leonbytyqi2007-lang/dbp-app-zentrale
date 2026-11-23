@@ -11,20 +11,33 @@ function checkGateway(options) {
   const timeout=options.tcpTimeoutMs===undefined?1500:options.tcpTimeoutMs;
   if(!Number.isInteger(timeout)||timeout<100||timeout>5000)
     return Promise.reject(Error('invalid TCP timeout'));
+  const signal=options.signal;
+  if(signal&&signal.aborted) return Promise.reject(Error('ENET reachability aborted'));
   return discovery.discoverGateway(options).then(function(evidence){
+    if(signal&&signal.aborted) throw Error('ENET reachability aborted');
     if(!evidence.discoveryEvidenceValid||!evidence.gatewayAddress)
       return Object.freeze({discoveryVerified:false,tcpReachable:false,
         ecuConnected:false,mhdCompatible:false,flashingAvailable:false});
-    return new Promise(function(resolve){
+    return new Promise(function(resolve,reject){
       const socket=new net.Socket();
       let finished=false;
+      function onAbort(){
+        if(finished) return;
+        finished=true;
+        signal.removeEventListener('abort',onAbort);
+        socket.destroy();
+        reject(Error('ENET reachability aborted'));
+      }
+      if(signal) signal.addEventListener('abort',onAbort,{once:true});
       function finish(reachable) {
         if(finished) return;
         finished=true;
+        if(signal) signal.removeEventListener('abort',onAbort);
         socket.destroy();
         resolve(Object.freeze({discoveryVerified:true,tcpReachable:reachable,
           ecuConnected:false,mhdCompatible:false,flashingAvailable:false}));
       }
+      if(signal&&signal.aborted) {onAbort();return;}
       socket.setTimeout(timeout,function(){finish(false);});
       socket.once('error',function(){finish(false);});
       socket.once('connect',function(){finish(true);});
