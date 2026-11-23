@@ -1,0 +1,38 @@
+'use strict';
+/* Discovery-gated TCP reachability probe. Connects to ENET port 6801,
+ * sends NO diagnostic frames, and immediately closes the connection.
+ * Reachability is NOT proof of ECU access, MHD support, or safe flashing.
+ */
+const net=require('net');
+const discovery=require('./enet-gateway-discovery-client');
+function checkGateway(options) {
+  options=options||{};
+  if(options.explicitConsent!==true) return Promise.reject(Error('explicit ENET consent required'));
+  const timeout=options.tcpTimeoutMs===undefined?1500:options.tcpTimeoutMs;
+  if(!Number.isInteger(timeout)||timeout<100||timeout>5000)
+    return Promise.reject(Error('invalid TCP timeout'));
+  return discovery.discoverGateway(options).then(function(evidence){
+    if(!evidence.discoveryEvidenceValid||!evidence.gatewayAddress)
+      return Object.freeze({discoveryVerified:false,tcpReachable:false,
+        ecuConnected:false,mhdCompatible:false,flashingAvailable:false});
+    return new Promise(function(resolve){
+      const socket=new net.Socket();
+      let finished=false;
+      function finish(reachable) {
+        if(finished) return;
+        finished=true;
+        socket.destroy();
+        resolve(Object.freeze({discoveryVerified:true,tcpReachable:reachable,
+          ecuConnected:false,mhdCompatible:false,flashingAvailable:false}));
+      }
+      socket.setTimeout(timeout,function(){finish(false);});
+      socket.once('error',function(){finish(false);});
+      socket.once('connect',function(){finish(true);});
+      // The source address must match the interface used for discovery.
+      try {socket.connect({host:evidence.gatewayAddress,port:6801,
+        localAddress:options.localAddress});}
+      catch(e){finish(false);}
+    });
+  });
+}
+module.exports={checkGateway:checkGateway};
