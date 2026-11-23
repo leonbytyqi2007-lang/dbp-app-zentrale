@@ -5,14 +5,14 @@ const fs = require('fs');
 const path = require('path');
 const root = path.resolve(__dirname,'..');
 const get = p => JSON.parse(fs.readFileSync(path.join(root,p),'utf8'));
-const states=['mapswitch','connect'];
+const states=['mapswitch','connect','xhp'];
 const screens=get('package/renderer/screens.json').screens;
 assert.deepStrictEqual(screens.map(s=>s.name),states);
 assert.strictEqual(screens.filter(s=>s.entry).length,1);
 const rhmi=get('package/rhmiData/uiDescriptions/ID7/uiDescription.json');
 assert.deepStrictEqual(Object.values(rhmi.containers).filter(c=>c.type==='state').map(c=>c.name),states);
 const main=fs.readFileSync(path.join(root,'package/src/main.js'),'utf8');
-assert(main.includes("const STATES = ['mapswitch', 'connect']"));
+assert(main.includes("const STATES = ['mapswitch', 'connect', 'xhp']"));
 assert(main.includes("i >= 0 && i < 4 ? setMap('map', i + 1) : Promise.resolve()"), 'invalid map index must not dispatch diagnostic writes');
 assert(main.includes("i === 0 || i === 1) ? setCooling('cool', i === 0) : Promise.resolve()"), 'invalid cooling index must not dispatch diagnostic writes');
 assert(main.includes("fn && Number.isInteger(sel) && sel >= 0"), 'only integer UI selections are accepted');
@@ -26,7 +26,7 @@ for(const [i,s] of screens.entries()){
   const nav=s.components.find(c=>c.name==='dbpNav'+i);
   assert(nav && nav.gpu==='teleShell');
   assert.strictEqual(nav.opts.sel,i);
-  assert.strictEqual(nav.opts.tabs.split(',').length,2);
+  assert.strictEqual(nav.opts.tabs.split(',').length,3);
 }
 for(const name of ['mapSeg','flapSeg','coolSeg']) assert(screens[0].components.some(c=>c.name===name));
 assert(screens.find(s=>s.name==='connect').components.filter(c=>c.gpu==='teleSeg').every(c=>c.name==='flashStepSeg'), 'only informational segment navigation is allowed on flashing page');
@@ -38,9 +38,14 @@ for(const name of ['mapValue','mapSub','mapSeg','flapValue','flapSub','flapSeg',
 }
 for(const screen of screens){
   const nav=screen.components.find(c=>c.name==='dbpNav'+states.indexOf(screen.name));
-  assert.strictEqual(nav.opts.tabs,'Live-Anpassungen, ' + (screen.name === 'connect' ? 'MHD Flashing' : 'MHD Connect'),'two-page navigation labels');
+  assert.strictEqual(nav.opts.tabs,'Live-Anpassungen, MHD Flashing, xHP Flashing','three-page navigation labels');
 }
-assert(main.includes("screens.st.name === 'connect') checkBridge(); else poll()"), 'connect page must use read-only bridge observer');
+const xhp=screens.find(s=>s.name==='xhp');
+assert.strictEqual(xhp.title,'xHP Flashing');
+assert(xhp.components.some(c=>c.name==='xhpFlashSafety' && c.opts.text.includes('GESPERRT')));
+assert(!xhp.components.some(c=>c.name==='mapSeg'||c.name==='flapSeg'||c.name==='coolSeg'));
+assert(xhp.components.some(c=>c.name==='xhpFlashStepSeg' && c.opts.disabled===false));
+assert(main.includes("screens.st.name === 'connect' || screens.st.name === 'xhp'"), 'flash pages must not trigger DME polling');
 assert(main.includes("FLASHEN DEAKTIVIERT"), 'bridge page must not imply ECU flashing is supported');
 
 // Source-level safety regression checks. Hardware behaviour still requires vehicle testing.
@@ -58,7 +63,7 @@ assert(main.includes('if (on && engineStopped())'), 'max cooling must reject sto
 
 const manifest=get('mgu-app.json');
 manifest.modules.forEach(f=>assert(fs.existsSync(path.join(root,manifest.tree,f)),f));
-console.log('PASS: two ID7 host/screens, navigation, source modules and bridge safety labels');
+console.log('PASS: three ID7 host/screens, navigation, source modules and bridge safety labels');
 
 
 // DBPerformance M-colour layout contract: keep all three reused controls visible,
