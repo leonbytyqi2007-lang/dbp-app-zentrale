@@ -1,0 +1,48 @@
+'use strict';
+const assert=require('assert');
+const net=require('net');
+const dgram=require('dgram');
+const fs=require('fs');
+const path=require('path');
+const root=path.resolve(__dirname,'..');
+assert.strictEqual(fs.readFileSync(path.join(root,'src/enet-gateway-tcp-reachability.js'),'utf8'),
+ fs.readFileSync(path.join(root,'package/src/enet-gateway-tcp-reachability.js'),'utf8'));
+const client=require('../src/enet-gateway-tcp-reachability');
+const base={explicitConsent:true,localAddress:'127.0.0.1',targetAddress:'127.0.0.2',
+ netmask:'255.0.0.0',timeoutMs:120,tcpTimeoutMs:200};
+async function run(){
+ await assert.rejects(client.checkGateway(Object.assign({},base,{explicitConsent:false})),/consent/);
+ await assert.rejects(client.checkGateway(Object.assign({},base,{tcpTimeoutMs:9999})),/timeout/);
+ const noGateway=await client.checkGateway(base);
+ assert.strictEqual(noGateway.discoveryVerified,false);
+ assert.strictEqual(noGateway.tcpReachable,false);
+ const udp=dgram.createSocket('udp4');
+ const tcp=net.createServer(function(socket){socket.end();});
+ let accepted=0;
+ try {
+  await new Promise(function(resolve,reject){udp.once('error',reject);
+   udp.bind(6811,'127.0.0.2',function(){udp.removeListener('error',reject);resolve();});});
+  udp.on('message',function(data,peer){
+   if(!data.equals(Buffer.from('000000000011','hex'))) return;
+   const body=Buffer.from('BMWVINWBS12345678901234','ascii');
+   const packet=Buffer.alloc(6+body.length);packet.writeUInt32BE(body.length,0);
+   packet.writeUInt16BE(0x11,4);body.copy(packet,6);
+   udp.send(packet,peer.port,peer.address);
+  });
+  await new Promise(function(resolve,reject){tcp.once('error',reject);
+   tcp.listen(6801,'127.0.0.2',function(){tcp.removeListener('error',reject);resolve();});});
+  tcp.on('connection',function(){accepted++;});
+  const result=await client.checkGateway(base);
+  assert.strictEqual(result.discoveryVerified,true);
+  assert.strictEqual(result.tcpReachable,true);
+  assert.strictEqual(result.ecuConnected,false);
+  assert.strictEqual(result.mhdCompatible,false);
+  assert.strictEqual(result.flashingAvailable,false);
+  assert.strictEqual(accepted,1);
+ } finally {
+  await new Promise(function(resolve){udp.close(resolve);});
+  await new Promise(function(resolve){tcp.close(resolve);});
+ }
+ console.log('PASS: real UDP discovery gates TCP 6801 reachability without diagnostic payload or ECU claim');
+}
+run().catch(function(e){console.error(e);process.exitCode=1;});
