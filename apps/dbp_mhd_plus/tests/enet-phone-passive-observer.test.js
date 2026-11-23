@@ -25,12 +25,22 @@ async function run(){
   socket.on('error',reject);
  });
  await sleep(40);
+ // Malformed HSFZ traffic must close the client and never enable flashing.
+ await new Promise(function(resolve,reject){
+  const bad=net.connect(ports.tcpPort,'127.0.0.1',function(){
+   bad.write(Buffer.from('ffffffff0001','hex'));
+  });
+  bad.once('close',resolve);
+  bad.once('error',reject);
+ });
+ await sleep(20);
  const result=observer.status();
  assert.strictEqual(result.udpProbes,1);
- assert.strictEqual(result.tcpConnections,1);
+ assert.strictEqual(result.tcpConnections,2);
  assert.strictEqual(result.hsfzFrames,1);
  assert.strictEqual(result.rejectedClients,0);
- assert.strictEqual(result.invalidFrames,0);
+ assert.strictEqual(result.invalidFrames,1);
+ assert.strictEqual(result.clientConnected,false);
  assert.strictEqual(result.discoveryResponding,false);
  assert.strictEqual(result.ecuConnected,false);
  assert.strictEqual(result.mhdCompatible,false);
