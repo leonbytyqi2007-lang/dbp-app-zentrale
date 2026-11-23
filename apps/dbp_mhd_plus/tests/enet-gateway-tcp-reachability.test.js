@@ -29,6 +29,12 @@ async function run(){
    packet.writeUInt16BE(0x11,4);body.copy(packet,6);
    udp.send(packet,peer.port,peer.address);
   });
+  // Valid UDP discovery alone must never be mistaken for a reachable TCP gateway.
+  const noTcp=await client.checkGateway(base);
+  assert.strictEqual(noTcp.discoveryVerified,true);
+  assert.strictEqual(noTcp.tcpReachable,false);
+  assert.strictEqual(noTcp.ecuConnected,false);
+  assert.strictEqual(noTcp.flashingAvailable,false);
   await new Promise(function(resolve,reject){tcp.once('error',reject);
    tcp.listen(6801,'127.0.0.2',function(){tcp.removeListener('error',reject);resolve();});});
   tcp.on('connection',function(){accepted++;});
