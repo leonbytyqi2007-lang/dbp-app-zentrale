@@ -1,0 +1,65 @@
+'use strict';
+/* Passive phone-side ENET observer. NEVER responds to discovery, forwards ECU
+ * frames, stores payloads or advertises MHD compatibility. Explicit opt-in.
+ * A local loopback test mode is isolated from the private-interface mode.
+ */
+const dgram=require('dgram'),net=require('net');
+const inspect=require('./enet-interface-inspector').inspectHotspot;
+const createDecoder=require('./hsfz-stream-decoder').createDecoder;
+const PROBE=Buffer.from('000000000011','hex');
+function createObserver(options){
+ options=options||{};
+ if(options.explicitConsent!==true) throw Error('explicit passive observation consent required');
+ const test=options.testLoopback===true;
+ let host,udpPort,tcpPort;
+ if(test){
+  host='127.0.0.1';udpPort=0;tcpPort=0;
+ } else {
+  const selected=inspect({explicitConsent:true,interfaceName:options.interfaceName,
+   address:options.address});
+  host=selected.address;udpPort=6811;tcpPort=6801;
+ }
+ let udp=null,tcp=null,client=null,probes=0,frames=0,connections=0,started=false;
+ function status(){return Object.freeze({active:started,udpProbes:probes,
+  tcpConnections:connections,hsfzFrames:frames,clientConnected:!!client,
+  discoveryResponding:false,ecuConnected:false,mhdCompatible:false,flashingAvailable:false});}
+ function close(){
+  started=false;
+  if(client){client.destroy();client=null;}
+  if(udp){const s=udp;udp=null;try{s.close();}catch(e){}}
+  if(tcp){const s=tcp;tcp=null;try{s.close();}catch(e){}}
+ }
+ function start(){
+  if(udp||tcp||started) return Promise.reject(Error('observer already started'));
+  return new Promise(function(resolve,reject){
+   const u=dgram.createSocket('udp4');udp=u;
+   let settled=false;
+   function fail(err){close();if(!settled){settled=true;reject(err);}}
+   u.on('error',fail);
+   u.on('message',function(data){if(data.equals(PROBE)) probes++;});
+   u.bind(udpPort,host,function(){
+    if(settled)return;
+    const s=net.createServer(function(socket){
+     if(client){socket.destroy();return;}
+     client=socket;connections++;
+     const decoder=createDecoder();
+     socket.on('data',function(chunk){
+      try {frames+=decoder.push(chunk).length;}catch(e){socket.destroy();}
+     });
+     socket.on('error',function(){});
+     socket.on('close',function(){if(client===socket)client=null;decoder.reset();});
+    });
+    tcp=s;
+    s.on('error',fail);
+    s.listen(tcpPort,host,function(){
+     if(settled)return;
+     settled=true;started=true;
+     resolve(Object.freeze({udpPort:u.address().port,tcpPort:s.address().port,
+      bindAddress:host}));
+    });
+   });
+  });
+ }
+ return Object.freeze({start:start,stop:close,status:status});
+}
+module.exports={createObserver:createObserver};
