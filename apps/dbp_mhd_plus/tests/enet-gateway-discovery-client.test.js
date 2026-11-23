@@ -21,7 +21,7 @@ async function run(){
   await assert.rejects(client.discoverGateway(Object.assign({},base,{explicitConsent:false})),/consent/);
   await assert.rejects(client.discoverGateway(Object.assign({},base,{targetAddress:'127.0.0.1'})),/distinct subnet peer/);
   await assert.rejects(client.discoverGateway(Object.assign({},base,{timeoutMs:60000})),/bounded/);
-  await assert.rejects(client.discoverGateway(Object.assign({},base,{localAddress:'192.0.2.200',targetAddress:'192.0.2.201',netmask:'255.255.255.0'})),
+  await assert.rejects(client.discoverGateway(Object.assign({},base,{localAddress:'192.168.254.200',targetAddress:'192.168.254.201',netmask:'255.255.255.0'})),
     /EADDRNOTAVAIL|address not available/i);
   await assert.rejects(client.discoverGateway({explicitConsent:true,localAddress:'192.168.8.2',
     netmask:'255.0.255.0'}),/non-contiguous/);
