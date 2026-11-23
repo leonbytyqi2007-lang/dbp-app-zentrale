@@ -1,6 +1,6 @@
 # DBPerformance MHD+ — installation readiness (iDrive 7)
 
-**Status: SOURCE UNIT PACKAGE READY FOR BUILD ATTEMPT / NOT VEHICLE-VALIDATED.** The repository already contains an offline OAP linker at `apps/dbp_mhd_plus/scripts/link-oap.js` and its implementation at `tools/upstream-oap/oap_link.js`. This was overlooked in the earlier readiness note. No compiled archive or on-car installation has been verified.
+**Status: SOURCE UNIT PACKAGE READY FOR BUILD ATTEMPT / NOT VEHICLE-VALIDATED.** Previous IterioDrive installation on an iDrive 8 head unit does not validate this ID7 target. The ID7 build, HMI resources, and installation must be tested separately. The repository already contains an offline OAP linker at `apps/dbp_mhd_plus/scripts/link-oap.js` and its implementation at `tools/upstream-oap/oap_link.js`. This was overlooked in the earlier readiness note. No compiled archive or on-car installation has been verified.
 
 ## Actual available build path
 
@@ -23,3 +23,9 @@
 - **FLASH:** disabled; Noah's read-only bridge protections must not be bypassed.
 
 **Do not install or describe this as a working release.** Next engineering milestone: source-package preflight plus offline archive validation using an authorized donor in a private build environment; never publish proprietary donor contents or vehicle identifiers.
+
+## Existing setup clarification (2026-11-23)
+
+The operator reports having installed MGU Store and IterioDrive on an **iDrive 8** system previously. The target for DBPerformance is **iDrive 7**. Do not assume matching RHMI/HMI versions, SDK donor compatibility, permissions, or deployment mechanics. No ID7 package has been deployed. The next user-side prerequisite is a verified ID7-compatible app package and an installation/launch smoke test; do not repeat MGU Store flashing or root enrollment without evidence it is needed.
+
+The isolated ENET loopback bridge is a synthetic transport prototype only, not an installable MHD phone-to-ECU bridge. The test now correctly expects the safety guard to throw synchronously when non-loopback configuration is requested.

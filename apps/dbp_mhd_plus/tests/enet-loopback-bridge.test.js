@@ -19,7 +19,7 @@ async function run(){
  client.destroy();
  await bridge.stop();
  await new Promise(resolve=>upstream.close(resolve));
- await assert.rejects(createBridge({upstreamHost:'127.0.0.1',upstreamPort:6801}).start(),/loopback/);
+ assert.throws(()=>createBridge({upstreamHost:'127.0.0.1',upstreamPort:6801}),/loopback/);
  console.log('PASS: isolated ENET bridge forwards real bidirectional TCP bytes only to a synthetic loopback gateway');
 }
 run().catch(e=>{console.error(e);process.exitCode=1;});
