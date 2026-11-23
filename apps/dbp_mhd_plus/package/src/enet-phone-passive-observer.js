@@ -35,6 +35,7 @@ function createObserver(options){
  let probePeer=null;
  let unmatchedTcpConnections=0,correlatedDiagnosticSessions=0;
  const DISCOVERY_WINDOW_MS=5000;
+ let expiredDiscoveryProbes=0;
  function observed(bytes){
   const now=Date.now();
   if(firstTrafficAt===null) firstTrafficAt=now;
@@ -53,6 +54,7 @@ function createObserver(options){
   lastTcpConnectAt:lastTcpConnectAt,discoveryThenTcp:discoveryThenTcp,
   unmatchedTcpConnections:unmatchedTcpConnections,
   correlatedDiagnosticSessions:correlatedDiagnosticSessions,
+  expiredDiscoveryProbes:expiredDiscoveryProbes,
   discoveryResponding:false,ecuConnected:false,mhdCompatible:false,flashingAvailable:false});}
  function close(){
   started=false;
@@ -82,6 +84,9 @@ function createObserver(options){
      if(client){rejectedClients++;socket.destroy();return;}
      client=socket;connections++;
      lastTcpConnectAt=Date.now();
+     if(lastDiscoveryProbeAt!==null && lastTcpConnectAt-lastDiscoveryProbeAt>DISCOVERY_WINDOW_MS){
+      expiredDiscoveryProbes++;lastDiscoveryProbeAt=null;probePeer=null;
+     }
      let correlated=false,diagnosticCounted=false;
      if(lastDiscoveryProbeAt!==null && lastTcpConnectAt>=lastDiscoveryProbeAt &&
        lastTcpConnectAt-lastDiscoveryProbeAt<=DISCOVERY_WINDOW_MS &&
