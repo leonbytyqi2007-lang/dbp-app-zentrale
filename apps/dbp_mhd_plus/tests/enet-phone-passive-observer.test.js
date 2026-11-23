@@ -25,6 +25,19 @@ async function run(){
   socket.on('error',reject);
  });
  await sleep(40);
+ // Only one phone-side TCP client may own the passive session.
+ const owner=net.connect(ports.tcpPort,'127.0.0.1');
+ await new Promise(function(resolve,reject){owner.once('connect',resolve);owner.once('error',reject);});
+ const competing=net.connect(ports.tcpPort,'127.0.0.1');
+ await new Promise(function(resolve,reject){
+  competing.once('close',resolve);competing.once('error',function(e){
+   if(e.code==='ECONNRESET')resolve();else reject(e);
+  });
+ });
+ assert.strictEqual(observer.status().clientConnected,true);
+ assert.strictEqual(observer.status().rejectedClients,1);
+ owner.end();
+ await new Promise(function(resolve){owner.once('close',resolve);});
  // Malformed HSFZ traffic must close the client and never enable flashing.
  await new Promise(function(resolve,reject){
   const bad=net.connect(ports.tcpPort,'127.0.0.1',function(){
@@ -36,9 +49,9 @@ async function run(){
  await sleep(20);
  const result=observer.status();
  assert.strictEqual(result.udpProbes,1);
- assert.strictEqual(result.tcpConnections,2);
+ assert.strictEqual(result.tcpConnections,3);
  assert.strictEqual(result.hsfzFrames,1);
- assert.strictEqual(result.rejectedClients,0);
+ assert.strictEqual(result.rejectedClients,1);
  assert.strictEqual(result.invalidFrames,1);
  assert.strictEqual(result.clientConnected,false);
  assert.strictEqual(result.discoveryResponding,false);
