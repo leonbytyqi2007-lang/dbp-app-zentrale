@@ -15,6 +15,8 @@ function reply(address,vin) {
 const base={explicitConsent:true,localAddress:'192.168.8.2',netmask:'255.255.255.0'};
 assert.throws(()=>mod.evaluateDiscovery(Object.assign({},base,{explicitConsent:false,replies:[]})),/explicit offline discovery evaluation required/);
 assert.strictEqual(mod.sameSubnet('192.168.8.2','192.168.8.9','255.255.255.0'),true);
+assert.throws(()=>mod.evaluateDiscovery(Object.assign({},base,{netmask:'255.0.255.0',replies:[]})),/non-contiguous/);
+assert.throws(()=>mod.evaluateDiscovery(Object.assign({},base,{netmask:'255.0.255.0',replies:[reply('192.168.8.1')]})),/non-contiguous/);
 assert.strictEqual(mod.sameSubnet('192.168.8.2','192.168.9.9','255.255.255.0'),false);
 assert.throws(()=>mod.sameSubnet('192.168.8.2','192.168.8.9','255.0.255.0'),/non-contiguous/);
 assert.strictEqual(mod.usablePeer('192.168.8.2','192.168.8.0','255.255.255.0'),false);
