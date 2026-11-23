@@ -100,7 +100,7 @@ jobs:
           for required in ('screens.json', 'kit/renderd.js', 'screenapp.js'):
               assert (renderer/required).is_file(), f'Missing renderer runtime: {required}'
           design = json.loads((renderer/'screens.json').read_text())
-          assert [screen['name'] for screen in design['screens']] == ['mapswitch', 'connect']
+          assert [screen['name'] for screen in design['screens']] == ['mapswitch', 'connect', 'xhp']
           for module in source['modules']:
               assert (root/'apps/dbp_mhd_plus'/module).is_file(), f'Missing source module: {module}'
           (root/'STAGING-STATUS.json').write_text(json.dumps({
