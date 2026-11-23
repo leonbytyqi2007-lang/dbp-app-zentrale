@@ -1,0 +1,41 @@
+'use strict';
+const assert=require('assert'),dgram=require('dgram'),net=require('net'),fs=require('fs'),path=require('path');
+const root=path.resolve(__dirname,'..');
+assert.strictEqual(fs.readFileSync(path.join(root,'src/enet-phone-passive-observer.js'),'utf8'),
+ fs.readFileSync(path.join(root,'package/src/enet-phone-passive-observer.js'),'utf8'));
+const create=require('../src/enet-phone-passive-observer').createObserver;
+function sleep(ms){return new Promise(function(resolve){setTimeout(resolve,ms);});}
+async function run(){
+ assert.throws(function(){create({testLoopback:true});},/consent/);
+ const observer=create({explicitConsent:true,testLoopback:true});
+ const ports=await observer.start();
+ assert.strictEqual(ports.bindAddress,'127.0.0.1');
+ await assert.rejects(observer.start(),/already started/);
+ const udp=dgram.createSocket('udp4');
+ await new Promise(function(resolve,reject){
+  udp.send(Buffer.from('000000000011','hex'),ports.udpPort,'127.0.0.1',
+   function(err){if(err)reject(err);else resolve();});
+ });
+ await new Promise(function(resolve,reject){
+  const socket=net.connect(ports.tcpPort,'127.0.0.1',function(){
+   // HSFZ diagnostic frame: observation only, never an ECU response.
+   socket.write(Buffer.from('000000050001f4df22f190','hex'));
+   setTimeout(function(){socket.end();resolve();},50);
+  });
+  socket.on('error',reject);
+ });
+ await sleep(40);
+ const result=observer.status();
+ assert.strictEqual(result.udpProbes,1);
+ assert.strictEqual(result.tcpConnections,1);
+ assert.strictEqual(result.hsfzFrames,1);
+ assert.strictEqual(result.discoveryResponding,false);
+ assert.strictEqual(result.ecuConnected,false);
+ assert.strictEqual(result.mhdCompatible,false);
+ assert.strictEqual(result.flashingAvailable,false);
+ observer.stop();
+ udp.close();
+ assert.strictEqual(observer.status().active,false);
+ console.log('PASS: passive phone-side ENET observation counts real UDP/TCP traffic without replies');
+}
+run().catch(function(e){console.error(e);process.exitCode=1;});
