@@ -12,10 +12,20 @@ async function run(){
  assert.strictEqual(ports.bindAddress,'127.0.0.1');
  await assert.rejects(observer.start(),/already started/);
  const udp=dgram.createSocket('udp4');
+ // The passive observer must never advertise itself as an ENET gateway.
+ let discoveryReplies=0;
+ udp.on('message',function(){discoveryReplies++;});
  await new Promise(function(resolve,reject){
   udp.send(Buffer.from('000000000011','hex'),ports.udpPort,'127.0.0.1',
    function(err){if(err)reject(err);else resolve();});
  });
+ await new Promise(function(resolve,reject){
+  udp.send(Buffer.from('000000000012','hex'),ports.udpPort,'127.0.0.1',
+   function(err){if(err)reject(err);else resolve();});
+ });
+ await sleep(70);
+ assert.strictEqual(discoveryReplies,0);
+ assert.strictEqual(observer.status().udpProbes,1);
  await new Promise(function(resolve,reject){
   const socket=net.connect(ports.tcpPort,'127.0.0.1',function(){
    // HSFZ diagnostic frame: observation only, never an ECU response.
