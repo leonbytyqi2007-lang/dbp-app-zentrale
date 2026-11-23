@@ -29,6 +29,8 @@ async function run(){
  assert.strictEqual(result.udpProbes,1);
  assert.strictEqual(result.tcpConnections,1);
  assert.strictEqual(result.hsfzFrames,1);
+ assert.strictEqual(result.rejectedClients,0);
+ assert.strictEqual(result.invalidFrames,0);
  assert.strictEqual(result.discoveryResponding,false);
  assert.strictEqual(result.ecuConnected,false);
  assert.strictEqual(result.mhdCompatible,false);
