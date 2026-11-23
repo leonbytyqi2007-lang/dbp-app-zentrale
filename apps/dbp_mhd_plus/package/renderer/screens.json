@@ -23,7 +23,7 @@
           "opts": {
             "app": "DBPerformance",
             "icon": "engineGear",
-            "tabs": "Live-Anpassungen, MHD Connect",
+            "tabs": "Live-Anpassungen, MHD Flashing, xHP Flashing",
             "sel": 0,
             "chips": [
               [
@@ -330,7 +330,7 @@
           "opts": {
             "app": "DBPerformance",
             "icon": "engineGear",
-            "tabs": "Live-Anpassungen, MHD Flashing",
+            "tabs": "Live-Anpassungen, MHD Flashing, xHP Flashing",
             "sel": 1,
             "chips": [
               [
@@ -545,6 +545,248 @@
           "h": 80,
           "opts": {
             "text": "Keine ECU-Programmierung verfügbar. Map-Auswahl und Flash-Start bleiben deaktiviert, bis eine kompatible Schnittstelle implementiert und freigegeben ist.",
+            "size": 23,
+            "font": "label",
+            "color": "#8b9099",
+            "wrap": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "xhp",
+      "kind": "gpu",
+      "title": "xHP Flashing",
+      "entry": false,
+      "bg": "#050607",
+      "bgArea": "app",
+      "components": [
+        {
+          "name": "dbpNav2",
+          "rtype": "gpu",
+          "gpu": "teleShell",
+          "x": 0,
+          "y": 76,
+          "w": 2880,
+          "h": 172,
+          "opts": {
+            "app": "DBPerformance",
+            "icon": "engineGear",
+            "tabs": "Live-Anpassungen, MHD Flashing, xHP Flashing",
+            "sel": 2,
+            "chips": [
+              [
+                "EGS nicht verbunden",
+                "warn"
+              ]
+            ],
+            "title": "xHP Flashing",
+            "sub": "DBPerformance MHD+ · iDrive 7",
+            "back": false,
+            "credit": "MHD Live-Anpassungen basierend auf IterioDev (MIT)",
+            "hu": "id7"
+          }
+        },
+        {
+          "name": "xhpBridge0Label",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 40,
+          "y": 280,
+          "w": 870,
+          "h": 42,
+          "opts": {
+            "text": "GETRIEBE-BRIDGE",
+            "size": 25,
+            "font": "bold",
+            "color": "#8b9099",
+            "wrap": false
+          }
+        },
+        {
+          "name": "xhpBridge0Value",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 40,
+          "y": 350,
+          "w": 870,
+          "h": 100,
+          "opts": {
+            "text": "NICHT VERFÜGBAR",
+            "size": 57,
+            "font": "bold",
+            "color": "#69C9F0",
+            "wrap": false
+          }
+        },
+        {
+          "name": "xhpBridge0Sub",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 40,
+          "y": 475,
+          "w": 870,
+          "h": 75,
+          "opts": {
+            "text": "Nur xHP nicht verifiziert · lokaler Bridge-Status wird geprüft",
+            "size": 24,
+            "font": "label",
+            "color": "#8b9099",
+            "wrap": true
+          }
+        },
+        {
+          "name": "xhpBridge1Label",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 980,
+          "y": 280,
+          "w": 870,
+          "h": 42,
+          "opts": {
+            "text": "xHP-VERBINDUNG",
+            "size": 25,
+            "font": "bold",
+            "color": "#8b9099",
+            "wrap": false
+          }
+        },
+        {
+          "name": "xhpBridge1Value",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 980,
+          "y": 350,
+          "w": 870,
+          "h": 100,
+          "opts": {
+            "text": "NICHT BESTÄTIGT",
+            "size": 57,
+            "font": "bold",
+            "color": "#E0A849",
+            "wrap": false
+          }
+        },
+        {
+          "name": "xhpBridge1Sub",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 980,
+          "y": 475,
+          "w": 870,
+          "h": 75,
+          "opts": {
+            "text": "xHP-Übertragung nicht bestätigt · keine Verbindung nachgewiesen",
+            "size": 24,
+            "font": "label",
+            "color": "#8b9099",
+            "wrap": true
+          }
+        },
+        {
+          "name": "xhpBridge2Label",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 1920,
+          "y": 280,
+          "w": 870,
+          "h": 42,
+          "opts": {
+            "text": "STEUERGERÄT-FLASHEN",
+            "size": 25,
+            "font": "bold",
+            "color": "#8b9099",
+            "wrap": false
+          }
+        },
+        {
+          "name": "xhpBridge2Value",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 1920,
+          "y": 350,
+          "w": 870,
+          "h": 100,
+          "opts": {
+            "text": "DEAKTIVIERT",
+            "size": 57,
+            "font": "bold",
+            "color": "#E33136",
+            "wrap": false
+          }
+        },
+        {
+          "name": "xhpBridge2Sub",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 1920,
+          "y": 475,
+          "w": 870,
+          "h": 75,
+          "opts": {
+            "text": "Deaktiviert · keine Programmierbefehle gesendet",
+            "size": 24,
+            "font": "label",
+            "color": "#8b9099",
+            "wrap": true
+          }
+        },
+        {
+          "name": "xhpFlashHeading",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 40,
+          "y": 605,
+          "w": 870,
+          "h": 45,
+          "opts": {
+            "text": "FLASHING-WORKFLOW",
+            "size": 27,
+            "font": "bold",
+            "color": "#69C9F0",
+            "wrap": true
+          }
+        },
+        {
+          "name": "xhpFlashStepSeg",
+          "rtype": "gpu",
+          "gpu": "teleSeg",
+          "x": 40,
+          "y": 650,
+          "w": 2740,
+          "h": 95,
+          "opts": {
+            "items": "Handy / xHP, WLAN / ENET, EGS prüfen, Flash-Status",
+            "sel": 0,
+            "disabled": false
+          }
+        },
+        {
+          "name": "xhpFlashSafety",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 40,
+          "y": 775,
+          "w": 2740,
+          "h": 65,
+          "opts": {
+            "text": "STATUS: GESPERRT · Kein autorisierter xHP-Flash-Transport verbunden",
+            "size": 29,
+            "font": "bold",
+            "color": "#E33136",
+            "wrap": true
+          }
+        },
+        {
+          "name": "xhpFlashHint",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 40,
+          "y": 855,
+          "w": 2740,
+          "h": 80,
+          "opts": {
+            "text": "Keine ECU-Programmierung verfügbar. Getriebe-Map-Auswahl und Flash-Start bleiben deaktiviert, bis eine kompatible Schnittstelle implementiert und freigegeben ist.",
             "size": 23,
             "font": "label",
             "color": "#8b9099",
