@@ -33,6 +33,7 @@ function createObserver(options){
  let lastDiscoveryProbeAt=null,lastTcpConnectAt=null,discoveryThenTcp=0;
  // Transient in-memory peer matching only; never expose or persist addresses.
  let probePeer=null;
+ let unmatchedTcpConnections=0;
  const DISCOVERY_WINDOW_MS=5000;
  function observed(bytes){
   const now=Date.now();
@@ -50,6 +51,7 @@ function createObserver(options){
   diagnosticRequests:diagnosticRequests,transferAcks:transferAcks,
   controlFrames:controlFrames,lastDiscoveryProbeAt:lastDiscoveryProbeAt,
   lastTcpConnectAt:lastTcpConnectAt,discoveryThenTcp:discoveryThenTcp,
+  unmatchedTcpConnections:unmatchedTcpConnections,
   discoveryResponding:false,ecuConnected:false,mhdCompatible:false,flashingAvailable:false});}
  function close(){
   started=false;
@@ -83,7 +85,7 @@ function createObserver(options){
        lastTcpConnectAt-lastDiscoveryProbeAt<=DISCOVERY_WINDOW_MS &&
        socket.remoteAddress===probePeer){
       discoveryThenTcp++;lastDiscoveryProbeAt=null;probePeer=null;
-     }
+     } else {unmatchedTcpConnections++;}
      const decoder=createDecoder();
      let sessionBytes=0;
      socket.setTimeout(idleMs,function(){timedOutClients++;socket.destroy();});
