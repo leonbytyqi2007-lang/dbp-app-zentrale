@@ -30,6 +30,9 @@ async function run(){
     const answer=frame(1,Buffer.concat([
      Buffer.from('dff462f190','hex'),Buffer.from('WBS12345678901234')]));
     socket.write(frame(2,Buffer.from('dff4','hex')));
+    // A valid-looking VIN addressed to another tester must not count.
+    socket.write(frame(1,Buffer.concat([
+     Buffer.from('dff562f190','hex'),Buffer.from('WBS12345678901234')])));
     socket.write(answer.slice(0,9));
     socket.write(answer.slice(9));
    });
