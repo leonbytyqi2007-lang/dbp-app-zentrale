@@ -21,6 +21,7 @@ function createObserver(options){
  }
  let udp=null,tcp=null,client=null,probes=0,frames=0,connections=0,rejectedClients=0,invalidFrames=0,started=false;
  let bytesObserved=0,firstTrafficAt=null,lastTrafficAt=null;
+ let unknownUdpDatagrams=0,udpBytesObserved=0,tcpBytesObserved=0;
  function observed(bytes){
   const now=Date.now();
   if(firstTrafficAt===null) firstTrafficAt=now;
@@ -31,6 +32,8 @@ function createObserver(options){
   tcpConnections:connections,rejectedClients:rejectedClients,invalidFrames:invalidFrames,
   hsfzFrames:frames,clientConnected:!!client,
   bytesObserved:bytesObserved,firstTrafficAt:firstTrafficAt,lastTrafficAt:lastTrafficAt,
+  unknownUdpDatagrams:unknownUdpDatagrams,udpBytesObserved:udpBytesObserved,
+  tcpBytesObserved:tcpBytesObserved,
   discoveryResponding:false,ecuConnected:false,mhdCompatible:false,flashingAvailable:false});}
  function close(){
   started=false;
@@ -45,7 +48,12 @@ function createObserver(options){
    let settled=false;
    function fail(err){close();if(!settled){settled=true;reject(err);}}
    u.on('error',fail);
-   u.on('message',function(data){if(data.equals(PROBE)){probes++;observed(data.length);}});
+   u.on('message',function(data){
+    udpBytesObserved=Math.min(Number.MAX_SAFE_INTEGER,udpBytesObserved+data.length);
+    observed(data.length);
+    if(data.equals(PROBE)) probes++;
+    else unknownUdpDatagrams++;
+   });
    u.bind(udpPort,host,function(){
     if(settled)return;
     const s=net.createServer(function(socket){
@@ -54,6 +62,7 @@ function createObserver(options){
      const decoder=createDecoder();
      socket.on('data',function(chunk){
       observed(chunk.length);
+      tcpBytesObserved=Math.min(Number.MAX_SAFE_INTEGER,tcpBytesObserved+chunk.length);
       try {frames+=decoder.push(chunk).length;}catch(e){invalidFrames++;socket.destroy();}
      });
      socket.on('error',function(){});

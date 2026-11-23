@@ -26,6 +26,8 @@ async function run(){
  await sleep(70);
  assert.strictEqual(discoveryReplies,0);
  assert.strictEqual(observer.status().udpProbes,1);
+ assert.strictEqual(observer.status().unknownUdpDatagrams,1);
+ assert.strictEqual(observer.status().udpBytesObserved,12);
  assert.ok(observer.status().bytesObserved>=6);
  assert.ok(observer.status().firstTrafficAt>0);
  assert.ok(observer.status().lastTrafficAt>=observer.status().firstTrafficAt);
@@ -64,6 +66,9 @@ async function run(){
  assert.strictEqual(result.udpProbes,1);
  assert.strictEqual(result.tcpConnections,3);
  assert.strictEqual(result.hsfzFrames,1);
+ assert.strictEqual(result.unknownUdpDatagrams,1);
+ assert.ok(result.tcpBytesObserved>=11);
+ assert.strictEqual(result.bytesObserved,result.udpBytesObserved+result.tcpBytesObserved);
  assert.ok(result.bytesObserved>=17,'only traffic counts, no payload is retained');
  assert.ok(result.lastTrafficAt>=result.firstTrafficAt);
  assert.strictEqual(result.rejectedClients,1);
