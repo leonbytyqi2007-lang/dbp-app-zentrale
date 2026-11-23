@@ -19,9 +19,10 @@ function createObserver(options){
    address:options.address});
   host=selected.address;udpPort=6811;tcpPort=6801;
  }
- let udp=null,tcp=null,client=null,probes=0,frames=0,connections=0,started=false;
+ let udp=null,tcp=null,client=null,probes=0,frames=0,connections=0,rejectedClients=0,invalidFrames=0,started=false;
  function status(){return Object.freeze({active:started,udpProbes:probes,
-  tcpConnections:connections,hsfzFrames:frames,clientConnected:!!client,
+  tcpConnections:connections,rejectedClients:rejectedClients,invalidFrames:invalidFrames,
+  hsfzFrames:frames,clientConnected:!!client,
   discoveryResponding:false,ecuConnected:false,mhdCompatible:false,flashingAvailable:false});}
  function close(){
   started=false;
@@ -40,11 +41,11 @@ function createObserver(options){
    u.bind(udpPort,host,function(){
     if(settled)return;
     const s=net.createServer(function(socket){
-     if(client){socket.destroy();return;}
+     if(client){rejectedClients++;socket.destroy();return;}
      client=socket;connections++;
      const decoder=createDecoder();
      socket.on('data',function(chunk){
-      try {frames+=decoder.push(chunk).length;}catch(e){socket.destroy();}
+      try {frames+=decoder.push(chunk).length;}catch(e){invalidFrames++;socket.destroy();}
      });
      socket.on('error',function(){});
      socket.on('close',function(){if(client===socket)client=null;decoder.reset();});
