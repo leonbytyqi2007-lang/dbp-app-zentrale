@@ -38,6 +38,27 @@ check(!!id7, 'Missing ID7 UI description');
 if (id7) for (const key of ['applicationFilePath','uiDescriptionFilePath']) {
   check(!!id7[key] && fs.existsSync(path.join(dir, 'rhmiData', id7[key])), 'Missing ID7 UI asset: ' + key);
 }
+// The user-facing app must have exactly three distinct iDrive 7 screens.
+const design = read('package/renderer/screens.json');
+const screens = design.screens || [];
+check(screens.length === 3, 'Expected exactly three DBPerformance pages');
+check(screens.map(s => s.name).join(',') === 'mapswitch,connect,xhp',
+  'Expected Live, MHD and xHP page order');
+check(screens.filter(s => s.entry === true).length === 1 &&
+  screens[0] && screens[0].entry === true, 'Only Live page may be the entry screen');
+for (let i = 0; i < screens.length; i++) {
+  const screen = screens[i];
+  check(screen.kind === 'gpu', 'Unexpected screen renderer: ' + screen.name);
+  const nav = (screen.components || []).find(c => c.name === 'dbpNav' + i);
+  check(!!nav && nav.gpu === 'teleShell' && nav.opts &&
+    nav.opts.sel === i && nav.opts.tabs ===
+    'Live-Anpassungen, MHD Flashing, xHP Flashing',
+    'Missing three-page navigation on ' + screen.name);
+}
+for (const name of ['flashSafety','flashHint','xhpFlashSafety','xhpFlashHint']) {
+  const found = screens.some(s => (s.components || []).some(c => c.name === name));
+  check(found, 'Missing flashing safety notice: ' + name);
+}
 if (errors.length) {
   console.error('SOURCE CHECK FAILED:');
   errors.forEach(e => console.error(' - ' + e));
