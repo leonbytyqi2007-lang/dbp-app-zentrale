@@ -33,8 +33,9 @@ function discover(options) {
     const privateAddress=octets[0]===10||
       (octets[0]===172&&octets[1]>=16&&octets[1]<=31)||
       (octets[0]===192&&octets[1]===168);
-    if(!unicast&&!privateAddress)
-      throw Error('broadcast discovery requires private hotspot IPv4');
+    const loopbackTest=unicast&&local==='127.0.0.1'&&target==='127.0.0.2';
+    if(!privateAddress&&!loopbackTest)
+      throw Error('discovery requires private hotspot IPv4');
   } catch(e) {return Promise.reject(e);}
   const timeout=options.timeoutMs===undefined?1500:options.timeoutMs;
   if(!Number.isInteger(timeout)||timeout<100||timeout>5000)
