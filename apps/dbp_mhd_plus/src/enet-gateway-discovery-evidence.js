@@ -42,6 +42,9 @@ function evaluate(options) {
   if(options.explicitConsent!==true) throw Error('explicit offline discovery evaluation required');
   const local=options.localAddress,mask=options.netmask;
   ipv4(local);ipv4(mask);
+  // Reject malformed netmasks even if there are no gateway replies.
+  // Otherwise a bad interface configuration could look like a normal timeout.
+  sameSubnet(local,local,mask);
   const replies=options.replies;
   if(!Array.isArray(replies)||replies.length>128) throw Error('bounded replies array required');
   const accepted=[];
