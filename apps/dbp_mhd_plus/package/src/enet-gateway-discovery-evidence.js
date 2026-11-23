@@ -29,7 +29,7 @@ function usablePeer(local,remote,mask) {
   return true;
 }
 function validIdentification(data) {
-  if(!Buffer.isBuffer(data)||data.length<6||data.readUInt16BE(4)!==0x11||
+  if(!Buffer.isBuffer(data)||data.length<6||data.length>4096||data.readUInt16BE(4)!==0x11||
     data.readUInt32BE(0)!==data.length-6) return false;
   const payload=data.slice(6);
   const offset=payload.indexOf(Buffer.from('BMWVIN','ascii'));

@@ -51,6 +51,15 @@ assert.strictEqual(mixed.gatewayAddress,null);
 const ambiguous=mod.evaluateDiscovery(Object.assign({},base,{replies:[reply('192.168.8.1'),reply('192.168.8.3')]}));
 assert.strictEqual(ambiguous.gatewayAddress,null);
 assert.strictEqual(ambiguous.ambiguous,true);
+// Reject oversized discovery datagrams even if their framing and VIN look valid.
+const oversized=reply('192.168.8.1');
+const padded=Buffer.alloc(4097);
+oversized.data.copy(padded,0);
+padded.writeUInt32BE(padded.length-6,0);
+assert.strictEqual(mod.validIdentification(padded),false);
+assert.strictEqual(mod.evaluateDiscovery(Object.assign({},base,{replies:[{
+  sourceAddress:'192.168.8.1',sourcePort:6811,data:padded
+}]})).discoveryEvidenceValid,false);
 const invalid=reply('192.168.8.1','INVALIDVIN1234567');
 assert.strictEqual(mod.validIdentification(invalid.data),false);
 const rejected=mod.evaluateDiscovery(Object.assign({},base,{replies:[
