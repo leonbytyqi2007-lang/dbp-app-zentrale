@@ -5,7 +5,6 @@
  */
 const net=require('net');
 const discovery=require('./enet-gateway-discovery-client');
-const decoder=require('./enet-gateway-discovery-evidence');
 const VIN_REQUEST=Buffer.from('000000050001f4df22f190','hex');
 function readVin(options) {
   options=options||{};
@@ -21,9 +20,11 @@ function readVin(options) {
     return new Promise(function(resolve){
       const socket=new net.Socket();
       let finished=false,pending=Buffer.alloc(0),vinRead=false;
+      // Absolute deadline: a peer cannot keep this diagnostic probe alive by trickling bytes.
+      const deadline=setTimeout(finish,timeout);
       function finish() {
         if(finished) return;
-        finished=true;socket.destroy();
+        finished=true;clearTimeout(deadline);socket.destroy();
         resolve(Object.freeze({gatewayVerified:true,vinRead:vinRead,
           ecuConnected:vinRead,mhdCompatible:false,flashingAvailable:false}));
       }
@@ -42,7 +43,7 @@ function readVin(options) {
           pending=pending.slice(6+len);
           // HSFZ 0x01 contains diagnostic replies; 0x02 is only an ACK.
           // Match positive UDS VIN response 62 F1 90, never return/log VIN.
-          if(type===1&&frame.length>=22&&frame[2]===0x62&&
+          if(type===1&&frame.length===22&&frame[0]===0xdf&&frame[1]===0xf4&&frame[2]===0x62&&
             frame[3]===0xf1&&frame[4]===0x90) {
             const vin=frame.slice(5,22).toString('ascii');
             if(/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)){vinRead=true;return finish();}
