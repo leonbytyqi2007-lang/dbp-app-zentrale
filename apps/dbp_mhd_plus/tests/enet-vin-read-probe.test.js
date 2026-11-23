@@ -15,7 +15,7 @@ async function run(){
  const absent=await probe.readVin(base);
  assert.strictEqual(absent.gatewayVerified,false);
  const udp=dgram.createSocket('udp4'),requests=[];
- let tcp;
+ let tcp,negativeOnly=false;
  try {
   await new Promise(function(resolve,reject){udp.once('error',reject);
    udp.bind(6811,'127.0.0.2',function(){udp.removeListener('error',reject);resolve();});});
@@ -33,8 +33,10 @@ async function run(){
     // A valid-looking VIN addressed to another tester must not count.
     socket.write(frame(1,Buffer.concat([
      Buffer.from('dff562f190','hex'),Buffer.from('WBS12345678901234')])));
-    socket.write(answer.slice(0,9));
-    socket.write(answer.slice(9));
+    if(!negativeOnly){
+     socket.write(answer.slice(0,9));
+     socket.write(answer.slice(9));
+    }
    });
   });
   await new Promise(function(resolve,reject){tcp.once('error',reject);
@@ -46,6 +48,12 @@ async function run(){
   assert.strictEqual(result.ecuConnected,false);
   assert.strictEqual(result.mhdCompatible,false);
   assert.strictEqual(result.flashingAvailable,false);
+  negativeOnly=true;
+  const rejected=await probe.readVin(base);
+  assert.strictEqual(rejected.gatewayVerified,true);
+  assert.strictEqual(rejected.vinRead,false);
+  assert.strictEqual(rejected.ecuConnected,false);
+  assert.strictEqual(rejected.flashingAvailable,false);
  } finally {
   await new Promise(function(resolve){udp.close(resolve);});
   if(tcp) await new Promise(function(resolve){tcp.close(resolve);});
