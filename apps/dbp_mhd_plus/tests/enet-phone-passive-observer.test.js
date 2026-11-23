@@ -71,6 +71,14 @@ async function run(){
  observer.stop();
  udp.close();
  assert.strictEqual(observer.status().active,false);
+ // A stopped observer can be explicitly restarted, but must remain passive.
+ const restarted=await observer.start();
+ assert.strictEqual(restarted.bindAddress,'127.0.0.1');
+ assert.strictEqual(observer.status().active,true);
+ assert.strictEqual(observer.status().discoveryResponding,false);
+ assert.strictEqual(observer.status().flashingAvailable,false);
+ observer.stop();
+ assert.strictEqual(observer.status().active,false);
  console.log('PASS: passive phone-side ENET observation counts real UDP/TCP traffic without replies');
 }
 run().catch(function(e){console.error(e);process.exitCode=1;});
