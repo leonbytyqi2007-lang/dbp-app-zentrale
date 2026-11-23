@@ -31,6 +31,20 @@ jobs:
         with:
           node-version: '22'
       - name: Verify read-only bridge observer and package consistency
-        run: node --test apps/dbp_mhd_plus/tests/*.test.js
+        shell: bash
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          for test_file in apps/dbp_mhd_plus/tests/*.test.js; do
+            echo "::group::$(basename "$test_file")"
+            if timeout --signal=TERM --kill-after=5s 45s node --test "$test_file"; then
+              echo "::endgroup::"
+            else
+              code=$?
+              echo "::error file=$test_file::Test failed or exceeded 45 seconds (exit $code)"
+              echo "::endgroup::"
+              exit "$code"
+            fi
+          done
       - name: Validate offline OAP archive preflight tests
         run: python3 -m unittest discover -s apps/dbp_mhd_plus/tests -p 'test_oap_archive.py'
