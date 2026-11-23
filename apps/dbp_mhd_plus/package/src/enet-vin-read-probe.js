@@ -1,7 +1,7 @@
 'use strict';
 /* Explicit opt-in, read-only UDS VIN query through a discovered ENET gateway.
  * Only service 22 F1 90 is sent. Never performs programming or security access.
- * Does not imply MHD adapter compatibility or authorize ECU flashing.
+ * A received VIN-like reply is untrusted network evidence, not ECU proof.\n * Does not imply MHD adapter compatibility or authorize ECU flashing.
  */
 const net=require('net');
 const discovery=require('./enet-gateway-discovery-client');
@@ -26,7 +26,7 @@ function readVin(options) {
         if(finished) return;
         finished=true;clearTimeout(deadline);socket.destroy();
         resolve(Object.freeze({gatewayVerified:true,vinRead:vinRead,
-          ecuConnected:vinRead,mhdCompatible:false,flashingAvailable:false}));
+          ecuConnected:false,mhdCompatible:false,flashingAvailable:false}));
       }
       socket.setTimeout(timeout,finish);
       socket.once('error',finish);
