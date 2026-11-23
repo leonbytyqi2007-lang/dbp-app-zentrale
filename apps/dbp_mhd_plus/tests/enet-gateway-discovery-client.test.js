@@ -57,6 +57,27 @@ async function run(){
   } finally {
     await new Promise(function(resolve){responder.close(resolve);});
   }
-  console.log('PASS: real UDP ENET discovery sends exact probe, validates reply, and never claims ECU access');
+  // A flooded UDP responder must fail closed instead of growing the reply list.
+  const flood=dgram.createSocket('udp4');
+  try {
+    await new Promise(function(resolve,reject){
+      flood.once('error',reject);
+      flood.bind(6811,'127.0.0.2',function(){flood.removeListener('error',reject);resolve();});
+    });
+    flood.on('message',function(message,peer){
+      if(!message.equals(Buffer.from('000000000011','hex'))) return;
+      const body=Buffer.from('BMWVINWBS12345678901234');
+      const response=Buffer.alloc(6+body.length);
+      response.writeUInt32BE(body.length,0);
+      response.writeUInt16BE(0x11,4);
+      body.copy(response,6);
+      for(let i=0;i<140;i++) flood.send(response,peer.port,peer.address);
+    });
+    await assert.rejects(client.discoverGateway(Object.assign({},base,{timeoutMs:500})),
+      /discovery reply limit exceeded/);
+  } finally {
+    await new Promise(function(resolve){flood.close(resolve);});
+  }
+  console.log('PASS: real ENET UDP discovery, bounded replies and fail-closed flood handling');
 }
 run().catch(function(e){console.error(e);process.exitCode=1;});
