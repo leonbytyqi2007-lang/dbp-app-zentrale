@@ -96,14 +96,17 @@ async function run(){
  // An idle phone must not monopolize the sole diagnostic observation slot.
  const idleObserver=create({explicitConsent:true,testLoopback:true,idleTimeoutMs:100});
  const idlePorts=await idleObserver.start();
+ try {
  const idle=net.connect(idlePorts.tcpPort,'127.0.0.1');
  await new Promise(function(resolve,reject){idle.once('connect',resolve);idle.once('error',reject);});
  await new Promise(function(resolve,reject){idle.once('close',resolve);idle.once('error',reject);});
+ // Client-side close can fire before the server-side close handler runs.
+ for(let tries=0;tries<50 && idleObserver.status().clientConnected;tries++) await sleep(10);
  assert.strictEqual(idleObserver.status().timedOutClients,1);
  assert.strictEqual(idleObserver.status().clientConnected,false);
  assert.strictEqual(idleObserver.status().flashingAvailable,false);
  assert.strictEqual(idleObserver.status().diagnosticRequests,0);
- idleObserver.stop();
+ } finally { idleObserver.stop(); }
  console.log('PASS: passive phone-side ENET observation counts real UDP/TCP traffic without replies');
 }
 run().catch(function(e){console.error(e);process.exitCode=1;});
