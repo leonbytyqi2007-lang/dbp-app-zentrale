@@ -29,7 +29,7 @@ function usablePeer(local,remote,mask) {
   return true;
 }
 function identificationVin(data) {
-  if(!Buffer.isBuffer(data)||data.length<6||data.length>4096||
+  if(!Buffer.isBuffer(data)||data.length<6||data.length>1024||
     data.readUInt16BE(4)!==0x11||data.readUInt32BE(0)!==data.length-6) return null;
   const payload=data.slice(6);
   const marker=Buffer.from('BMWVIN','ascii');
@@ -62,6 +62,8 @@ function evaluate(options) {
   // discovery as ambiguous instead of accidentally treating it as verified.
   // VINs remain transient and are never returned from this API.
   const observed=new Map(),conflicts=new Set();
+  // The gateway identity must not change across distinct IP addresses.
+  // A duplicated VIN on multiple peers is ambiguous even if each peer is valid.
   replies.forEach(function(reply){
     if(!reply||reply.sourcePort!==6811) return;
     const vin=identificationVin(reply.data);

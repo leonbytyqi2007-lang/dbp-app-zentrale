@@ -53,10 +53,18 @@ assert.strictEqual(ambiguous.gatewayAddress,null);
 assert.strictEqual(ambiguous.ambiguous,true);
 // Reject oversized discovery datagrams even if their framing and VIN look valid.
 const oversized=reply('192.168.8.1');
-const padded=Buffer.alloc(4097);
+const padded=Buffer.alloc(1025);
 oversized.data.copy(padded,0);
 padded.writeUInt32BE(padded.length-6,0);
 assert.strictEqual(mod.validIdentification(padded),false);
+// The offline parser must use the same 1024-byte limit as the live UDP client.
+const maxFrame=Buffer.alloc(1024);
+oversized.data.copy(maxFrame,0);
+maxFrame.writeUInt32BE(maxFrame.length-6,0);
+assert.strictEqual(mod.validIdentification(maxFrame),true);
+assert.strictEqual(mod.evaluateDiscovery(Object.assign({},base,{replies:[{
+  sourceAddress:'192.168.8.1',sourcePort:6811,data:maxFrame
+}]})).discoveryEvidenceValid,true);
 assert.strictEqual(mod.evaluateDiscovery(Object.assign({},base,{replies:[{
   sourceAddress:'192.168.8.1',sourcePort:6811,data:padded
 }]})).discoveryEvidenceValid,false);
