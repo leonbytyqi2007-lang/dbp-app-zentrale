@@ -29,7 +29,11 @@ function discover(options) {
     target=unicast?options.targetAddress:broadcastAddress(local,mask);
     if(unicast&&!evidence.usablePeer(local,target,mask))
       throw Error('target must be a distinct subnet peer');
-    if(!unicast&&(!/^((10)\\.|(172\\.(1[6-9]|2[0-9]|3[01]))\\.|(192\\.168)\\.)/.test(local)))
+    const octets=local.split('.').map(Number);
+    const privateAddress=octets[0]===10||
+      (octets[0]===172&&octets[1]>=16&&octets[1]<=31)||
+      (octets[0]===192&&octets[1]===168);
+    if(!unicast&&!privateAddress)
       throw Error('broadcast discovery requires private hotspot IPv4');
   } catch(e) {return Promise.reject(e);}
   const timeout=options.timeoutMs===undefined?1500:options.timeoutMs;
