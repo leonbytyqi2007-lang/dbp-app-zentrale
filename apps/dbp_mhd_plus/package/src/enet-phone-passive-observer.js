@@ -30,6 +30,8 @@ function createObserver(options){
  let unknownUdpDatagrams=0,udpBytesObserved=0,tcpBytesObserved=0;
  let timedOutClients=0,limitedClients=0;
  let diagnosticRequests=0,transferAcks=0,controlFrames=0;
+ let lastDiscoveryProbeAt=null,lastTcpConnectAt=null,discoveryThenTcp=0;
+ const DISCOVERY_WINDOW_MS=5000;
  function observed(bytes){
   const now=Date.now();
   if(firstTrafficAt===null) firstTrafficAt=now;
@@ -44,7 +46,8 @@ function createObserver(options){
   tcpBytesObserved:tcpBytesObserved,timedOutClients:timedOutClients,
   limitedClients:limitedClients,
   diagnosticRequests:diagnosticRequests,transferAcks:transferAcks,
-  controlFrames:controlFrames,
+  controlFrames:controlFrames,lastDiscoveryProbeAt:lastDiscoveryProbeAt,
+  lastTcpConnectAt:lastTcpConnectAt,discoveryThenTcp:discoveryThenTcp,
   discoveryResponding:false,ecuConnected:false,mhdCompatible:false,flashingAvailable:false});}
  function close(){
   started=false;
@@ -62,7 +65,7 @@ function createObserver(options){
    u.on('message',function(data){
     udpBytesObserved=Math.min(Number.MAX_SAFE_INTEGER,udpBytesObserved+data.length);
     observed(data.length);
-    if(data.equals(PROBE)) probes++;
+    if(data.equals(PROBE)){probes++;lastDiscoveryProbeAt=Date.now();}
     else unknownUdpDatagrams++;
    });
    u.bind(udpPort,host,function(){
@@ -70,6 +73,11 @@ function createObserver(options){
     const s=net.createServer(function(socket){
      if(client){rejectedClients++;socket.destroy();return;}
      client=socket;connections++;
+     lastTcpConnectAt=Date.now();
+     if(lastDiscoveryProbeAt!==null && lastTcpConnectAt>=lastDiscoveryProbeAt &&
+       lastTcpConnectAt-lastDiscoveryProbeAt<=DISCOVERY_WINDOW_MS){
+      discoveryThenTcp++;lastDiscoveryProbeAt=null;
+     }
      const decoder=createDecoder();
      let sessionBytes=0;
      socket.setTimeout(idleMs,function(){timedOutClients++;socket.destroy();});
