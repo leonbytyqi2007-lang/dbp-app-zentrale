@@ -392,10 +392,14 @@ function render() {
     coolCard('cool', m);
     // Noahbg OBD Bridge 1.0.0 is an independently installed BM3 read-only service.
     // Connection to its control socket proves only that the service answered.
-    screens.set('bridge0Value', { text: bridge.installed ? (bridge.enabled ? 'BRIDGE GEFUNDEN' : 'BRIDGE AUS') : 'NICHT ERKANNT', color: bridge.installed && bridge.enabled ? OK : AMBER });
-    screens.set('bridge0Sub', { text: bridge.installed ? ('Noahbg v' + bridge.version + ' / ' + bridge.state + (bridge.hotspotReady ? ' / Hotspot aktiv' : ' / Hotspot inaktiv')) : 'Status nicht verfügbar: Bridge fehlt, ist nicht erreichbar oder antwortet nicht', color: DIM });
+    // A previous successful observer response must never survive a failed refresh.
+    const bridgeFresh = !bridgeLastError && bridgeLastChecked > 0 &&
+        Date.now() - bridgeLastChecked <= 2 * POLL_MS + 5000;
+    const currentBridge = bridgeFresh ? bridge : { installed: false };
+    screens.set('bridge0Value', { text: currentBridge.installed ? (currentBridge.enabled ? 'BRIDGE GEFUNDEN' : 'BRIDGE AUS') : 'NICHT ERKANNT', color: currentBridge.installed && currentBridge.enabled ? OK : AMBER });
+    screens.set('bridge0Sub', { text: currentBridge.installed ? ('Noahbg v' + currentBridge.version + ' / ' + currentBridge.state + (currentBridge.hotspotReady ? ' / Hotspot aktiv' : ' / Hotspot inaktiv')) : 'Status nicht verfügbar oder veraltet; keine Verbindung bestätigt', color: DIM });
     // A client on the BM3-only bridge is not an MHD client: never present it as MHD connected.
-    const bridgeStage = bridgeStatus.connectionStage(bridge);
+    const bridgeStage = bridgeStatus.connectionStage(currentBridge);
     const bridgeStageText = {
         BRIDGE_NOT_DETECTED: ['MHD NICHT BESTÄTIGT', 'Bridge nicht verfügbar; keine MHD-Verbindung bestätigt'],
         BRIDGE_NOT_READY: ['BRIDGE NICHT BEREIT', 'Bridge deaktiviert oder Hotspot-Dienst inaktiv'],
@@ -500,7 +504,7 @@ function startScreens(rhmiApp, hosts) {
     gpu.connect();
     render();
     // reads only while the screen shows
-    setInterval(() => { if (screens.st && !screens.paused) { if (screens.st.name === 'connect') checkBridge(); else poll(); } }, POLL_MS);
+    setInterval(() => { if (screens.st && !screens.paused) { if (screens.st.name === 'connect' || screens.st.name === 'xhp') checkBridge(); else poll(); } }, POLL_MS);
 }
 
 // ---- TASU link --------------------------------------------------------------------------------------
