@@ -64,6 +64,30 @@ async function run(){
   } finally {
     await new Promise(function(resolve){responder.close(resolve);});
   }
+  // A malformed identification from the correct UDP port must not create
+  // discovery evidence or falsely mark a gateway as connected.
+  const malformed=dgram.createSocket('udp4');
+  try {
+    await new Promise(function(resolve,reject){
+      malformed.once('error',reject);
+      malformed.bind(6811,'127.0.0.2',function(){
+        malformed.removeListener('error',reject);resolve();
+      });
+    });
+    malformed.on('message',function(message,peer){
+      if(!message.equals(Buffer.from('000000000011','hex'))) return;
+      const invalid=Buffer.from('00000004001142414421','hex');
+      malformed.send(invalid,peer.port,peer.address);
+    });
+    const rejected=await client.discoverGateway(base);
+    assert.strictEqual(rejected.gatewayCandidates,0);
+    assert.strictEqual(rejected.discoveryEvidenceValid,false);
+    assert.strictEqual(rejected.gatewayAddress,null);
+    assert.strictEqual(rejected.ecuConnected,false);
+    assert.strictEqual(rejected.flashingAvailable,false);
+  } finally {
+    await new Promise(function(resolve){malformed.close(resolve);});
+  }
   // A flooded UDP responder must fail closed instead of growing the reply list.
   const flood=dgram.createSocket('udp4');
   try {
