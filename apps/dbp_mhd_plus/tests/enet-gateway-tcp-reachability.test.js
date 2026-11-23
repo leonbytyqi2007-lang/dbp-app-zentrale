@@ -25,7 +25,11 @@ async function run(){
  assert.strictEqual(noGateway.discoveryVerified,false);
  assert.strictEqual(noGateway.tcpReachable,false);
  const udp=dgram.createSocket('udp4');
- const tcp=net.createServer(function(socket){socket.end();});
+ const tcp=net.createServer(function(socket){
+  socket.on('data',function(chunk){bytesReceived+=chunk.length;});
+  socket.end();
+ });
+ let bytesReceived=0;
  let accepted=0;
  try {
   await new Promise(function(resolve,reject){udp.once('error',reject);
@@ -53,6 +57,7 @@ async function run(){
   assert.strictEqual(result.mhdCompatible,false);
   assert.strictEqual(result.flashingAvailable,false);
   assert.strictEqual(accepted,1);
+  assert.strictEqual(bytesReceived,0,'reachability must not send diagnostic frames');
  } finally {
   await new Promise(function(resolve){udp.close(resolve);});
   await new Promise(function(resolve){tcp.close(resolve);});

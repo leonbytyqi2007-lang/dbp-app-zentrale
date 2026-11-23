@@ -38,7 +38,10 @@ function checkGateway(options) {
           ecuConnected:false,mhdCompatible:false,flashingAvailable:false}));
       }
       if(signal&&signal.aborted) {onAbort();return;}
-      socket.setTimeout(timeout,function(){finish(false);});
+      // Absolute deadline: a stalled connection cannot evade the timeout by
+      // producing intermittent socket activity.
+      const deadline=setTimeout(function(){finish(false);},timeout);
+      socket.once('close',function(){clearTimeout(deadline);});
       socket.once('error',function(){finish(false);});
       socket.once('connect',function(){finish(true);});
       // The source address must match the interface used for discovery.
