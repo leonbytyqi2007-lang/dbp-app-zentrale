@@ -13,6 +13,9 @@ async function run(){
   assert.throws(function(){client.broadcastAddress('192.168.8.5','255.0.255.0');},/non-contiguous/);
   await assert.rejects(client.discoverGateway({explicitConsent:true,
     localAddress:'127.0.0.1',netmask:'255.0.0.0'}),/private hotspot/);
+  await assert.rejects(client.discoverGateway({explicitConsent:true,
+    localAddress:'198.51.100.10',targetAddress:'198.51.100.11',
+    netmask:'255.255.255.0',timeoutMs:120}),/private hotspot/);
   const base={explicitConsent:true,localAddress:'127.0.0.1',
     targetAddress:'127.0.0.2',netmask:'255.0.0.0',timeoutMs:120};
   await assert.rejects(client.discoverGateway(Object.assign({},base,{explicitConsent:false})),/consent/);
