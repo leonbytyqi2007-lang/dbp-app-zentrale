@@ -27,7 +27,8 @@
     "src/enet-gateway-discovery-evidence.js",
     "src/enet-gateway-discovery-client.js",
     "src/enet-gateway-tcp-reachability.js",
-    "src/enet-vin-read-probe.js"
+    "src/enet-vin-read-probe.js",
+    "src/enet-phone-passive-observer.js"
   ],
   "sdk": [
     "oap-sdk/src/core/OnlineApp.js",
