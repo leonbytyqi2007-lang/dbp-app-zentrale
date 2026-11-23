@@ -50,6 +50,7 @@ const { createHost }                   = require('./online-host.js');
 const flap                             = require('./flap.js');
 const bridgeStatus                     = require('./bridge-status.js');
 const phoneBridge = require('./phone-bridge-readiness.js'); // phone owns MHD maps and flash workflow
+let xhpInfoStep = 0;
 let flashInfoStep = 0; // informational navigation only; never triggers an ECU command
 
 const LOG = '[dbp_mhd_plus]';
@@ -322,6 +323,7 @@ function render() {
         sel: i, title: ['MapSwitch', 'Valves Control', 'Max Cooling', 'MHD Connect'][i],
         sub: 'DBPerformance MHD+ · iDrive 7', chips: chip,
     }));
+    screens.set('dbpNav2', {chips: [['EGS nicht verifiziert', 'warn']]});
     slotCard('map', m, 'MAP', m.map, m.map === null ? -1 : m.map - 1);
     flapCard('flap');
     coolCard('cool', m);
@@ -344,6 +346,25 @@ function render() {
     screens.set('flashHint', { text: 'Nur Anzeige · ' + bridgePlan.blockers.join(' · '), color: DIM });
     screens.set('bridge2Value', { text: 'FLASH DISABLED', color: CRIT });
     screens.set('bridge2Sub', { text: 'Read-only status integration. No programming requests.', color: DIM });
+
+    // xHP uses the original phone app and targets the EGS, not the MHD DME.
+    // Informational page only: no xHP ECU transport or flash command is available.
+    screens.set('xhpBridge0Value', {text:'NICHT VERIFIZIERT',color:AMBER});
+    screens.set('xhpBridge0Sub', {text:'xHP-Handy-App und Adapterprotokoll noch nicht geprüft',color:DIM});
+    screens.set('xhpBridge1Value', {text:'EGS NICHT VERBUNDEN',color:AMBER});
+    screens.set('xhpBridge1Sub', {text:'Kein bestätigter Diagnosepfad zum Getriebesteuergerät',color:DIM});
+    screens.set('xhpBridge2Value', {text:'FLASHEN DEAKTIVIERT',color:CRIT});
+    screens.set('xhpBridge2Sub', {text:'Keine xHP-Programmierung implementiert oder freigegeben',color:DIM});
+    screens.set('xhpFlashHeading', {text:'HANDY → IDRIVE → EGS · NICHT BEREIT',color:CRIT});
+    const xhpSteps=[
+        ['HANDY / xHP','Originale xHP-App verwaltet Getriebe-Maps'],
+        ['WLAN / ENET','xHP-Verbindungsprotokoll nicht verifiziert'],
+        ['INTERNE EGS','Getriebe-Diagnosepfad nicht verifiziert'],
+        ['FLASH-STATUS','GESPERRT · kein autorisierter xHP-Flash-Transport']
+    ];
+    screens.set('xhpFlashStepSeg', {sel:xhpInfoStep,disabled:false});
+    screens.set('xhpFlashSafety', {text:xhpSteps[xhpInfoStep].join(' · '),color:CRIT});
+    screens.set('xhpFlashHint', {text:'Nur Anzeige · xHP-Flashing ausschliesslich über die originale xHP-App; Bridge nicht freigegeben',color:DIM});
 }
 
 // a choice tapped (o: the segments' opts, sel = the part tapped); render() sets sel back to what the DME accepted
@@ -359,6 +380,11 @@ const navigationPage = (name) => {
 function onChange(name, o) {
     const fn = CHOICES[name], sel = o && o.sel;   // read now: render() below sets sel back on this same object
     const target = navigationPage(name);
+    if (name === 'xhpFlashStepSeg') {
+        if (Number.isInteger(sel) && sel >= 0 && sel < 4) xhpInfoStep = sel;
+        render();
+        return;
+    }
     if (name === 'flashStepSeg') {
         if (Number.isInteger(sel) && sel >= 0 && sel < 4) flashInfoStep = sel;
         render();
@@ -394,7 +420,7 @@ function startScreens(rhmiApp, hosts) {
     screens.bindHosts(hosts, { open: (name) => showScreen(name), close: closeScreen });
     screens.on('change', onChange);
     // the page opens: both tunes count as unknown again (one stray refusal must not lock a tab until a restart)
-    screens.on('show', () => { if (screens.st && screens.st.name === 'connect') checkBridge(); else poll(); render(); });
+    screens.on('show', () => { if (screens.st && (screens.st.name === 'connect' || screens.st.name === 'xhp')) checkBridge(); else poll(); render(); });
     // the user left for the HMI (touched it): leave the host state too, or the HMI would show its empty page
     screens.on('closed', (why) => { if (why !== 'hmi') STATES.slice().reverse().forEach(closeScreen); });
     gpu.connect();
