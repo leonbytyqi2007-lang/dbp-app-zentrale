@@ -7,6 +7,7 @@ const create=require('../src/enet-phone-passive-observer').createObserver;
 function sleep(ms){return new Promise(function(resolve){setTimeout(resolve,ms);});}
 async function run(){
  assert.throws(function(){create({testLoopback:true});},/consent/);
+ assert.throws(function(){create({explicitConsent:true,testLoopback:true,idleTimeoutMs:0});},/idle timeout/);
  const observer=create({explicitConsent:true,testLoopback:true});
  const ports=await observer.start();
  assert.strictEqual(ports.bindAddress,'127.0.0.1');
@@ -89,6 +90,16 @@ async function run(){
  assert.strictEqual(observer.status().flashingAvailable,false);
  observer.stop();
  assert.strictEqual(observer.status().active,false);
+ // An idle phone must not monopolize the sole diagnostic observation slot.
+ const idleObserver=create({explicitConsent:true,testLoopback:true,idleTimeoutMs:100});
+ const idlePorts=await idleObserver.start();
+ const idle=net.connect(idlePorts.tcpPort,'127.0.0.1');
+ await new Promise(function(resolve,reject){idle.once('connect',resolve);idle.once('error',reject);});
+ await new Promise(function(resolve,reject){idle.once('close',resolve);idle.once('error',reject);});
+ assert.strictEqual(idleObserver.status().timedOutClients,1);
+ assert.strictEqual(idleObserver.status().clientConnected,false);
+ assert.strictEqual(idleObserver.status().flashingAvailable,false);
+ idleObserver.stop();
  console.log('PASS: passive phone-side ENET observation counts real UDP/TCP traffic without replies');
 }
 run().catch(function(e){console.error(e);process.exitCode=1;});

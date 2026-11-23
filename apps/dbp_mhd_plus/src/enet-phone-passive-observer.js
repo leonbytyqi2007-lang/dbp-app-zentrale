@@ -7,10 +7,16 @@ const dgram=require('dgram'),net=require('net');
 const inspect=require('./enet-interface-inspector').inspectHotspot;
 const createDecoder=require('./hsfz-stream-decoder').createDecoder;
 const PROBE=Buffer.from('000000000011','hex');
+// Observation is temporary: never keep a diagnostic socket open indefinitely.
+const MAX_CLIENT_BYTES=2*1024*1024;
+const DEFAULT_IDLE_MS=15000;
 function createObserver(options){
  options=options||{};
  if(options.explicitConsent!==true) throw Error('explicit passive observation consent required');
  const test=options.testLoopback===true;
+ const idleMs=options.idleTimeoutMs===undefined?DEFAULT_IDLE_MS:options.idleTimeoutMs;
+ if(!Number.isInteger(idleMs)||idleMs<100||idleMs>60000)
+  throw RangeError('invalid observer idle timeout');
  let host,udpPort,tcpPort;
  if(test){
   host='127.0.0.1';udpPort=0;tcpPort=0;
@@ -22,6 +28,7 @@ function createObserver(options){
  let udp=null,tcp=null,client=null,probes=0,frames=0,connections=0,rejectedClients=0,invalidFrames=0,started=false;
  let bytesObserved=0,firstTrafficAt=null,lastTrafficAt=null;
  let unknownUdpDatagrams=0,udpBytesObserved=0,tcpBytesObserved=0;
+ let timedOutClients=0,limitedClients=0;
  function observed(bytes){
   const now=Date.now();
   if(firstTrafficAt===null) firstTrafficAt=now;
@@ -33,7 +40,8 @@ function createObserver(options){
   hsfzFrames:frames,clientConnected:!!client,
   bytesObserved:bytesObserved,firstTrafficAt:firstTrafficAt,lastTrafficAt:lastTrafficAt,
   unknownUdpDatagrams:unknownUdpDatagrams,udpBytesObserved:udpBytesObserved,
-  tcpBytesObserved:tcpBytesObserved,
+  tcpBytesObserved:tcpBytesObserved,timedOutClients:timedOutClients,
+  limitedClients:limitedClients,
   discoveryResponding:false,ecuConnected:false,mhdCompatible:false,flashingAvailable:false});}
  function close(){
   started=false;
@@ -60,7 +68,11 @@ function createObserver(options){
      if(client){rejectedClients++;socket.destroy();return;}
      client=socket;connections++;
      const decoder=createDecoder();
+     let sessionBytes=0;
+     socket.setTimeout(idleMs,function(){timedOutClients++;socket.destroy();});
      socket.on('data',function(chunk){
+      sessionBytes+=chunk.length;
+      if(sessionBytes>MAX_CLIENT_BYTES){limitedClients++;socket.destroy();return;}
       observed(chunk.length);
       tcpBytesObserved=Math.min(Number.MAX_SAFE_INTEGER,tcpBytesObserved+chunk.length);
       try {frames+=decoder.push(chunk).length;}catch(e){invalidFrames++;socket.destroy();}
