@@ -59,11 +59,6 @@ def catalog():
                 'No compiled DBPerformance OAP package',
                 'Vehicle compatibility tests pending',
             ]
-        elif app_id == 'dbp_fault_codes':
-            blockers = [
-                'Experimental diagnostic prototype; no verified installable OAP',
-                'Read-only diagnostic behavior and vehicle tests pending',
-            ]
         else:
             blockers = [
                 'Installable DBPerformance OAP package not verified',

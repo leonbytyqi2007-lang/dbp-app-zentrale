@@ -37,8 +37,8 @@ All DBPerformance applications must look and behave like one product family.
 
 ## Applications
 - `dbp_mhd_plus`: Live Adjustments and MHD Connect.
-- `dbp_fault_codes`: Overview and ECU Details.
-- `dbp_live_data`: Engine, Details, Settings.
+- Fault Codes: `dbp-idrive/apps/dtc_scanner` (own build).
+- Live Data: `dbp-idrive/apps/live_data` (own build).
 - Ambient Lighting: `dbp-idrive/apps/ambient_config` (own build).
 
 ## Implementation status

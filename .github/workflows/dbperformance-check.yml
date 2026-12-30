@@ -67,19 +67,8 @@ jobs:
         run: |
           find apps -type f -name '*.js' -print0 | xargs -0 -r -n1 node --check
 
-      - name: Test read-only Fault Codes decoder
+      - name: Test DBPerformance Navigation
         run: |
-          node apps/dbp_fault_codes/tests/dtc.test.js
-          node apps/dbp_fault_codes/tests/uds-dtc.test.js
-          node apps/dbp_fault_codes/tests/diagnostic-view.test.js
-          node apps/dbp_fault_codes/tests/screens.test.js
-          node apps/dbp_fault_codes/tests/screen-model.test.js
-          node apps/dbp_fault_codes/tests/controller.test.js
-          node apps/dbp_fault_codes/tests/input-adapter.test.js
-          node apps/dbp_fault_codes/tests/renderer-binding.test.js
-          node apps/dbp_fault_codes/tests/rhmi-host.test.js
-          node apps/dbp_fault_codes/tests/report-intake.test.js
-          node design/tests/oem-plus.test.js
           node apps/dbp_navigation/tests/integration.test.js
           node apps/dbp_navigation/tests/upstream-adapter.test.js
           node apps/dbp_navigation/tests/upstream-source.test.js
