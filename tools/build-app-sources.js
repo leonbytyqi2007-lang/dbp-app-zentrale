@@ -1,5 +1,5 @@
 'use strict';
-/* Prepare the three source-backed DBPerformance OAP apps for the pinned
+/* Prepare the source-backed DBPerformance OAP apps for the pinned
  * upstream MGU Store packSource linker. Never compiles, installs or flashes.
  * Requires no SDK donor and never contacts a vehicle. */
 const fs = require('fs');
@@ -8,7 +8,7 @@ const path = require('path');
 const crypto = require('crypto');
 const link = require('./upstream-oap/oap_link.js');
 const ROOT = path.resolve(__dirname, '..');
-const APPS = Object.freeze(['dbp_live_data', 'dbp_ambient', 'dbp_mhd_plus']);
+const APPS = Object.freeze(['dbp_live_data', 'dbp_ambient']);
 
 function copy(source, destination) {
     const st = fs.lstatSync(source);

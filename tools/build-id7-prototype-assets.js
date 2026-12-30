@@ -13,14 +13,14 @@ function stage(destination) {
   const root = path.resolve(destination);
   if (root === ROOT || ROOT.startsWith(root + path.sep) || root.startsWith(ROOT + path.sep))
     throw new Error('Destination must be outside repository');
-  const sharedRenderer = path.join(ROOT, 'apps/dbp_mhd_plus/package/renderer');
+  const sharedRenderer = path.join(ROOT, 'shared/id7/renderer');
   const requiredRuntime = ['screenapp.js', 'gpu.js', 'controller.js', 'kit', 'public',
     'widgets.js', 'tele-widgets.js', 'tele-clipgrid.js', 'tele-comfort.js', 'store-widgets.js'];
   for (const entry of requiredRuntime) {
     if (!fs.existsSync(path.join(sharedRenderer, entry))) throw new Error('Missing renderer runtime: ' + entry);
   }
   const referenceRhmi = JSON.parse(fs.readFileSync(path.join(ROOT,
-    'apps/dbp_mhd_plus/package/rhmiData/uiDescriptions/ID7/uiDescription.json'), 'utf8'));
+    'shared/id7/uiDescription.json'), 'utf8'));
   const referenceLogical = referenceRhmi.containers['1000'];
   const referenceState = referenceRhmi.containers['3000'];
   const logo = fs.readFileSync(path.join(ROOT, 'design/assets/dbperformance-logo.png'));
@@ -34,11 +34,11 @@ function stage(destination) {
     if (JSON.stringify(screens) !== JSON.stringify(states)) throw new Error('ID7 state mismatch: ' + app);
     if (rhmi.schemaVersion !== referenceRhmi.schemaVersion ||
         JSON.stringify(rhmi.containers['1000']) !== JSON.stringify(referenceLogical))
-      throw new Error('ID7 logical host contract differs from MHD+: ' + app);
+      throw new Error('ID7 logical host contract differs from the shared reference: ' + app);
     const prototypeState = rhmi.containers['3000'];
     if (!prototypeState || prototypeState.type !== referenceState.type ||
         JSON.stringify(prototypeState.components) !== JSON.stringify(referenceState.components))
-      throw new Error('ID7 RHMI title/state contract differs from MHD+: ' + app);
+      throw new Error('ID7 RHMI title/state contract differs from the shared reference: ' + app);
     if (renderer.screens.some(s => s.components.some(c =>
       c.opts && (c.opts.onTap || c.opts.action || c.opts.command))))
       throw new Error('Unexpected interactive vehicle action in read-only prototype: ' + app);
@@ -46,7 +46,7 @@ function stage(destination) {
     fs.mkdirSync(path.join(target, 'renderer'), {recursive:true});
     fs.mkdirSync(path.join(target, 'src'), {recursive:true});
     fs.mkdirSync(path.join(target, 'rhmiData/uiDescriptions/ID7'), {recursive:true});
-    // Copy the same renderer runtime used by MHD+; prototype-specific screens replace its design.
+    // Copy the same renderer runtime used by the shared reference; prototype-specific screens replace its design.
     // This is staging only; renderer lifecycle/compatibility on BMW hardware remains unverified.
     for (const entry of requiredRuntime) {
       fs.cpSync(path.join(sharedRenderer, entry), path.join(target, 'renderer', entry), {recursive:true});
@@ -58,7 +58,7 @@ function stage(destination) {
       fs.copyFileSync(path.join(source, 'src', entry), path.join(target, 'src', entry));
     }
     fs.copyFileSync(path.join(ROOT, 'tools/id7-prototype-runtime.js'), path.join(target, 'src', 'prototype-runtime.js'));
-    fs.copyFileSync(path.join(ROOT, 'apps/dbp_mhd_plus/package/src/online-host.js'), path.join(target, 'src', 'online-host.js'));
+    fs.copyFileSync(path.join(ROOT, 'shared/id7/online-host.js'), path.join(target, 'src', 'online-host.js'));
     fs.writeFileSync(path.join(target, 'src', 'main.js'), [
       "'use strict';",
       "// Source-only startup: no vehicle transport, no vehicle commands.",
@@ -77,7 +77,7 @@ function stage(destination) {
     fs.writeFileSync(path.join(target, 'SOURCE_ONLY.json'), JSON.stringify({
       app, hmi:'ID7', screens, canonicalLogoSha256:digest(logo),
       installable:false, rendererRuntimeStaged:true, readOnlyAdapterStaged:true,
-      rhmiStructureMatchesMhdReference:true,
+      rhmiStructureMatchesReference:true,
       missing:['BMW OAP SDK donor','deployable OAP package manifest and runner','vehicle transport validation','hardware testing']
     }, null, 2) + '\n');
   }

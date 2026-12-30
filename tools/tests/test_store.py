@@ -30,7 +30,7 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(len(self.catalog['apps']), len(json.loads((ROOT / 'mgu-repo.json').read_text())['components']))
         self.assertEqual({a['id'] for a in self.catalog['apps']},
                          {'dbp_live_data', 'dbp_ambient', 'dbp_fault_codes',
-                          'dbp_mhd_plus', 'dbp_navigation', 'dbp_service', 'dbp_seats',
+                          'dbp_navigation', 'dbp_service', 'dbp_seats',
               'dbp_drive_recorder'})
         self.assertTrue(all(a['installable'] is False and a['vehicleTested'] is False
                             for a in self.catalog['apps']))
@@ -42,7 +42,6 @@ class StoreTests(unittest.TestCase):
                 self.assertFalse(app['installable'])
         page = preview_module.render(self.catalog)
         self.assertEqual(page.count('What is missing?'), len(self.catalog['apps']))
-        self.assertIn('MHD phone protocol', page)
 
     def test_rejects_missing_readiness_blockers(self):
         modified = copy.deepcopy(self.catalog)

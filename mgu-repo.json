@@ -20,12 +20,6 @@
       "build": "unit"
     },
     {
-      "id": "dbp_mhd_plus",
-      "kind": "app",
-      "path": "apps/dbp_mhd_plus",
-      "build": "unit"
-    },
-    {
       "id": "dbp_navigation",
       "kind": "app",
       "path": "apps/dbp_navigation",

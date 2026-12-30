@@ -4,7 +4,6 @@ const fs=require('fs');
 const path=require('path');
 const root=path.resolve(__dirname,'../..');
 const apps=[
- ['dbp_mhd_plus','apps/dbp_mhd_plus/package/renderer/screens.json'],
  ['dbp_ambient','apps/dbp_ambient/package/renderer/screens.json'],
  ['dbp_fault_codes','apps/dbp_fault_codes/renderer/screens.json'],
  ['dbp_live_data','apps/dbp_live_data/package/renderer/screens.json']
@@ -27,4 +26,4 @@ for(const [app,file] of apps){
   assert.strictEqual(h.h,172);
  }
 }
-console.log('PASS: shared DBPerformance OEM+ shell across four apps (Live Data navigation migration pending)');
+console.log('PASS: shared DBPerformance OEM+ shell across three apps (Live Data navigation migration pending)');

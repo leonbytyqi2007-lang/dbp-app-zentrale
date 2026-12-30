@@ -67,14 +67,6 @@ jobs:
         run: |
           find apps -type f -name '*.js' -print0 | xargs -0 -r -n1 node --check
 
-      - name: Verify DBPerformance MHD+ source
-        run: |
-          node apps/dbp_mhd_plus/tests/check_id7.js
-          node apps/dbp_mhd_plus/tests/test_bridge_status.js
-          node apps/dbp_mhd_plus/tests/check_package_ready.js
-          node apps/dbp_mhd_plus/tests/enet-evidence.test.js
-          node apps/dbp_mhd_plus/tests/enet-trace-summary.test.js
-
       - name: Test read-only Fault Codes decoder
         run: |
           node apps/dbp_fault_codes/tests/dtc.test.js
@@ -138,18 +130,6 @@ jobs:
           path: |
             dist/dbp_seats_ID7_SOURCE_ONLY.tgz
             dist/dbp_drive_recorder_ID7_SOURCE_ONLY.tgz
-          if-no-files-found: error
-
-      - name: Archive MHD+ source (NOT installable)
-        run: |
-          mkdir -p dist
-          tar -czf dist/dbp_mhd_plus_ID7_SOURCE_ONLY.tgz -C apps/dbp_mhd_plus package mgu-app.json README.md
-
-      - name: Upload source archive
-        uses: actions/upload-artifact@v4
-        with:
-          name: dbp-mhd-plus-id7-source-only
-          path: dist/dbp_mhd_plus_ID7_SOURCE_ONLY.tgz
           if-no-files-found: error
 
   navigation-upstream:

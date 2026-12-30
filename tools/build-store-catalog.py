@@ -53,13 +53,7 @@ def catalog():
         assert isinstance(requirements, dict)
         # Explicit readiness reasons: a source tree or prototype is not an
         # installable BMW OAP. Never infer readiness from archive existence.
-        if app_id == 'dbp_mhd_plus':
-            blockers = [
-                'Compatible authorized BMW OAP SDK donor and compiled package missing',
-                'MHD phone protocol and adapterless connection not validated',
-                'Vehicle compatibility and safety tests pending',
-            ]
-        elif app_id == 'dbp_navigation':
+        if app_id == 'dbp_navigation':
             blockers = [
                 'Prototype depends on separately installed upstream integration',
                 'No compiled DBPerformance OAP package',
