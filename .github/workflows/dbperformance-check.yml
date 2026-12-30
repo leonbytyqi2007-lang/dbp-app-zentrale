@@ -79,7 +79,6 @@ jobs:
           node apps/dbp_fault_codes/tests/renderer-binding.test.js
           node apps/dbp_fault_codes/tests/rhmi-host.test.js
           node apps/dbp_fault_codes/tests/report-intake.test.js
-          node apps/dbp_ambient/tests/brand.test.js
           node design/tests/oem-plus.test.js
           node apps/dbp_navigation/tests/integration.test.js
           node apps/dbp_navigation/tests/upstream-adapter.test.js

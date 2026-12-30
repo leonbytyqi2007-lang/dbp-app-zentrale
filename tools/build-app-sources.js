@@ -8,7 +8,7 @@ const path = require('path');
 const crypto = require('crypto');
 const link = require('./upstream-oap/oap_link.js');
 const ROOT = path.resolve(__dirname, '..');
-const APPS = Object.freeze(['dbp_live_data', 'dbp_ambient']);
+const APPS = Object.freeze(['dbp_live_data']);
 
 function copy(source, destination) {
     const st = fs.lstatSync(source);

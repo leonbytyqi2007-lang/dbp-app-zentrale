@@ -8,12 +8,6 @@
       "build": "unit"
     },
     {
-      "id": "dbp_ambient",
-      "kind": "app",
-      "path": "apps/dbp_ambient",
-      "build": "unit"
-    },
-    {
       "id": "dbp_fault_codes",
       "kind": "app",
       "path": "apps/dbp_fault_codes",
