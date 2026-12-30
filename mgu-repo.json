@@ -6,24 +6,6 @@
       "kind": "app",
       "path": "apps/dbp_navigation",
       "build": "unit"
-    },
-    {
-      "id": "dbp_service",
-      "kind": "app",
-      "path": "apps/dbp_service",
-      "build": "unit"
-    },
-    {
-      "id": "dbp_seats",
-      "kind": "app",
-      "path": "apps/dbp_seats",
-      "build": "unit"
-    },
-    {
-      "id": "dbp_drive_recorder",
-      "kind": "app",
-      "path": "apps/dbp_drive_recorder",
-      "build": "unit"
     }
   ]
 }

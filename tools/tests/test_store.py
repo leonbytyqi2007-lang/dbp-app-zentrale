@@ -29,9 +29,7 @@ class StoreTests(unittest.TestCase):
     def test_all_registered_apps_are_preview_only(self):
         self.assertEqual(len(self.catalog['apps']), len(json.loads((ROOT / 'mgu-repo.json').read_text())['components']))
         self.assertEqual({a['id'] for a in self.catalog['apps']},
-                         {
-                          'dbp_navigation', 'dbp_service', 'dbp_seats',
-              'dbp_drive_recorder'})
+                         {'dbp_navigation'})
         self.assertTrue(all(a['installable'] is False and a['vehicleTested'] is False
                             for a in self.catalog['apps']))
 

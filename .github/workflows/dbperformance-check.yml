@@ -74,52 +74,6 @@ jobs:
           node apps/dbp_navigation/tests/upstream-source.test.js
           node apps/dbp_navigation/tests/brand.test.js
 
-      - name: Validate Seats and Drive Recorder ID7 screen layouts
-        run: python3 -m unittest discover -s tools/tests -p test_id7_prototype_screens.py -v
-
-      - name: Validate prototype RHMI host state contracts
-        run: python3 -m unittest discover -s tools/tests -p test_id7_host_contracts.py -v
-
-      - name: Test ID7 prototype startup lifecycle
-        run: node --test tools/tests/id7-prototype-runtime.test.js
-
-      - name: Stage branded ID7 prototype source assets
-        run: |
-          node tools/build-id7-prototype-assets.js /tmp/dbp-id7-prototype-assets
-          test -f /tmp/dbp-id7-prototype-assets/dbp_seats/src/rhmi-host.js
-          test -f /tmp/dbp-id7-prototype-assets/dbp_drive_recorder/src/rhmi-host.js
-          node --check /tmp/dbp-id7-prototype-assets/dbp_seats/src/main.js
-          node --check /tmp/dbp-id7-prototype-assets/dbp_drive_recorder/src/main.js
-          test -f /tmp/dbp-id7-prototype-assets/dbp_seats/src/online-host.js
-          node --check /tmp/dbp-id7-prototype-assets/dbp_seats/src/prototype-runtime.js
-          node --check /tmp/dbp-id7-prototype-assets/dbp_drive_recorder/src/rhmi-host.js
-          test -f /tmp/dbp-id7-prototype-assets/dbp_seats/renderer/screenapp.js
-          test -f /tmp/dbp-id7-prototype-assets/dbp_drive_recorder/renderer/gpu.js
-          node --check /tmp/dbp-id7-prototype-assets/dbp_seats/renderer/screenapp.js
-          node --check /tmp/dbp-id7-prototype-assets/dbp_drive_recorder/renderer/gpu.js
-          cmp design/assets/dbperformance-logo.png /tmp/dbp-id7-prototype-assets/dbp_seats/icon.png
-          cmp design/assets/dbperformance-logo.png /tmp/dbp-id7-prototype-assets/dbp_drive_recorder/icon.png
-          node -e "for (const app of ['dbp_seats','dbp_drive_recorder']) { const m=require('/tmp/dbp-id7-prototype-assets/'+app+'/SOURCE_ONLY.json'); if(m.installable!==false) process.exit(1) }"
-
-      - name: Archive branded ID7 prototype source packages (NOT installable)
-        run: |
-          mkdir -p dist
-          for app in dbp_seats dbp_drive_recorder; do
-            tar -czf "dist/${app}_ID7_SOURCE_ONLY.tgz" -C /tmp/dbp-id7-prototype-assets "$app"
-            tar -tzf "dist/${app}_ID7_SOURCE_ONLY.tgz" | grep -Fqx "$app/SOURCE_ONLY.json"
-            tar -tzf "dist/${app}_ID7_SOURCE_ONLY.tgz" | grep -Fqx "$app/src/main.js"
-            tar -tzf "dist/${app}_ID7_SOURCE_ONLY.tgz" | grep -Fqx "$app/icon.png"
-          done
-
-      - name: Upload Seats and Drive Recorder source packages
-        uses: actions/upload-artifact@v4
-        with:
-          name: dbperformance-id7-seats-recorder-source-only
-          path: |
-            dist/dbp_seats_ID7_SOURCE_ONLY.tgz
-            dist/dbp_drive_recorder_ID7_SOURCE_ONLY.tgz
-          if-no-files-found: error
-
   navigation-upstream:
     name: Build pinned Maps on cluster source
     runs-on: ubuntu-latest

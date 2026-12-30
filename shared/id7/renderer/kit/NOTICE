@@ -1,5 +1,0 @@
-Live Adjustments (javascript/main.js) is a port of cauliflowermossgrape/idrive7-apps apps/live_adjustments @421c113,
-MIT License, Copyright (c) 2026 cauliflowermossgrape: the license text is LICENSE in this folder. MHD's flap request in
-javascript/flap.js follows the same repository's real_adapters.js (MhdFlap). MG Flasher's requests in javascript/main.js
-follow mlurker/bmw-idrive7-advokat apps/advokat_live_adjustments/tuners.js @6419b85 (MG_FLASHER), a fork of the same app
-under the same MIT License. The renderer kit here: see SOURCE.
