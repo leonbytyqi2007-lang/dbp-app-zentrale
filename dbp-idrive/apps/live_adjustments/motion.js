@@ -40,7 +40,7 @@ class Motion {
         const m = v.tune || {}, level = m.tuner === 'mgf' ? m.slot : m.targetAgg;
         if (fresh || level !== this.level) { this.level = level; this.burnT = now; }
         const burning = v.page === 'Burbles' && animate && level > 0 && now - this.burnT < BURN_MS;
-        soon = soon || (turning && v.page === 'Exhaust Flap') || on || burning || !!(m.busy || v.busy || (v.xdrive && v.xdrive.busy) || (v.log && v.log.busy));
+        soon = soon || (turning && v.page === 'Exhaust Flap') || on || burning || !!(m.busy || v.busy || (v.log && v.log.busy));
         return { soon, fx: { s: now / 1000 % 3600, pos: this.pos, show: this.show, angle: this.angle, moving: turning ? Math.sin(Math.PI * p) : 0, sweep: on ? q : 0, lamp: on ? Math.pow(Math.sin(Math.PI * ease(q)), 0.7) : 0, animate, burning } };
     }
 }

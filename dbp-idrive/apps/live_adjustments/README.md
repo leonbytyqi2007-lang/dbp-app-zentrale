@@ -70,6 +70,16 @@ becomes OEM and stays OEM until Close is pressed again; Drive mode's Eco Pro bec
 Close comes back by itself once a live engine speed below the limit is back. Demo data never
 counts as an engine speed. Tests: `kit/tools/test_live_adjustments_exhaust.js`.
 
+### The exhaust flap by the steering wheel (experimental)
+
+Setting *Steering wheel: hold Cancel* → *Exhaust flap* (ships **Off**, issue #342). Holding the cruise
+control's **Cancel** key for 4 s (or 2 or 3 s: *Steering wheel: how long Cancel is held*) opens the flap; holding it again goes back to what was chosen before
+(Close, OEM or Drive mode; OEM when it was open already). It is the same as pressing the tab's buttons, so
+*Exhaust Flap* has to be **Armed** for the real valve and Stop all still wins. It works with the ignition on at any speed:
+only reads go to the BDC, and the flap's command is the app's usual one. Where the BDC does not report Cancel in a
+known place, it is learned once (*Learn*: hold Cancel about 3 s, then release). The Exhaust Flap tab shows its state
+in the top left corner. A Cancel hold while the cruise control runs also cancels the cruise control, as it always does.
+
 ## Tuned DME: BM3, MHD and MG Flasher
 
 Engine Map, Burbles, Active Sound and Max Cooling are **not BMW jobs**: the tuner's code in
@@ -153,143 +163,6 @@ Records up to six of fourteen engine values up to ten times a second. Stopped, t
   it as CSV, so it needs no connection between phone and car and works with CarPlay and Android Auto in use. A long log is
   spread over up to four codes with fewer values a second.
 - **To a USB stick**: the CSV in the folder `EngineConfig`.
-
-## xDrive (experimental)
-
-Switches xDrive off (rear-wheel drive) until the next ignition cycle, using the DSC's own
-diagnostic job `LMV_FUNKTION` (issue #28). The *xDrive (experimental)* setting ships **Off**:
-then no tab appears and nothing is sent. Code: `xdrive.js`.
-
-- DSC, diagnostic address `0x29`, DID `0xDBE1`: `22 DB E1` reads it (1 = xDrive on, 0 = off),
-  `2E DB E1 00` switches xDrive off. A full ignition cycle (terminal 15 off, then on) brings
-  xDrive back. On the DSC variants where `2E DB E1 01` was measured to bring it back at once
-  (`ON_INDEX` in `xdrive.js`: DSC_G30N `0F2850`, G01 X3 M40i) the tab also has an **xDrive on**
-  button - the same write with `01`, the same checks and double press. Elsewhere no "on" command
-  is sent.
-- The same job is in BMW's descriptions of both G-series DSC families (DSC_G20 and DSC_G30N), so
-  the tab works on any G car whose DSC answers `22 DB E1`. If the DSC answers the write with "not
-  in this session" (NRC `7E` / `7F`), the app opens the extended session (`10 03`) and sends the
-  same write once more.
-- The DBE1 path covers DSC_G20, DSC_G30N, DSC_G11, DSC_I1 and IB_G2X (and an unidentified DSC
-  that answers the read). A car with another unit at `0x29` and a G VIP (`0x39`, VIP_G05 /
-  VIP_G30N) uses the VIP's job instead: `2E DB 2F 00` (`STEUERN_LMV_FUNKTION_QDM`), sent with
-  the engine running or the car READY, stationary in P. `22 DB 44` is read and logged but not
-  shown as the mode (it read 0 in both modes on a G22); the front-axle torque shows the effect.
-  This is the G05 xDrive45e (IB_G05, `0F2500`), where the DBE1 write was accepted and did nothing
-  (issue #52).
-  On an ICE G05 (diesel X5: IB_G05 `0F2500`, VIP `0F2520`, LMV `0F2180`) the VIP takes the same
-  job with the engine **off** instead, as the DSC's DBE1: ignition on, P, stationary (measured:
-  xDrive to RWD, front-axle torque ~0, back after an ignition cycle). With the engine running it
-  answers NRC `33`, which there means the engine runs; the tab says to switch it off.
-- The DSC accepts the DBE1 write only with the ignition on, engine **off**, selector in P, parking
-  brake on and the car stationary; on a hybrid, READY with the engine stopped is allowed. The app
-  also refuses unless live data shows the ignition on, the engine off, the car stationary and the
-  selector not in R/N/D (it can't read the parking brake). Exception, measured on a G01 X3 M40i
-  (DSC_G30N `0F2850`, `ENGINE_RUNNING_OK` in `xdrive.js`): that DSC takes the write with the
-  engine **running** (P, parking brake, stationary) - and also in D during an auto start/stop
-  engine stop with the parking brake off, and stationary in D on the brake with the engine running
-  (owner's report): there the selector may be P or D (not R / N; `ANY_SELECTOR_OK` in `xdrive.js`),
-  "Stationary" stays the gate, and the "Engine off" check is left out on that variant. With the car reporting ignition on
-  (not READY) the engine counts as off whatever the rpm says: on some cars the rpm signal stays
-  above 50 for minutes after switching off (issue #28). The button has to be pressed twice
-  within 6 s.
-- The G05 xDrive45e has the same VIP (`0F2520`) and takes the job the same way, with the engine off
-  and the ignition on (confirmed in diagnostic mode, issue #52). Another VIP that answers NRC `33`
-  may want an unlock this app doesn't do; the tab suggests diagnostic mode first.
-- **Diagnostic mode:** where the DSC answers NRC `33` (security access) with every check green,
-  switch the ignition on in diagnostic mode (press Start three times quickly, without the brake)
-  and press again. That is how the write went through on a G26 (DSC_G20 `0F2510`, issue #63) and
-  a G20 330e (issue #52); the tab says so.
-- The mode comes from the transfer case itself when it has been read: the requested-torque
-  qualifier in `22 DB 32` (bytes 7-8, also the last byte of `DB31`) is `0x20` / `0x21` while the
-  LMV is active and `0xE8` after the OFF write (`(q & 0xC0) == 0xC0` = off; the same two values are
-  in ezl0l's G22 samples and in the G01 logs), engine on or off. Right after an accepted write the
-  LMV is read once more and the `command_accepted` line says `physicalEffect: verified_by_lmv`
-  when its qualifier agrees. Without a DB32 answer the old rule holds: with the engine off DBE1
-  reads 0 on the DSC_G20, so AWD / RWD from DBE1 is shown only once the engine is running (on the
-  DSC_G30N `0F2850` DBE1 reads 1 with the engine off too). Started in the same ignition cycle, the
-  cluster shows an all-wheel-drive notice. While xDrive is off the DSC stores DTC `480724` (LMV
-  function unavailable, sub-function inactive); after the ON write it stays as a historic entry.
-- Only the tab reads the DSC: the SGBD index (`22 F1 50`) once, then DBE1 every 4 s. A DSC that
-  refuses the read (a rear-wheel-drive car) is never written to.
-- Front-axle torque, to see the effect while driving: the transfer case (LMV, `0x19`), `22 DB 32`
-  (`LMV_MOMENT`: actual and requested Nm, raw / 4), every second while the tab is shown (the Nm
-  are shown with the engine running), plus the highest requested value while moving. With xDrive
-  off it stays at 0 Nm (−1.75…−2.5 Nm on every launch to 66 km/h on the G01, against 256…433 Nm
-  peaks before the write).
-- Transfer case variant: one `22 F1 50` (SGBD index) to the LMV when the tab opens, shown next to
-  the DSC variant. Known G-series units: `0F2180` (LMV-G ATC13, MPC5643L) and `0F29E0`
-  (LMV-G ATC13_2, TC233L). Read only: the app never codes or flashes the transfer case, so there
-  is no permanent xDrive off.
-
-Research: ezl0l's G22 M440i tests (DSC_G20, SGBD index `0F2510`; gist linked on issue #28),
-including a short closed-area drive where the LMV's front-axle torque request stayed at 0;
-IterioDev confirmed it on a 2023 230i xDrive. G01 X3 M40i LCI 2022 (DSC_G30N `0F2850`, LMV
-`0F29E0`): two closed-area drives with DB32 logged every 250 ms - write accepted with the engine
-running, `2E DB E1 01` restores AWD at once, front torque −1.75 Nm after / 433 Nm before, RWD
-persists after an engine start in the same ignition cycle. **Not established:** physical clutch
-state, ABS / stability control in motion, other DSC variants, prolonged use. Use at your own risk.
-
-### The exhaust flap by the steering wheel (experimental)
-
-Setting *Steering wheel: hold Cancel* → *Exhaust flap* (ships **Off**, issue #342). Holding the cruise
-control's **Cancel** key for 4 s (or 2 or 3 s: *Steering wheel: how long Cancel is held*) opens the flap; holding it again goes back to what was chosen before
-(Close, OEM or Drive mode; OEM when it was open already). It is the same as pressing the tab's buttons, so
-*Exhaust Flap* has to be **Armed** for the real valve and Stop all still wins. The keys are read the same way as
-for xDrive (below), but with the ignition on at any speed, xDrive on or off: only reads go to the BDC, and the
-flap's command is the app's usual one. The Exhaust Flap tab shows its state in the top left corner. A Cancel
-hold while the cruise control runs also cancels the cruise control, as it always does.
-
-### xDrive by the steering wheel (experimental)
-
-Setting *Steering wheel: hold Cancel* → *xDrive* (ships **Off**; only with *xDrive (experimental)* on). Holding the
-cruise control's **Cancel** key for 4 s while stationary switches xDrive off; holding it again
-switches it back on (only where *xDrive on* is offered). It is the same request as the tab's
-buttons - one hold stands for both presses - and the same gate, so nothing is sent while moving.
-Code: `cancel_hold.js`.
-
-- The head unit gets no event for the cruise keys. The BDC (`0x40`) reads them over LIN and
-  reports them by `22`: `0xE4B4` `LENKRAD_MFL_TASTEN` on BDC_G05 (18 bytes; `STAT_FGR_OFF`, the
-  Cancel key, is byte 6: `00` / `01`), `0xD081` `LENKRAD_MFL` on BDC_G11. `D081` is asked first,
-  `E4B4` when it is refused. A G01 X3 M40i answered `22 D0 81` with `7F 22 31` and works on `E4B4`.
-- Polled every 250 ms through the kit's `ReadOnlyDiag` (reads only), starting 3 s after the app is up,
-  only while the setting and xDrive are on, the ignition is on and the car is stationary (the gate's
-  speed check): nothing is read while driving or with the ignition off. A hold shorter than 4 s does nothing; LIM is not used
-  (it switches the speed limiter on).
-- *Learn*: hold Cancel ~3 s and release; the bytes that changed and went back become the key (for
-  `D081`, where no field is documented as Cancel, or a wheel whose `E4B4` byte differs). Every change
-  of the BDC's bytes is logged (`wheel E4B4 ...`).
-- Works while the app runs, also hidden after it was opened once (the head unit starts it on opening).
-- Seen working on one car (G01 X3 M40i, BDC answering `E4B4`); other BDC variants are untested.
-
-## xDrive diagnostic logging
-
-Lines prefixed `xdrive-diagnostic ` contain JSON for both DSC and VIP paths, including
-unknown variants. They record identification, blocked/confirmation presses, each existing
-write and session request, and the raw result (positive, negative, pending, unexpected,
-no response or transport error). Exchange IDs pair requests and results; attempt IDs group
-the two-press action. NRC names describe the response, not a diagnosis of its root cause.
-In particular, `33` alone does not prove that the engine is running or establish the unlock
-required by a particular ECU.
-
-Snapshots include the app version, route/target, ECU indexes, available vehicle values,
-the existing checks and recent read evidence with its age. Missing values are `null`;
-the parking brake and per-signal freshness are explicitly unknown. The SDK does not
-provide per-signal timestamps, so cached vehicle values must not be assumed fresh.
-An accepted write is logged as `physicalEffect: "not_verified"`: neither DBE1 nor a
-zero torque sample independently establishes the physical clutch state.
-
-Successful polling replies are included for 60 seconds after the first confirmation
-press; identification and failed exchanges are always recorded. Only the app's existing
-polls are observed, while the tab is shown: logging adds no ECU requests, retries, security
-unlock, reset or changes to the safety checks. It does not expose intermediate transport
-frames consumed internally by `Diag.physical()`. Failed reads replace the last evidence
-for that request with an explicit failure, not a cached successful value.
-
-For an issue, share the `xdrive-diagnostic` lines from identification through the refusal
-and subsequent normal reads, including `uds_request`/`uds_result` exchange IDs. These
-records deliberately omit VIN, ECU serial numbers and arbitrary vehicle/config objects.
-Review the rest of the app log for personal information before sharing it.
 
 ## Build and test
 

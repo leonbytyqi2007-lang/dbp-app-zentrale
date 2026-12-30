@@ -5,7 +5,6 @@
  * left, the car on the right (look.js); above, the tabs only: the top right corner is the HMI's (time, status icons).
  *
  *   Engine Map, Burbles, Max Cooling, Exhaust Flap, Active Sound, Valet     what was picked in Settings offers (v.tune, tune.js)
- *   xDrive, xDrive live                                                     v.xdrive, v.xlive
  *   Data Log                                                                v.log (datalog.js)
  *   over a page: the PIN (v.pin), the names of the maps and burble slots (v.names, names.js)
  *
@@ -51,13 +50,6 @@ function choices(v, act) {
     if (v.page === 'Max Cooling') return onOff('cooling', m.cooling, act.cooling, null);
     if (v.page === 'Active Sound') return onOff('asd', m.asd, act.asd, null);
     if (v.page === 'Valet') return onOff('valet', m.valet, act.valet, 'Less power');
-    if (v.page === 'xDrive') {
-        const x = v.xdrive || {}, ask = 'Press again to confirm', w = x.busy ? null : x.confirmWhat;
-        const on = { k: 'la_xdOn', a: 'xDrive on', b: w === 'on' ? ask : 'All four wheels', run: x.onAvailable && !x.busy ? act.xdriveOn : null };
-        if (x.mode === 'RWD' && !x.onAvailable) on.b = 'Back after an ignition cycle';
-        return { items: [on, { k: 'la_xdOff', a: 'xDrive off', b: w === 'off' ? ask : x.mode === 'REQUESTED' ? 'Requested' : 'Rear wheels only', run: x.busy ? null : act.xdriveOff }],
-            sel: x.mode === 'AWD' ? 0 : x.mode === 'RWD' || x.mode === 'REQUESTED' ? 1 : null, send: null, untold: x.mode === 'REQUESTED' };
-    }
     if (v.page === 'Exhaust Flap') {
         const flap = v.confirmed && v.confirmed !== 'UNKNOWN' ? v.confirmed : v.requested, sel = v.selected || v.requested;
         const now = flap === 'OPEN' ? 'Flap open' : flap === 'CLOSED' ? 'Flap closed' : null;
@@ -217,68 +209,6 @@ const PAGE = {
         pick(cv, v, act, X0, 104, 700, 190);
         const [line, type] = answer(v, v.tune.want && v.tune.want.valet != null ? translate('Sending to the DME') : null);
         says(cv, X0 + 4, 334, v.fx.s, line || pieces('Experimental, check that it really changed'), line ? type : 'dim', 700, line ? 'Experimental, check that it really changed' : null);
-    },
-
-    xDrive(cv, G, v, act) {
-        const x = v.xdrive || {}, on = onness(v, act);
-        L.car(cv, 'xd', v.colour); L.drive(cv, 'xd', on == null ? 0.3 : on, 1);
-        const dsc = (x.index ? (x.unit || 'DSC') + ' ' + x.index + ' · ' + translate(x.tested ? 'tested' : 'not tested') : translate('DSC not read yet')) + (x.path === 'vip' ? ' · VIP ' + x.vipIndex : '')
-            + (x.lmvIndex ? ' · ' + translate('transfer case') + ' ' + (x.lmvName || x.lmvIndex) : '');
-        text(cv, translate('Experimental') + ' · ' + dsc, X0 + 4, 80, 23, x.index && !x.tested ? ORANGE : DIM, { lit: true, max: 860 });
-        pick(cv, v, act, X0, 104, 690, 168);
-        (x.checks || []).slice(0, 6).forEach((c, i) => {
-            const cx = X0 + 4 + (i % 3) * 236, cy = 318 + Math.floor(i / 3) * 42;
-            if (c.ok === true) L.tick(cv, cx + 10, cy, 9, GREEN, 3.6); else if (c.ok === false) L.cross(cv, cx + 10, cy, 7, RED); else cv.circle(cx + 10, cy, 4, DIM);
-            text(cv, c.label, cx + 32, cy + 8, 23, c.ok === false ? WHITE : SOFT, { max: 196 });
-        });
-        const tq = x.torqueOk === false ? translate('not reported') : x.torque ? Math.round(x.torque.actual) + ' Nm' : '--', w = x.wheel && x.wheel.mode !== 'off' ? x.wheel : null;
-        tile(cv, X0, 394, 340, 82); text(cv, 'Front axle torque', X0 + 20, 426, 23, DIM, { max: 300 });
-        text(cv, tq, X0 + 20, 464, 36, x.torque ? WHITE : DIM, { bold: true, lit: true, max: 300 });
-        tile(cv, X0 + 356, 394, 334, 82); text(cv, 'Steering wheel', X0 + 376, 426, 23, DIM, { max: 294 });
-        text(cv, w ? w.text : 'Off', X0 + 376, 462, 26, w ? (w.mode === 'learn' ? ORANGE : WHITE) : DIM, { bold: true, max: 300 });
-        // the DSC's words; without any, what the mode shown is known from
-        const from = x.supported === false ? 'This DSC does not offer LMV_FUNKTION'
-            : x.mode === 'REQUESTED' ? (x.path === 'vip' ? 'Accepted by the VIP · the front-axle torque shows the effect' : 'Start the engine without switching the ignition off')
-            : x.mode === 'AWD' || x.mode === 'RWD' ? (x.modeFrom === 'lmv' ? 'read from the transfer case' : 'read from the DSC') : null;
-        const s = x.note || (from && (x.mode === 'AWD' || x.mode === 'RWD') ? translate(x.mode === 'AWD' ? 'xDrive on' : 'xDrive off') + ' · ' + translate(from) : from);
-        if (s) text(cv, s, X0 + 4, 507, 23, x.note ? (x.noteType === 'warn' ? ORANGE : x.noteType === 'go' ? '#8be8b4' : SOFT) : DIM, { max: 1490 });
-    },
-
-    'xDrive live'(cv, G, v, act) {
-        const x = v.xlive || {}, max = x.max || {}, xd = v.xdrive || {}, rear = isNum(x.rear) ? x.rear : null, front = rear == null ? null : 100 - rear;
-        L.car(cv, 'top', v.colour); L.drive(cv, 'top', front == null ? 0 : front / 50, rear == null ? 0 : rear / 60);
-        const pct = (n, d) => (isNum(n) ? (n > 0 && d ? '+' : '') + n.toFixed(d) + ' %' : '--'), slip = (n) => (!isNum(n) ? DIM : Math.abs(n) > 8 ? '#ff4a50' : Math.abs(n) > 3 ? ORANGE : WHITE);
-        ['FL', 'FR', 'RL', 'RR'].forEach((k, i) => {
-            const [px, py] = L.point('top', 12 + i), n = x.wheels ? x.wheels[k] : null;
-            text(cv, pct(n, 1), px, i % 2 === 0 ? py + 80 : py - 52, 30, slip(n), { align: 'center', bold: true, lit: true });
-        });
-        text(cv, 'Front', X0 + 4, 258, 24, DIM); text(cv, pct(front, 0), X0 + 4, 306, 50, front == null ? DIM : WHITE, { bold: true, lit: true });
-        text(cv, 'Rear', 1010, 258, 24, DIM, { align: 'right' }); text(cv, pct(rear, 0), 1010, 306, 50, rear == null ? DIM : WHITE, { bold: true, lit: true, align: 'right' });
-        const bx = X0 + 4, bw = 966;
-        cv.roundRect(bx, 488, bw, 8, 4, white(0.12));
-        if (front != null) { const f = bw * front / 100; cv.roundRect(bx, 488, f - 3, 8, 4, BLUE); cv.roundRect(bx + f + 3, 488, bw - f - 3, 8, 4, RED); }
-        const X = 1056, w = 244, h = 111, g = 12, cx = X + 126, cy = 108 + h + g / 2, r = 100;
-        tile(cv, X, 108, 504, h * 2 + g);
-        cv.arc(cx, cy, r - 1, r + 1, 0, 360, white(0.2)); cv.arc(cx, cy, r / 2 - 1, r / 2 + 1, 0, 360, white(0.2));
-        cv.fillRect(cx - r, cy, 2 * r, 1, white(0.09)); cv.fillRect(cx, cy - r, 1, 2 * r, white(0.09));
-        if (isNum(x.gLat) && isNum(x.gLong)) {
-            const q = Math.min(1, 1 / Math.max(0.001, Math.hypot(x.gLat, x.gLong))), gx = cx + x.gLat * q * r, gy = cy - x.gLong * q * r;
-            L.glow(cv, gx, gy, 34, '#ff3c3c', 0.6); cv.circle(gx, gy, 10, '#ff5a5e');
-        }
-        const num = (n, d, u) => (isNum(n) ? n.toFixed(d).replace(/^-(0(\.0*)?)$/, '$1') + u : '--');
-        const m = (n) => num(n, 2, ''), most = translate('Max') + ' ';
-        [['Lateral', num(isNum(x.gLat) ? Math.abs(x.gLat) : null, 2, ' g'), most + m(max.lat)], ['Longitudinal', num(x.gLong, 2, ' g'), most + m(max.acc) + ' / ' + m(isNum(max.brake) ? -max.brake : null)]].forEach(([a, b, c], i) => {
-            const y = 108 + i * (h + g);
-            text(cv, a, X + 262, y + 34, 24, DIM, { max: 230 }); text(cv, b, X + 262, y + 76, 42, b === '--' ? DIM : WHITE, { bold: true, lit: true, max: 230 });
-            text(cv, c, X + 262, y + 103, 22, SOFT, { lit: true, max: 230 });
-        });
-        L.button(cv, G, X + w + 16, 353, w, 42, 'Reset', act.peaks, 'la_peaks');
-        [['Max slip', num(max.slip, 1, ' %'), slip(max.slip)], null, ['Steering', num(x.steer, 0, '°')], ['Yaw rate', num(x.yaw, 1, ' °/s')], ['Front torque', xd.torque ? num(xd.torque.actual, 0, ' Nm') : '--'], ['Front to rear', pct(x.axle, 1)]].forEach((q, i) => {
-            if (!q) return;
-            const [a, b, c] = q;
-            const px = X + (i % 2) * (w + 16), y = 350 + Math.floor(i / 2) * 54;
-            L.hair(cv, px, y, w, 0.4); text(cv, a, px + 4, y + 35, 23, DIM, { max: 124 }); text(cv, b, px + w - 6, y + 37, 30, b === '--' ? DIM : c || WHITE, { bold: true, lit: true, align: 'right', max: 118 });
-        });
     },
 
     'Data Log'(cv, G, v, act) { require('./logpage').draw(cv, G, v, act); },

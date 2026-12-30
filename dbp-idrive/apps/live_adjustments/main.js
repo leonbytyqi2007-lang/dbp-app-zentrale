@@ -4,11 +4,6 @@
  *   Exhaust Flap - BMW's own 0x60FD on the DME, or MHD's flap setting with MHD picked (controller.js + adapters), always there;
  *   Engine Map / Burbles / Max Cooling / Active Sound / Valet - the tune picked in Settings
  *   ("Tuning software": Off, BM3, MHD, MG Flasher) gets its own tabs (tune.js). Off sends nothing;
- *   xDrive - EXPERIMENTAL, xDrive off until the ignition cycle (xdrive.js), only with its setting on;
- *   xDrive by the steering wheel - EXPERIMENTAL, hold the cruise Cancel key 4 s: off / back on (cancel_hold.js),
- *     its own setting, only with xDrive on; the BDC's key status is read, nothing else is sent;
- *   xDrive live - read only: front / rear split, wheel slip, steering, yaw and g, the highest with a reset (xdrive_live.js), with that setting
- *   or once the car showed it has xDrive;
  *   Data Log - read only: values of the engine unit, recorded, to a phone or a USB stick (datalog.js, logpage.js).
  *
  * Exhaust Flap modes: OEM (hand the flap back to the DME), OPEN (request it open) and
@@ -31,8 +26,6 @@ const { Canvas } = require('./kit/canvas');
 const UI = require('./ui');
 const { Controller, REFRESH_KEYS } = require('./controller');
 const { TuneControl } = require('./tune');
-const { XDriveControl } = require('./xdrive');
-const { XDriveLive } = require('./xdrive_live');
 const { CancelHold } = require('./cancel_hold');
 const { rescan, EVERY_MS: RESCAN_MS } = require('./rescan');
 const Car = require('./kit/car');
@@ -51,14 +44,13 @@ const PIN_PAGES = ['Engine Map', 'Burbles'];   // behind the PIN when its settin
 const HIDDEN_KEEP_MS = 20000;       // off the screen: every signal read this much longer (opened again: nothing built anew)
 const MHD_READ_MS = 2000;           // MHD: the shown tab's setting read again
 const FRAME_MS = 32, LIVE_MS = 100, STILL_MS = 250;   // a frame while something on the page moves, with live values, and while nothing does (a press draws at once)
-const LIVE_PAGES = ['xDrive', 'xDrive live', 'Data Log'];
+const LIVE_PAGES = ['Data Log'];
 const RPM_STALE_MS = 5000;          // the Close rpm guard: an engine speed older than this is none
 
-/** The tabs this car gets: the picked tune's pages, Exhaust Flap always, xDrive when switched on, xDrive live with it or
- * on a car that showed it has xDrive, Data Log always. */
-function pagesFor(f, xdrive, live) {
+/** The tabs this car gets: the picked tune's pages, Exhaust Flap and Data Log always. */
+function pagesFor(f) {
     return [].concat(f.map ? ['Engine Map'] : [], f.burbles ? ['Burbles'] : [], f.cooling ? ['Max Cooling'] : [], ['Exhaust Flap'],
-        f.asd ? ['Active Sound'] : [], f.valet ? ['Valet'] : [], xdrive ? ['xDrive'] : [], xdrive || live ? ['xDrive live'] : [], ['Data Log']);
+        f.asd ? ['Active Sound'] : [], f.valet ? ['Valet'] : [], ['Data Log']);
 }
 
 /** whose car the pages show: the licence asks for it by name */
@@ -103,24 +95,20 @@ async function runEngineConfig(ctx) {
         const { ui, settings, log } = ctx;
         const controller = new Controller(ctx);
         // engine speed for Max Cooling's rpm threshold: live values only, never the demo drive
-        // xDrive (experimental) also wants speed and the selector: live values only as well
         const car = new Car(ctx, ['rpm', 'speed', 'gear', 'condition', 'accel', 'temps']);
         const tune = new TuneControl(ctx, { rpm: () => { const d = car.data(); return d.demo ? null : d.rpm; } });
-        const xdrive = new XDriveControl(ctx, car);
-        const xlive = new XDriveLive(ctx, car);
         /* The car's signals read now: all of them on screen, and while the flap's rpm guard may have to act (Close asked
-         * for, Drive mode, the wheel shortcut); else in the background the ignition's state, and what the flap and xDrive
-         * need while they are switched on. The car stops sending the rest, so the app sleeps. A car that never sent the
-         * ignition's state: told by the engine speed. */
+         * for, Drive mode, the wheel shortcut); else in the background the ignition's state, and what the flap needs
+         * while it is armed. The car stops sending the rest, so the app sleeps. A car that never sent the ignition's
+         * state: told by the engine speed. */
         let hiddenAt = 0;
         const readNow = () => {
-            const now = Date.now(), x = xdrive.enabled || settings.get('xdriveWheel') === 'learn', known = Number.isFinite(car.data().condition);
+            const now = Date.now(), x = settings.get('cancelWheel') === 'learn', known = Number.isFinite(car.data().condition);
             if (shown) hiddenAt = 0; else if (!hiddenAt) hiddenAt = now;
             const on = shown || now - hiddenAt < HIDDEN_KEEP_MS;
-            const guard = controller.armedSetting && auto.limit && (auto.desired === 'CLOSED' || auto.linkOn || settings.get('xdriveWheel') === 'flap');
+            const guard = controller.armedSetting && auto.limit && (auto.desired === 'CLOSED' || auto.linkOn || settings.get('cancelWheel') === 'flap');
             car.need(on || guard ? ['rpm', 'speed', 'gear', 'condition', 'accel', 'temps']
                 : ['condition'].concat(controller.armedSetting || x || !known ? 'rpm' : [], x || !known ? 'speed' : [], x ? 'gear' : []));
-            xlive.read(on);
         };
         const motion = new Motion();
         let page = null;                    // by name: the tune's tabs come and go with the setting; null: the first
@@ -148,7 +136,7 @@ async function runEngineConfig(ctx) {
         // the four mode presses, each kicks a repaint (used by both the HMI bar and
         // the on-canvas buttons the kit draws when the app owns the screen)
         // Stop all (kit/panic.js) from any app: the flap handed back to the DME (the OEM press, as the button), and no
-        // flap, tune or xDrive request goes out until it ends (the tune and xDrive have no hand-back of their own)
+        // flap or tune request goes out until it ends (the tune has no hand-back of its own)
         const setMode = controller.setMode.bind(controller);
         controller.setMode = (mode) => (panicked && mode !== 'OEM' ? Promise.resolve(controller.state) : setMode(mode));
         if (ctx.onPanic) {
@@ -160,18 +148,11 @@ async function runEngineConfig(ctx) {
                 repaint();
             });
         }
-        // the cruise Cancel key held 4 s: xDrive off / back on (its setting, xDrive on, never under Stop all);
-        // the BDC is read only with the ignition on and the car stationary. Or the exhaust flap (#342): Open and back,
-        // read with the ignition on, driving too
+        // the cruise Cancel key held 4 s (#342): the exhaust flap Open and back; the BDC is read with the ignition on
         const hold = new CancelHold(ctx, {
-            fire: () => (panicked ? null : xdrive.triggerToggle().then(repaint)),
             fireFlap: () => (panicked ? null : auto.toggle().then(repaint)),
-            armed: () => xdrive.enabled,
-            window: () => xdrive.wheelWindow(),
             flapWindow: () => { const d = car.data(); return !d.demo && d.condition >= 7; },
-            quiet: () => xdrive.reading || xdrive.busy,     // one request at a time with the xDrive reads / write (#318)
         });
-        xdrive.linkBusy = () => hold.polling;
         const press = (mode) => () => { if (panicked && mode !== 'OEM') return null; const p = auto.press(mode); repaint(); return p.then(repaint).catch((e) => log.error('action', e)); };
         // a tune action: repaint at once (shows "Sending…"), then again with the DME's answer
         const tuneAct = (fn) => () => { if (panicked) return null; const p = fn(); repaint(); return p.then(repaint).catch((e) => log.error('tune', e)); };
@@ -184,13 +165,10 @@ async function runEngineConfig(ctx) {
             burblesApply: tuneAct(() => tune.applyBurbles(false)),
             burblesOff: tuneAct(() => tune.applyBurbles(true)),
             asd: (on) => tuneAct(() => tune.setAsd(on)),
-            xdriveOff: tuneAct(() => xdrive.requestOff()),
-            xdriveOn: tuneAct(() => xdrive.requestOn()),
         };
         // the PIN in front of the Engine Map and Burbles tabs (setting "PIN for Engine Map and Burbles"); locked again when the app leaves the screen
         const pin = new PinLock({ get: (k) => settings.get(k), set: (k, v) => settings.set(k, v) });
         acts.pinDigit = (n) => () => { pin.digit(n); repaint(); };
-        acts.peaks = () => { xlive.reset(); repaint(); };
         acts.pinBack = () => { pin.back(); repaint(); };
         acts.slot = (n) => tuneAct(() => tune.setSlot(n));
         acts.valet = (on) => tuneAct(() => tune.setValet(on));
@@ -216,7 +194,7 @@ async function runEngineConfig(ctx) {
             get: (k) => settings.get(k), set: (k, v) => settings.set(k, v), demo: isDemo, changed: () => repaint(),
             meter: new Meter({ log,
                 link: () => new (require('./kit/readonly-diag').ReadOnlyDiag)(ctx.signals, log, { gapMs: 10 }).init(),
-                may: () => { const d = car.data(); return !panicked && !d.demo && d.condition >= 7 && !tune.busy && !controller.view().busy && !xdrive.busy && !xdrive.reading && !hold.polling; } }),
+                may: () => { const d = car.data(); return !panicked && !d.demo && d.condition >= 7 && !tune.busy && !controller.view().busy && !hold.polling; } }),
             logger: new Logger({ dir: path.join(ctx.dataDir || '.', 'logs'), log,
                 space: (cb) => execFile('df', ['-kP', ctx.dataDir || '.'], { timeout: 5000 }, (e, out) => { const m = e ? null : /\s(\d+)\s+\d+%\s/.exec(String(out).split('\n')[1] || ''); cb(m ? Number(m[1]) / 1024 : null); }) }),
         });
@@ -224,7 +202,7 @@ async function runEngineConfig(ctx) {
         acts.logValue = (k) => () => { data.toggle(k); repaint(); };
         if (ui.onVisible) ui.onVisible((name, on) => { if (name !== 'MAIN') return; shown = on; readNow(); if (on) tune.opened(); else { pin.lock(); names.done(); data.show(false); } });
         if (ui.isVisible && ui.isVisible('MAIN')) shown = true;
-        const pages = () => pagesFor(tune.features(), xdrive.enabled, xlive.seen);
+        const pages = () => pagesFor(tune.features());
         /** the tab shown: the first until one is picked, or when the picked one went away */
         const at = () => { const l = pages(); return l.indexOf(page) < 0 ? l[0] : page; };
         const go = (p) => { if (p !== at()) names.done(); page = p; repaint(); };
@@ -240,9 +218,9 @@ async function runEngineConfig(ctx) {
             v.requested = auto.desired;          // the word when there is no read-back
             v.selected = panicked ? 'OEM' : auto.selected();     // the row lit: Drive mode, or the mode pressed (Close stays lit while paused); Stop all: handed back
             v.note = auto.note();
-            // the steering wheel's flap shortcut (#342): its state on this tab (learning too, when xDrive is off)
+            // the steering wheel's flap shortcut (#342): its state on this tab (learning too)
             const wv = hold.view();
-            v.wheel = wv.mode === 'flap' || (wv.mode === 'learn' && !xdrive.enabled) ? wv : null;
+            v.wheel = wv.mode === 'flap' || wv.mode === 'learn' ? wv : null;
             v.pages = pages();
             v.page = at();
             data.show(shown && v.page === 'Data Log');
@@ -263,13 +241,6 @@ async function runEngineConfig(ctx) {
             v.colour = settings.get('carColour');
             if (v.page === 'Max Cooling') v.temps = live.demo && !v.demo ? {} : { coolant: live.coolant, oil: live.oil };
             if (v.page === 'Data Log') v.log = data.view();
-            if (v.page === 'xDrive' || v.page === 'xDrive live') {
-                const r = xdrive.tick();             // DBE1 read now and then, only on this tab
-                if (r) r.then(repaint).catch((e) => log.error('xdrive', e));
-                v.xdrive = xdrive.view();
-                v.xdrive.wheel = hold.view();
-                if (v.page === 'xDrive live') v.xlive = xlive.view();
-            }
             const m = motion.step(v, now, open, settings.get('carAnim') !== false);
             v.fx = m.fx; v.angle = m.fx.angle; soon = m.soon || !!v.names || !!(v.log && v.log.rec);
             const t = ctx.theme();
@@ -295,7 +266,6 @@ async function runEngineConfig(ctx) {
         settings.onChange((key, value) => { pin.settingChanged(key, value); repaint(); });
         settings.onChange((key) => Promise.resolve(REFRESH_KEYS.indexOf(key) >= 0 || lost() ? controller.refresh() : controller.ident.platform !== controller.platform && controller.repick())
             .then(() => key === 'tuner' && tune.refresh())
-            .then(() => key === 'xdrive' && xdrive.refresh())
             .then(() => auto.settingsChanged(key))
             .then(repaint).catch((e) => log.error('settings', e)));
 
@@ -307,20 +277,18 @@ async function runEngineConfig(ctx) {
             },
         }, log).then((s) => log.info('drive mode ' + (s && s.error ? 'error: ' + s.error : 'subscribed')));
         // the Close rpm guard, also while the app is not on screen
-        setInterval(() => { auto.tick().catch((e) => log.error('rpm', e)); xdrive.watchIgnition(); }, 250);
+        setInterval(() => { auto.tick().catch((e) => log.error('rpm', e)); }, 250);
 
         await controller.start();        // read-only: detect DME + read state, no actuation
         await tune.start(controller.link);   // nothing at all while "Tuning software" is Off
-        await xdrive.start(controller.link); // nothing at all while "xDrive (experimental)" is Off
-        xlive.start();
         readNow();
         setInterval(readNow, 1000);
         // the diagnostic link often comes up after the app started (at boot): detect again then
         // (the car came up: the DME starts on its own strategy, so what is wanted - Drive mode's - goes again)
         if (controller.link) controller.link.onAvailable((on) => controller.refresh().then(() => tune.refresh())
-            .then(() => xdrive.refresh()).then(() => (on ? auto.linkUp() : null)).then(repaint).catch((e) => log.error('link', e)));
-        // the engine unit (armed) or the DSC (xDrive on) not found at start-up: looked for again, ignition on (rescan.js)
-        setInterval(rescan({ car, dmeLost: lost, xdrive, controller, log, repaint }), RESCAN_MS);
+            .then(() => (on ? auto.linkUp() : null)).then(repaint).catch((e) => log.error('link', e)));
+        // the engine unit (armed) not found at start-up: looked for again, ignition on (rescan.js)
+        setInterval(rescan({ car, dmeLost: lost, controller, log, repaint }), RESCAN_MS);
         await render();
         // the BDC is read for the Cancel key only now: the page is up and the units identified (one diagnostic link)
         setTimeout(() => hold.start(), 3000);
