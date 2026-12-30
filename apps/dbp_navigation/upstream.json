@@ -8,7 +8,7 @@
     "rendererPath": "native/cluster-render",
     "bridgePath": "native/waze-on-cluster",
     "license": "GPL-3.0-or-later (with component exceptions)",
-    "commit": "159e160d2573758d7a097758372eaeff4a54cd34"
+    "commit": "2439f15826f12676215c63c451ac8e93bd5d991d"
   },
   "features": {
     "clusterMap": "upstream",

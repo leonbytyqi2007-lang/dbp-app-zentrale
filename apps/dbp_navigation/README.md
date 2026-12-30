@@ -21,4 +21,4 @@
 5. No fixed vehicle model or tuning stage in UI. Follow the DBPerformance OEM+ design standard.
 
 ## Current status
-**Registered prototype in mgu-repo.json with a tested JavaScript control adapter.** No native upstream code copied, no installable DBPerformance navigation app, no changes to the vehicle, and no car/HUD validation. The upstream app can be installed separately following its own documentation.
+The upstream source is included in `dbp-navigation/` (GPL-3.0-or-later with the exceptions named in its README; keep all licence files and notices). Branded with the DBPerformance title and icon by `tools/apply-branding.js`. The upstream app ID and native services are unchanged. No DBPerformance package has been built and nothing is vehicle-tested.

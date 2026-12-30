@@ -8,7 +8,7 @@
   ],
   "upstream": {
     "repository": "robertnisipeanu/idrive-apps",
-    "commit": "159e160d2573758d7a097758372eaeff4a54cd34",
+    "commit": "2439f15826f12676215c63c451ac8e93bd5d991d",
     "app": "robertn_waze_cluster",
     "requiresSeparateInstallation": true
   },

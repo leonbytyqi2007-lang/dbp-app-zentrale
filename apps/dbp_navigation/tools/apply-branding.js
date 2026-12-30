@@ -13,7 +13,8 @@ for(const file of files){
   const full=path.join(dir,file);
   const data=JSON.parse(fs.readFileSync(full,'utf8'));
   if(!data.words||!Object.prototype.hasOwnProperty.call(data.words,'Maps on cluster'))throw Error('Missing upstream title translation: '+file);
-  data.words['Maps on cluster']='DBPerformance Navigation';
+  delete data.words['Maps on cluster'];
+  data.words['DBPerformance Navigation']='DBPerformance Navigation';
   fs.writeFileSync(full,JSON.stringify(data,null,2)+'\n');
   changed++;
 }
@@ -37,27 +38,10 @@ if(width<128||height<128||width>2048||height>2048)throw Error('Logo dimensions o
 const iconPath=path.join(app,'package/rhmiData/variantGroups/Common/images/robertn_waze_cluster_icon.png');
 if(!fs.existsSync(iconPath))throw Error('Upstream app icon missing');
 fs.copyFileSync(logoPath,iconPath);
-// Add a small, vehicle-neutral DBPerformance heading to the existing RHMI page.
-// Preserve all original controls, labels, states, and native map services.
-const pagePath=path.join(app,'src/robertn_waze_cluster.js');
-let page=fs.readFileSync(pagePath,'utf8');
-const generalHeading="[HEAD_GENERAL_NAME, t('General')]";
-if(!page.includes(generalHeading))throw Error('Upstream main page heading changed');
-page=page.replace(generalHeading,"[HEAD_GENERAL_NAME, 'DBPerformance · ' + t('General')]");
-const hudHeading="[HEAD_HUD_NAME, t('HUD')]";
-if(!page.includes(hudHeading))throw Error('Upstream HUD heading changed');
-page=page.replace(hudHeading,"[HEAD_HUD_NAME, 'DBPerformance · ' + t('HUD')]");
-fs.writeFileSync(pagePath,page);
-// Brand the initial RHMI page description too, before dynamic labels arrive.
-// BMW ID7 owns the LT_State_Wide layout, fonts and theme; don't fake unsupported styling.
-const uiPath=path.join(app,'package/rhmiData/uiDescriptions/ID7/uiDescription.json');
-const ui=JSON.parse(fs.readFileSync(uiPath,'utf8'));
-const components=ui.containers?.['1']?.components;
-if(!components)throw Error('Upstream ID7 RHMI main state changed');
-for(const [name,label] of [['wocHeadGeneral','DBPerformance · General'],['wocHeadHud','DBPerformance · HUD']]){
-  const item=Object.values(components).find(x=>x.name===name);
-  if(!item||item.type!=='label'||!item.rows?.[0]?.Text)throw Error('Missing RHMI heading '+name);
-  item.rows[0].Text.value=label;
-}
-fs.writeFileSync(uiPath,JSON.stringify(ui,null,2)+'\n');
+// Regenerate the packaged texts and point the upstream translation test at the new title.
+const testPath=path.join(app,'tools/test_i18n.js');
+const test=fs.readFileSync(testPath,'utf8');
+if(!test.includes("'Maps on cluster'"))throw Error('Upstream translation test changed');
+fs.writeFileSync(testPath,test.replace("'Maps on cluster'","'DBPerformance Navigation'"));
+require('child_process').execFileSync(process.execPath,[path.join(app,'tools/gen_locales.js')],{stdio:'inherit'});
 console.log('Branded '+changed+' locale titles. Original upstream app ID and native services unchanged.');
