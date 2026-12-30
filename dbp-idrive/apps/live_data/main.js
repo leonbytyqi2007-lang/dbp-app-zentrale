@@ -83,6 +83,7 @@ const Sim = require('./kit/sim');
 const TwinDme = require('./kit/twin_dme');
 const HunterTab = require('./hunter_tab');
 const { Logger, fixed } = require('./logger');
+const TIMING = require('./timing');
 const { Direct } = require('./direct');
 
 const W = 1600, H = 520, COLS = 5, CARDS = 30, ROWS = PAGES.ROWS, ROW_H = PAGES.ROW_H;
@@ -1090,7 +1091,7 @@ async function runLiveData(ctx) {
         const logger = new Logger({ dir: path.join(ctx.dataDir, 'logs'), log,
             space: (cb) => execFile('df', ['-kP', ctx.dataDir], { timeout: 5000 }, (e, out) => { const m = e ? null : /\s(\d+)\s+\d+%\s/.exec(String(out).split('\n')[1] || ''); cb(m ? Number(m[1]) / 1024 : null); }) });
         // for a full throttle pull: car signals by id, the engine unit's values by name (those it hasn't are left out)
-        const PULL = ['sig:rpm', 'sig:pedal', 'sig:speed', 'Boost', 'Ignition angle', 'Knock control retard (mean)', 'Intake air', 'High pressure fuel (rail)', 'Lambda'];
+        const PULL = ['sig:rpm', 'sig:pedal', 'sig:speed', 'Boost', 'Ignition angle', 'Ignition angle, cylinder 1', 'Ignition angle, cylinder 2', 'Ignition angle, cylinder 3', 'Ignition angle, cylinder 4', 'Ignition angle, cylinder 5', 'Ignition angle, cylinder 6', 'Knock control retard (mean)', 'Intake air', 'High pressure fuel (rail)', 'Lambda'];
         function pullItems() {
             const u = engineUnit(), have = {};
             (usefulOf(u) || []).forEach((g) => g.items.forEach((ur) => { if (!have[ur.item.name]) have[ur.item.name] = ur; }));
@@ -1175,6 +1176,7 @@ async function runLiveData(ctx) {
             const ns = screens.length + (screens.length < SCR.MAX_SCREENS ? 1 : 0);
             screens.forEach((sc, i) => list.push({ group: 'gauges', screen: sc, p: i, n: ns }));
             if (screens.length < SCR.MAX_SCREENS) list.push({ group: 'gauges', screen: blank, p: screens.length, n: ns, blank: true });
+            list.push({ group: 'timing', p: 0, n: 1 });
             if (tripsOn()) for (let p = 0; p < 2; p++) list.push({ group: 'trips', p, n: 2 });
             for (let p = 0; p < lg; p++) list.push({ group: 'log', p, n: lg });
             const sn = n(sigView().length);
@@ -1319,6 +1321,7 @@ async function runLiveData(ctx) {
             const shown = its.length ? its.filter((x) => x.unit).map((x) => [x.unit, x.useful ? asks(x.unit, x.useful) : x.row ? [x.row] : []])
                 : pg && pg.group === 'energy' ? shownRows(pg).filter((r) => r.unit).map((r) => [r.unit, rowAsks(r.unit, r)])
                     : pg && pg.unit && !pg.unit.sig ? shownRows(pg).map((r) => [r.unit || pg.unit, rowAsks(r.unit || pg.unit, r)]) : [];
+            if (pg && pg.group === 'timing') { const u = engineUnit(); shown.push([u, timingRows(u).reduce((l, ur) => l.concat(ur ? usefulRows(u, ur) : []), [])]); }
             // a log running: its values too, whatever page is shown
             const logging = fg && logger.on;
             if (logging) logItems.forEach((s) => { const x = item(s.k, s.fav); if (x.unit) shown.push([x.unit, x.useful ? asks(x.unit, x.useful) : x.row ? [x.row] : []]); });
@@ -1508,6 +1511,7 @@ async function runLiveData(ctx) {
             if (pg.group === 'hunter') { hunterTab.press(pg.p); changed(); return; }
             if (pg.screen) { openGauge(cursor); return; }                                          // a gauge: choose its value
             if (pg.group === 'units' && !pg.unit) { if (units[cursor]) goUnit(units[cursor]); return; }
+            if (pg.group === 'timing') { timingMax = []; changed(); return; }
             if (pg.group === 'trips' && pg.p === 1) openPrice();
             if (pg.group === 'log') { const r = listRows(pg)[cursor]; if (r && r.run) r.run(); return; }
             // on one of this drive's totals: they start again
@@ -1559,7 +1563,7 @@ async function runLiveData(ctx) {
         function buttons() {
             const pg = current();
             hunterSync();
-            ui.text('BTN_ACTION', inline ? 'Done' : pg.group === 'hunter' ? hunterTab.actionLabel(pg.p) : pg.screen ? 'Layout: ' + SCR.layout(pg.screen.layout).name
+            ui.text('BTN_ACTION', inline ? 'Done' : pg.group === 'hunter' ? hunterTab.actionLabel(pg.p) : pg.group === 'timing' ? 'Max zurücksetzen' : pg.screen ? 'Layout: ' + SCR.layout(pg.screen.layout).name
                 : pg.group === 'trips' ? (tc.price ? 'Fuel price: ' + tc.price.toFixed(2) + ' ' + currency() : 'Set the fuel price')
                     : pg.group === 'log' ? (logger.on ? 'Stop log' : 'Start log')
                     : pg.group === 'units' && pg.unit ? (sweep && sweep.u === pg.unit ? 'Stop reading' : 'Read all') : busy ? 'Scanning...' : 'Scan units');
@@ -1569,6 +1573,7 @@ async function runLiveData(ctx) {
             const pg = current();
             if (inline) { inlineDone(inline.back()); return; }
             if (pg.group === 'hunter') { hunterTab.action(pg.p); buttons(); changed(); return; }
+            if (pg.group === 'timing') { timingMax = []; changed(); return; }
             if (pg.screen) { setLayout(pg.screen, SCR.nextLayout(pg.screen.layout)); return; }        // the next layout; its values stay (by position)
             if (pg.group === 'trips') { openPrice(); return; }
             if (pg.group === 'log') { logToggle(); return; }
@@ -1677,6 +1682,36 @@ async function runLiveData(ctx) {
                 scroll: scrolls ? scrollOf(pg) : null, key: listKey(pg), cursor: browsing ? cursor : -1,
                 empty: u.demo ? 'Loading...' : 'The engine unit has no values to show',
             }) || gliding;
+        }
+
+        /* ---------- Zündung: ignition retard per cylinder, estimated (timing.js) ---------- */
+        let timingMax = [];
+        /** the engine unit's entries the page reads: the cylinders' ignition angles, then the mean retard (null: not there) */
+        function timingRows(u) {
+            const all = [];
+            (usefulOf(u) || []).forEach((g) => g.items.forEach((ur) => all.push(ur)));
+            const by = (id) => all.find((ur) => ur.item.c && ur.item.c[0] === id) || null;
+            return TIMING.ANGLES.map(by).filter(Boolean).concat([by(TIMING.MEAN)]);
+        }
+        function drawTiming(cv, t) {
+            const u = engineUnit(), urs = timingRows(u), meanUr = urs.pop();
+            const vals = urs.map((ur) => usefulRaw(u, ur).n), mean = meanUr ? usefulRaw(u, meanUr).n : undefined;
+            // only values read at about the same time are compared: the angle changes with load and engine speed
+            const times = urs.concat(meanUr ? [meanUr] : []).reduce((l, ur) => l.concat(usefulRows(u, ur).map((r) => (u.res[r.key] && u.res[r.key].ok ? u.res[r.key].t : 0))), []);
+            const fresh = times.length && Math.max(...times) - Math.min(...times) < 1000;
+            const est = fresh ? TIMING.estimate(vals, mean) : null;
+            if (est) est.forEach((v, i) => { timingMax[i] = Math.max(timingMax[i] || 0, v); });
+            G.panel(cv, t, 24, 52, 1552, 460, 'Zündrücknahme');
+            const deg = (v) => (Number.isFinite(v) ? (v >= 0.05 ? '-' : '') + Math.abs(v).toFixed(1) + '°' : '-');
+            const n = urs.length || 6, w = (1504 - (n - 1) * 16) / n;
+            for (let i = 0; i < n; i++) {
+                const x = 48 + i * (w + 16), v = est ? est[i] : undefined, mid = x + w / 2;
+                cv.roundRect(x, 120, w, 300, 10, t.track);
+                cv.text('Zyl. ' + (i + 1), mid, 165, 28, t.text, { align: 'center' });
+                cv.text(deg(v), mid, 280, 64, v >= 3 ? '#ff4a55' : v >= 1.5 ? t.warn : t.text, { align: 'center', font: 'bold' });
+                cv.text('Max ' + deg(timingMax[i]), mid, 385, 24, t.dim, { align: 'center' });
+            }
+            cv.text('Pro Zylinder berechnet (geschätzt)  ·  Mittelwert gemessen: ' + deg(Number.isFinite(mean) ? Math.abs(mean) : undefined), 48, 470, 24, t.dim);
         }
 
         function drawEnergy(cv, t, pg) {
@@ -1859,6 +1894,7 @@ async function runLiveData(ctx) {
             if (pg !== btnPage) { btnPage = pg; buttons(); }       // the buttons of the page now (also after the knob changed it)
             if (inline) inline.draw(cv, t);
             else if (pg.screen) drawScreen(cv, t, pg);
+            else if (pg.group === 'timing') drawTiming(cv, t);
             else if (pg.group === 'trips') drawTrips(cv, t, pg);
             else if (pg.group === 'log') drawLog(cv, t, pg);
             else if (pg.group === 'signals') drawSignals(cv, t, pg);
@@ -1871,6 +1907,7 @@ async function runLiveData(ctx) {
             const ppTab = (x) => { const l = pages().filter((y) => tabOf(y.group) === tabOf(x.group)); return l.length > 1 ? ' ' + (l.indexOf(x) + 1) + '/' + l.length : ''; };
             // [this page's tab?, label, key]
             const tabs = [[pg.group === 'gauges', pg.screen ? (pg.blank ? 'New screen' : 'Gauges' + pp(pg)) : 'Gauges', 'gauges']];
+            tabs.push([pg.group === 'timing', 'Zündung', 'timing']);
             if (tripsOn()) tabs.push([pg.group === 'trips', 'Trips', 'trips']);
             tabs.push([pg.group === 'log', 'Log' + (pg.group === 'log' ? pp(pg) : ''), 'log']);
             tabs.push([pg.group === 'signals', 'Signals' + (pg.group === 'signals' ? pp(pg) : ''), 'signals'],
