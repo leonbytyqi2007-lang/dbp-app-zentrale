@@ -1,0 +1,6 @@
+DBPerformance xDrive — original standalone UI and read-only diagnostic monitor.
+Diagnostic identifiers and documented status qualifiers reference
+cauliflowermossgrape/idrive7-apps (MIT), apps/live_adjustments/xdrive.js,
+as retained in this repository's dbp-apps branch. The shared kit is used under
+its existing notices and licenses; see ../../LICENSE.
+No upstream switching, security access, programming or ECU-reset code is included.
