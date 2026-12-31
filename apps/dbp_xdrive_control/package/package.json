@@ -1,0 +1,46 @@
+{
+  "name": "dbp_xdrive_control",
+  "version": "0.1.0",
+  "description": "DBPerformance xDrive – Prüfstandmodus und Live-Diagnose, iDrive 7",
+  "private": false,
+  "main": "javascript/runner.js",
+  "mguHmi": [
+    "ID7"
+  ],
+  "mguRequires": {
+    "mgu-deploy": "0.7.5"
+  },
+  "oapAppSettings": {
+    "maxDiskUsage": 20971520,
+    "cpuLimit": 20,
+    "memoryThresholdKB": 102400,
+    "priority": "PRIO_LOW",
+    "visibility": "FOREGROUND",
+    "latencyClass": "FOREGROUND",
+    "loggingId": "OA9X",
+    "userLoginRequired": false,
+    "backgroundPriority": 150,
+    "someipManifest": "manifest.json"
+  },
+  "files": [
+    "icon.png",
+    "javascript",
+    "manifest.json",
+    "package.json",
+    "permissions.json",
+    "renderer",
+    "rhmiData",
+    "npm-shrinkwrap.json",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "dependencies": {
+    "oap-sdk": "24.10.2"
+  },
+  "mguLocalOnly": true,
+  "productName": "DBPerformance xDrive",
+  "author": "DBPerformance; upstream research cauliflowermossgrape",
+  "store": {
+    "description": "Experimenteller Prüfstandmodus. Nur bestätigte DSC/LMV-Kombinationen; F97-Kompatibilität offen."
+  }
+}

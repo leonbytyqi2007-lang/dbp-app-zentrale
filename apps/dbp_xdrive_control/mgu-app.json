@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "dbp_xdrive_control",
+  "version": "0.1.0",
+  "tree": "package",
+  "modules": [
+    "src/main.js",
+    "src/xdrive.js",
+    "src/diag.js",
+    "src/online-host.js"
+  ],
+  "sdk": [
+    "oap-sdk/src/core/OnlineApp.js",
+    "oap-sdk/src/logging/logging",
+    "oap-sdk/src/someip/someipBuilders"
+  ]
+}

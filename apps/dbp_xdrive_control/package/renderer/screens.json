@@ -1,0 +1,229 @@
+{
+  "design": {
+    "w": 2880,
+    "h": 960
+  },
+  "screens": [
+    {
+      "name": "home",
+      "kind": "gpu",
+      "title": "DBPerformance xDrive",
+      "entry": true,
+      "bg": "#050607",
+      "bgArea": "app",
+      "components": [
+        {
+          "name": "header",
+          "rtype": "gpu",
+          "gpu": "teleShell",
+          "x": 0,
+          "y": 76,
+          "w": 2880,
+          "h": 172,
+          "opts": {
+            "app": "DBPerformance",
+            "icon": "engineGear",
+            "tabs": "xDrive",
+            "sel": 0,
+            "title": "xDrive Control",
+            "sub": "Prüfstand · iDrive 7",
+            "back": false,
+            "credit": "Diagnoseforschung: idrive7-apps (MIT)",
+            "hu": "id7"
+          }
+        },
+        {
+          "name": "line",
+          "rtype": "gpu",
+          "gpu": "rect",
+          "x": 44,
+          "y": 255,
+          "w": 2792,
+          "h": 3,
+          "opts": {
+            "color": "#69C9F0",
+            "radius": 4
+          }
+        },
+        {
+          "name": "modeLabel",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 60,
+          "y": 286,
+          "w": 1050,
+          "h": 44,
+          "opts": {
+            "text": "ANTRIEBSMODUS · LMV-RÜCKMELDUNG",
+            "size": 34,
+            "font": "bold",
+            "color": "#a0a7b1",
+            "align": "left",
+            "wrap": true
+          }
+        },
+        {
+          "name": "mode",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 60,
+          "y": 340,
+          "w": 1050,
+          "h": 175,
+          "opts": {
+            "text": "--",
+            "size": 140,
+            "font": "bold",
+            "color": "#f2f2f2",
+            "align": "left",
+            "wrap": true
+          }
+        },
+        {
+          "name": "identity",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 60,
+          "y": 540,
+          "w": 1350,
+          "h": 58,
+          "opts": {
+            "text": "DSC -- | LMV --",
+            "size": 36,
+            "font": "bold",
+            "color": "#a0a7b1",
+            "align": "left",
+            "wrap": true
+          }
+        },
+        {
+          "name": "torque",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 60,
+          "y": 610,
+          "w": 1350,
+          "h": 70,
+          "opts": {
+            "text": "Drehmoment: --",
+            "size": 38,
+            "font": "bold",
+            "color": "#a0a7b1",
+            "align": "left",
+            "wrap": true
+          }
+        },
+        {
+          "name": "checks",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 60,
+          "y": 690,
+          "w": 1350,
+          "h": 63,
+          "opts": {
+            "text": "Tempo -- | Motor -- | Wählhebel --",
+            "size": 30,
+            "font": "bold",
+            "color": "#a0a7b1",
+            "align": "left",
+            "wrap": true
+          }
+        },
+        {
+          "name": "armLabel",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 1510,
+          "y": 280,
+          "w": 1300,
+          "h": 70,
+          "opts": {
+            "text": "Nur gesicherter Prüfstand · Parkbremse und P",
+            "size": 32,
+            "font": "bold",
+            "color": "#f2f2f2",
+            "align": "left",
+            "wrap": true
+          }
+        },
+        {
+          "name": "arm",
+          "rtype": "gpu",
+          "gpu": "teleSeg",
+          "x": 1510,
+          "y": 355,
+          "w": 1300,
+          "h": 94,
+          "opts": {
+            "items": "Aus, Prüfstand bestätigt",
+            "sel": -1,
+            "disabled": false
+          }
+        },
+        {
+          "name": "rwd",
+          "rtype": "gpu",
+          "gpu": "teleSeg",
+          "x": 1510,
+          "y": 480,
+          "w": 630,
+          "h": 100,
+          "opts": {
+            "items": "2WD",
+            "sel": -1,
+            "disabled": true
+          }
+        },
+        {
+          "name": "awd",
+          "rtype": "gpu",
+          "gpu": "teleSeg",
+          "x": 2180,
+          "y": 480,
+          "w": 630,
+          "h": 100,
+          "opts": {
+            "items": "AWD",
+            "sel": -1,
+            "disabled": true
+          }
+        },
+        {
+          "name": "note",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 1510,
+          "y": 610,
+          "w": 1300,
+          "h": 155,
+          "opts": {
+            "text": "Auf Fahrzeugdaten warten",
+            "size": 32,
+            "font": "bold",
+            "color": "#ffb020",
+            "align": "left",
+            "wrap": true
+          }
+        },
+        {
+          "name": "footer",
+          "rtype": "gpu",
+          "gpu": "text",
+          "x": 60,
+          "y": 815,
+          "w": 2750,
+          "h": 72,
+          "opts": {
+            "text": "Keine BMW-Freigabe für den Strassenbetrieb. Keine Codierung oder Flash. Unbekannte Steuergeräte bleiben gesperrt.",
+            "size": 28,
+            "font": "bold",
+            "color": "#8b9099",
+            "align": "left",
+            "wrap": true
+          }
+        }
+      ]
+    }
+  ]
+}

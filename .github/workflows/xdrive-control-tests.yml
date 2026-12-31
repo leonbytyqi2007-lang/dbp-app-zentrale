@@ -1,0 +1,21 @@
+name: DBP xDrive Control Tests
+on:
+  push:
+    paths:
+      - 'apps/dbp_xdrive_control/**'
+      - 'mgu-repo.json'
+      - '.github/workflows/xdrive-control-tests.yml'
+  pull_request:
+    paths:
+      - 'apps/dbp_xdrive_control/**'
+      - 'mgu-repo.json'
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: find apps/dbp_xdrive_control -name '*.js' -print0 | xargs -0 -r -n1 node --check
+      - run: node apps/dbp_xdrive_control/tests/control.test.js

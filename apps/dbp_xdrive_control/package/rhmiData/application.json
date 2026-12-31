@@ -1,0 +1,51 @@
+{
+  "schemaVersion": "1.0.0",
+  "application": {
+    "uuid": "97d702c3-4b8c-47f1-9755-418fe5da1d0a",
+    "type": "OnlineApp",
+    "name": "dbp_xdrive_control",
+    "vendor": "custom",
+    "version": "1.0.0",
+    "defaultLanguage": "en_GB",
+    "uiDescriptions": [
+      {
+        "applicationFilePath": "./uiDescriptions/ID7/application.xml",
+        "uiDescriptionFilePath": "./uiDescriptions/ID7/uiDescription.json",
+        "hmi": [
+          "ID7"
+        ]
+      }
+    ],
+    "stringBundleUuid": "be052293-2e48-48d2-ae6b-ccd2cbe45ad1",
+    "resourceBundleUuid": "4de90dff-13e3-42a4-89b4-fbc732da6521",
+    "variantGroups": [
+      {
+        "stringsPath": "./variantGroups/Common/texts",
+        "hmi": [
+          "ID7"
+        ],
+        "brands": [
+          "BMW"
+        ],
+        "resourcesPath": "./resources"
+      }
+    ],
+    "entryPoints": [
+      {
+        "uuid": "c31ecb94-ee09-44f4-9060-bf815a3302d6",
+        "textId": "SID_1",
+        "insertionStateId": 3000,
+        "insertionFocusId": 0,
+        "appearance": "DEFAULT",
+        "insertionMode": 0,
+        "insertionOrder": 0,
+        "insertionPriority": 0,
+        "insertionGroup": 0,
+        "isGroupHeader": false,
+        "availability": "ENABLED",
+        "icon": "dbp_xdrive_icon.png"
+      }
+    ],
+    "appletId": 20148
+  }
+}

@@ -48,6 +48,12 @@
       "kind": "app",
       "path": "apps/dbp_drive_recorder",
       "build": "unit"
+    },
+    {
+      "id": "dbp_xdrive_control",
+      "kind": "app",
+      "path": "apps/dbp_xdrive_control",
+      "build": "unit"
     }
   ]
 }
