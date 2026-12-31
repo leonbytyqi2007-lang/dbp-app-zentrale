@@ -82,7 +82,7 @@
     {
       "name": "MAIN",
       "kind": "canvas",
-      "title": "Ambient config",
+      "title": "DBP Ambient",
       "buttons": [
         [
           "BTN_SETTINGS",

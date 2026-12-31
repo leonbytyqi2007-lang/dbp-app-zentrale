@@ -1563,7 +1563,7 @@ async function runLiveData(ctx) {
         function buttons() {
             const pg = current();
             hunterSync();
-            ui.text('BTN_ACTION', inline ? 'Done' : pg.group === 'hunter' ? hunterTab.actionLabel(pg.p) : pg.group === 'timing' ? 'Max zurücksetzen' : pg.screen ? 'Layout: ' + SCR.layout(pg.screen.layout).name
+            ui.text('BTN_ACTION', inline ? 'Done' : pg.group === 'hunter' ? hunterTab.actionLabel(pg.p) : pg.group === 'timing' ? 'Reset max' : pg.screen ? 'Layout: ' + SCR.layout(pg.screen.layout).name
                 : pg.group === 'trips' ? (tc.price ? 'Fuel price: ' + tc.price.toFixed(2) + ' ' + currency() : 'Set the fuel price')
                     : pg.group === 'log' ? (logger.on ? 'Stop log' : 'Start log')
                     : pg.group === 'units' && pg.unit ? (sweep && sweep.u === pg.unit ? 'Stop reading' : 'Read all') : busy ? 'Scanning...' : 'Scan units');
@@ -1684,7 +1684,7 @@ async function runLiveData(ctx) {
             }) || gliding;
         }
 
-        /* ---------- Zündung: ignition retard per cylinder, estimated (timing.js) ---------- */
+        /* ---------- Ignition: ignition retard per cylinder, estimated (timing.js) ---------- */
         let timingMax = [];
         /** the engine unit's entries the page reads: the cylinders' ignition angles, then the mean retard (null: not there) */
         function timingRows(u) {
@@ -1701,17 +1701,17 @@ async function runLiveData(ctx) {
             const fresh = times.length && Math.max(...times) - Math.min(...times) < 1000;
             const est = fresh ? TIMING.estimate(vals, mean) : null;
             if (est) est.forEach((v, i) => { timingMax[i] = Math.max(timingMax[i] || 0, v); });
-            G.panel(cv, t, 24, 52, 1552, 460, 'Zündrücknahme');
+            G.panel(cv, t, 24, 52, 1552, 460, 'Ignition retard');
             const deg = (v) => (Number.isFinite(v) ? (v >= 0.05 ? '-' : '') + Math.abs(v).toFixed(1) + '°' : '-');
             const n = urs.length || 6, w = (1504 - (n - 1) * 16) / n;
             for (let i = 0; i < n; i++) {
                 const x = 48 + i * (w + 16), v = est ? est[i] : undefined, mid = x + w / 2;
                 cv.roundRect(x, 120, w, 300, 10, t.track);
-                cv.text('Zyl. ' + (i + 1), mid, 165, 28, t.text, { align: 'center' });
+                cv.text('Cyl. ' + (i + 1), mid, 165, 28, t.text, { align: 'center' });
                 cv.text(deg(v), mid, 280, 64, v >= 3 ? '#ff4a55' : v >= 1.5 ? t.warn : t.text, { align: 'center', font: 'bold' });
                 cv.text('Max ' + deg(timingMax[i]), mid, 385, 24, t.dim, { align: 'center' });
             }
-            cv.text('Pro Zylinder berechnet (geschätzt)  ·  Mittelwert gemessen: ' + deg(Number.isFinite(mean) ? Math.abs(mean) : undefined), 48, 470, 24, t.dim);
+            cv.text('Per cylinder calculated (estimate)  ·  mean measured: ' + deg(Number.isFinite(mean) ? Math.abs(mean) : undefined), 48, 470, 24, t.dim);
         }
 
         function drawEnergy(cv, t, pg) {
@@ -1907,7 +1907,7 @@ async function runLiveData(ctx) {
             const ppTab = (x) => { const l = pages().filter((y) => tabOf(y.group) === tabOf(x.group)); return l.length > 1 ? ' ' + (l.indexOf(x) + 1) + '/' + l.length : ''; };
             // [this page's tab?, label, key]
             const tabs = [[pg.group === 'gauges', pg.screen ? (pg.blank ? 'New screen' : 'Gauges' + pp(pg)) : 'Gauges', 'gauges']];
-            tabs.push([pg.group === 'timing', 'Zündung', 'timing']);
+            tabs.push([pg.group === 'timing', 'Ignition', 'timing']);
             if (tripsOn()) tabs.push([pg.group === 'trips', 'Trips', 'trips']);
             tabs.push([pg.group === 'log', 'Log' + (pg.group === 'log' ? pp(pg) : ''), 'log']);
             tabs.push([pg.group === 'signals', 'Signals' + (pg.group === 'signals' ? pp(pg) : ''), 'signals'],

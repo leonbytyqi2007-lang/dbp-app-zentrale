@@ -65,7 +65,7 @@
     {
       "name": "MAIN",
       "kind": "canvas",
-      "title": "Fault Scanner",
+      "title": "DBP Fault Codes",
       "buttons": [
         [
           "BTN_SCAN",

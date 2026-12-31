@@ -52,7 +52,7 @@
     {
       "name": "MAIN",
       "kind": "canvas",
-      "title": "Drag Timer",
+      "title": "DBP Drag Timer",
       "buttons": [
         ["BTN_ACTION", "Reset run"],
         ["BTN_PAGE", "Next page"],

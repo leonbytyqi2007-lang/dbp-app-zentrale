@@ -204,7 +204,7 @@
     {
       "name": "MAIN",
       "kind": "canvas",
-      "title": "Live Data",
+      "title": "DBP Live Data",
       "buttons": [
         [
           "BTN_ACTION",

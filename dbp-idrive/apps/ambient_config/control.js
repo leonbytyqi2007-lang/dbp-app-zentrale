@@ -24,7 +24,7 @@ const fs = require('fs');
 
 const FLASH_FILE = process.env.MGU_AMBIENT_FLASH || '/dev/shm/mgu-ambient-flash.json';
 const FAVS = 6;
-const DEFAULT_LOOK = { kind: 'solid', upper: { rgb: [120, 60, 255], bright: 80 }, lower: { rgb: [120, 60, 255], bright: 80 }, speed: 2 };
+const DEFAULT_LOOK = { kind: 'solid', upper: { rgb: [120, 60, 255], bright: 100 }, lower: { rgb: [120, 60, 255], bright: 100 }, speed: 2 };
 const NIGHT = 0.5;
 const GLOW = [0, 230, 60], RED = [255, 0, 0];
 /* On one frame, dark the next (the light on at no brightness: black, not the car's own colour). */

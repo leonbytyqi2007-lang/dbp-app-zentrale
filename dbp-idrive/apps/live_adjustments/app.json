@@ -53,7 +53,7 @@
     {
       "name": "MAIN",
       "kind": "canvas",
-      "title": "Engine Config",
+      "title": "DBP Adjustments",
       "buttons": [
         [
           "BTN_OPEN",
