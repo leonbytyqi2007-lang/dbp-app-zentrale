@@ -1,6 +1,6 @@
 # DBP xDrive Control · iDrive 7
 
-Neue, getrennte App im `dbp-adjustments`-Paket. Identisches DBP-Store-Icon, das M-Tricolour-Standardfarbschema, derselbe native Renderer, dieselbe Schrift, dieselben Tabs, beleuchtete Auswahlzeilen und Fahrzeugdarstellung wie DBP Adjustments. Farbschema und Fahrzeugfarbe sind einstellbar.
+Neue, getrennte App im `dbp-adjustments`-Paket. Identisches DBP-Store-Icon, das M-Tricolour-Standardfarbschema, derselbe native Renderer, dieselbe Schrift, dieselben Tabs, beleuchtete Auswahlzeilen wie DBP Adjustments. Neutrale Anzeige der LMV-Rückmeldung ohne Fahrzeugbild. Das Farbschema ist einstellbar.
 
 ## Funktionen
 - Live-Status des Verteilergetriebes mit Soll-/Ist-Drehmoment an der Vorderachse; das ist eine Steuergeräte-Rückmeldung, kein physischer Radmomentnachweis.

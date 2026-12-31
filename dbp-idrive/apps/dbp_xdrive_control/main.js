@@ -81,7 +81,7 @@ async function start(ctx){
    speed:control.value('speed'),rpm:control.value('rpm'),stage:control.value('stage'),condition:control.value('condition'),brake:control.value('brake'),
    active:control.active&&shown(),busy:initializing||control.busy,connected:!!(diag&&diag.available),
    armed:control.armed,confirm:control.arm&&Date.now()<=control.arm.until?(control.arm.on?'on':'off'):null,
-   offReason:control.allowed(false),onReason:control.allowed(true),note:control.note,colour:settings.get('carColour')};
+   offReason:control.allowed(false),onReason:control.allowed(true),note:control.note};
  };
  loop=ctx.loop('MAIN',8,async()=>{poll();const cv=ctx.canvas(UI.W,UI.H)||new Canvas(UI.W,UI.H);UI.draw(cv,G,ctx.theme(),view(),acts);await ui.image('MAIN_GFX',cv);return 200;});
  ['BTN_ARM','BTN_AWD','BTN_RWD','BTN_REFRESH'].forEach(n=>ctx.hideButton&&ctx.hideButton(n));

@@ -2,7 +2,7 @@
 /**
  * ui.js - the Engine Config pages, a PURE draw(cv, G, t, v, act): the same on the car (main.js) and in the PC preview.
  * v.pages = the tabs this car gets, v.page = the one shown, act = what the rows and buttons run. The choices are on the
- * left, the car on the right (look.js); above, the tabs only: the top right corner is the HMI's (time, status icons).
+ * full-width dashboard; above, the tabs only: the top right corner is the HMI's (time, status icons).
  *
  *   Engine Map, Burbles, Max Cooling, Exhaust Flap, Active Sound, Valet     what was picked in Settings offers (v.tune, tune.js)
  *   Data Log                                                                v.log (datalog.js)
@@ -101,36 +101,32 @@ function answer(v, sending) {
 const PAGE = {
     'Engine Map'(cv, G, v, act) {
         const m = v.tune, fx = v.fx, want = m.want || {}, mgf = m.tuner === 'mgf', shownN = (n) => (mgf ? n - 1 : n), word = mgf ? 'Slot {n}' : 'Map {n}';
-        L.car(cv, 'map', v.colour);
         if (!mapAvailable(m)) {
-            tile(cv, X0, 104, 760, 344);
-            text(cv, 'Mapswitch', X0 + 30, 156, 38, WHITE, { bold: true, max: 680 });
-            text(cv, 'Tuning-Software nicht ausgewählt', X0 + 30, 208, 28, ORANGE, { max: 680 });
-            text(cv, 'Einstellungen > Tuning-Software', X0 + 30, 270, 26, WHITE, { max: 680 });
-            text(cv, 'Passende Software wählen: MHD, BM3 oder MG Flasher.', X0 + 30, 316, 23, DIM, { max: 680 });
-            text(cv, 'Nur mit kompatibler Multimap-Software verfügbar.', X0 + 30, 367, 23, DIM, { max: 680 });
-            text(cv, 'Keine Steuerbefehle aktiv.', X0 + 30, 414, 23, DIM, { max: 680 });
+            tile(cv, X0, 104, 1510, 344);
+            text(cv, 'Mapswitch', X0 + 30, 156, 38, WHITE, { bold: true, max: 1400 });
+            text(cv, 'Tuning-Software nicht ausgewählt', X0 + 30, 208, 28, ORANGE, { max: 1400 });
+            text(cv, 'Einstellungen > Tuning-Software', X0 + 30, 270, 26, WHITE, { max: 1400 });
+            text(cv, 'Passende Software wählen: MHD, BM3 oder MG Flasher.', X0 + 30, 316, 23, DIM, { max: 1400 });
+            text(cv, 'Nur mit kompatibler Multimap-Software verfügbar.', X0 + 30, 367, 23, DIM, { max: 1400 });
+            text(cv, 'Keine Steuerbefehle aktiv.', X0 + 30, 414, 23, DIM, { max: 1400 });
             return;
         }
-        L.lamps(cv, 'map', fx.lamp); L.sweep(cv, 'map', v.colour, fx.sweep);
         L.logo(cv, m.tuner);
-        pick(cv, v, act, X0, 104, 760, 344);
+        pick(cv, v, act, X0, 104, 1510, 344);
         L.button(cv, G, X0 + 580, 50, 190, 44, 'Edit names', act.names, 'la_names');
         let [line, type] = answer(v, want.map != null ? fill(mgf ? 'Sending slot {n} to the DME' : 'Sending Map {n} to the DME', { n: shownN(want.map) }) : null);
         if (!line && m.map) { line = fill(word, { n: shownN(m.map) }) + ' · ' + translate(m.mapConfirmed ? 'read from the DME' : 'accepted by the DME'); type = 'go'; }
         const more = m.tuner === 'mhd' ? 'The engine light may flash while the map changes, that is normal' : mgf ? 'Experimental, check that the map really changed' : null;
-        if (!line && more) says(cv, X0 + 4, 490, fx.s, pieces(more), 'dim', 860);
-        else says(cv, X0 + 4, more ? 478 : 490, fx.s, line, type, 860, more);
+        if (!line && more) says(cv, X0 + 4, 490, fx.s, pieces(more), 'dim', 1450);
+        else says(cv, X0 + 4, more ? 478 : 490, fx.s, line, type, 1450, more);
     },
 
     Burbles(cv, G, v, act) {
         const m = v.tune, fx = v.fx, want = m.want || {}, mgf = m.tuner === 'mgf';
         const level = mgf ? (m.slot || 0) * 2.4 : isNum(m.targetAgg) ? m.targetAgg : 0;
-        L.car(cv, 'burb', v.colour);
-        if (fx.burning) L.flames(cv, fx.s, level);
         L.logo(cv, m.tuner);
         if (mgf) {
-            pick(cv, v, act, X0, 104, 760, 344);
+            pick(cv, v, act, X0, 104, 1510, 344);
             L.button(cv, G, X0 + 580, 50, 190, 44, 'Edit names', act.names, 'la_names');
             const [line, type] = answer(v, want.slot != null ? fill('Sending slot {n} to the DME', { n: want.slot }) : null);
             says(cv, X0 + 4, line ? 478 : 490, fx.s, line || pieces('Experimental, check that the burbles really changed'), line ? type : 'dim', 760, line ? 'Experimental, check that the burbles really changed' : null);
@@ -138,12 +134,12 @@ const PAGE = {
         }
         const big = level ? level.toFixed(1) : translate('Off'), nw = text(cv, big, X0 + 36, 204, 92, WHITE, { bold: true, lit: true, max: 260 });
         const now = m.burbles, state = now == null ? 'unknown' : now === 'off' ? 'off' : now === 'custom' ? 'custom value' : now;
-        const tx = X0 + 64 + Math.min(260, nw), room = X0 + 780 - tx;
+        const tx = X0 + 64 + Math.min(260, nw), room = X0 + 1490 - tx;
         text(cv, translate('Now on the DME:') + ' ' + translate(state), tx, 166, 24, DIM, { lit: true, max: room });
         const [line, type] = answer(v, null);
         says(cv, tx - 4, 202, fx.s, line, type, room);
         // 1..12, a bar for each: touched, or the controller turned to it and pressed; the half steps with - and +
-        const n = 12, gx = X0 + 30, cw = 700 / n, by = 384;
+        const n = 12, gx = X0 + 30, cw = 1440 / n, by = 384;
         for (let i = 0; i < n; i++) {
             const h = 22 + i * 10, f = cl(level - i), x = Math.round(gx + i * cw + 4), w = Math.round(cw - 8), col = [255, L.lerp(150, 34, i / 11), L.lerp(50, 40, i / 11)], y = by - h;
             cv.gradientRect(x, y, w, h, [[0, L.hex([195, 210, 234], 0.15)], [1, L.hex([195, 210, 234], 0.05)]]);
@@ -158,34 +154,28 @@ const PAGE = {
         const y = 440, busy = !!m.busy;
         L.button(cv, G, X0 + 36, y, 96, 48, '-', act.aggDown, 'la_burb0', { glyph: 'minus' });
         L.button(cv, G, X0 + 146, y, 96, 48, '+', act.aggUp, 'la_burb1', { glyph: 'plus' });
-        L.button(cv, G, X0 + 364, y, 150, 48, 'Off', act.burblesOff, 'la_burb3', { busy });
-        L.button(cv, G, X0 + 524, y, 200, 48, 'Apply', act.burblesApply, 'la_burb2', { busy, main: now == null || String(now) !== level.toFixed(1) });
+        L.button(cv, G, X0 + 1000, y, 180, 48, 'Off', act.burblesOff, 'la_burb3', { busy });
+        L.button(cv, G, X0 + 1200, y, 250, 48, 'Apply', act.burblesApply, 'la_burb2', { busy, main: now == null || String(now) !== level.toFixed(1) });
         // (after the buttons: the controller comes to -, +, Off and Apply first)
         if (act.aggSet) for (let i = 0; i < n; i++) cv.target(Math.round(gx + i * cw + 1), by - 142, Math.round(cw - 2), 184, act.aggSet(i + 1), 'la_agg' + (i + 1), 0, 'line');
     },
 
     'Exhaust Flap'(cv, G, v, act) {
-        const fx = v.fx, open = fx.angle != null ? fx.angle : v.angle != null ? v.angle : v.confirmed === 'OPEN' ? 1 : 0;
-        L.car(cv, 'flap', v.colour); L.valves(cv, open, fx.moving);
+        const fx = v.fx;
         if (v.tune.tuner && v.tune.tuner !== 'off') L.logo(cv, v.tune.tuner);
-        pick(cv, v, act, X0, 104, 560, 344);
+        pick(cv, v, act, X0, 104, 1510, 344);
         // a safety block or a refusal; else what the flap follows (the driving mode, hold, the rpm guard); else the wheel's shortcut
         let line = v.error ? ['! ' + pieces(v.error), 'warn'] : v.note ? [noteText(v.note.text), v.note.warn ? 'warn' : 'dim'] : null;
         // nothing to say: whether the DME took the last press, or the state was read back from it
         const word = { OEM: 'OEM', OPEN: 'Flap open', CLOSED: 'Flap closed' }, known = word[v.confirmed] || (v.accepted && word[v.requested]);
         if (!line && !v.busy && !v.simulated && known) line = [translate(known) + ' · ' + translate(word[v.confirmed] ? 'read from the DME' : 'accepted by the DME'), 'go'];
         const wheel = v.wheel ? translate('Steering wheel') + ' · ' + pieces(v.wheel.text) : null;
-        if (line) says(cv, X0 + 4, wheel ? 478 : 490, fx.s, line[0], line[1], 640);
-        if (wheel) text(cv, wheel, X0 + 40, line ? 504 : 490, 21, v.wheel.mode === 'learn' ? ORANGE : DIM, { lit: true, max: 600 });
+        if (line) says(cv, X0 + 4, wheel ? 478 : 490, fx.s, line[0], line[1], 1450);
+        if (wheel) text(cv, wheel, X0 + 40, line ? 504 : 490, 21, v.wheel.mode === 'learn' ? ORANGE : DIM, { lit: true, max: 1400 });
     },
 
     'Max Cooling'(cv, G, v, act) {
-        const m = v.tune, fx = v.fx, on = onness(v, act);
-        L.car(cv, 'cool', v.colour);
-        if (on != null) {
-            const [cx, cy] = [780 + 500 * 0.96, 44 + 288 * 0.96];
-            [-52, 52].forEach((dx) => { for (let q = 0; q < 4; q++) L.glow(cv, cx + (dx + (q % 2 - 0.5) * 36) * 0.96, cy + (q - 1.5) * 31, 74, on > 0.5 ? '#328cff' : '#ff601e', Math.abs(on - 0.5) * 0.44); });
-        }
+        const m = v.tune, fx = v.fx;
         L.logo(cv, m.tuner);
         pick(cv, v, act, X0, 104, 700, 164);
         const rpm = m.tuner !== 'mhd' ? null : m.rpm == null ? translate('Engine speed unknown') : m.rpm > (m.minCoolingRpm || 500)
@@ -195,12 +185,12 @@ const PAGE = {
         if (rpm) text(cv, rpm, X0 + 696, 306, 21, DIM, { lit: true, align: 'right', max: 250 });
         const T = v.temps || {};
         [['Coolant', T.coolant], ['Oil', T.oil]].forEach(([name, c], i) => {
-            const x = X0 + i * 358, val = isNum(c) ? (T.f ? c * 1.8 + 32 : c) : null;
-            tile(cv, x, 330, 342, 170);
-            text(cv, name, x + 30, 368, 26, DIM);
-            text(cv, val == null ? '--' : Math.round(val) + (T.f ? '°F' : '°C'), x + 30, 436, 60, val == null ? DIM : WHITE, { bold: true, lit: true });
-            cv.roundRect(x + 30, 462, 282, 8, 4, white(0.13));
-            if (isNum(c) && c > 42) cv.roundRect(x + 30, 462, 282 * cl((c - 40) / 90), 8, 4, c > 105 ? '#ff6a2b' : BLUE);
+            const x = X0 + 760, y = 104 + i * 200, val = isNum(c) ? (T.f ? c * 1.8 + 32 : c) : null;
+            tile(cv, x, y, 750, 170);
+            text(cv, name, x + 30, y + 38, 26, DIM);
+            text(cv, val == null ? '--' : Math.round(val) + (T.f ? '°F' : '°C'), x + 30, y + 106, 60, val == null ? DIM : WHITE, { bold: true, lit: true });
+            cv.roundRect(x + 30, y + 132, 690, 8, 4, white(0.13));
+            if (isNum(c) && c > 42) cv.roundRect(x + 30, y + 132, 690 * cl((c - 40) / 90), 8, 4, c > 105 ? '#ff6a2b' : BLUE);
         });
     },
 
@@ -210,16 +200,15 @@ const PAGE = {
             const u = (i - 23.5) / 24, q = (Math.sin(i * 0.7) + Math.sin(i * 1.9) + Math.sin(i * 0.33) + 3) / 6, h = 3 + on * Math.pow(1 - u * u, 0.8) * (24 + 130 * q);
             cv.roundRect(cx + u * 380 - 4, 236 - h, 8, h * 2, 4, L.hex([240, 43, 48], 0.1 + 0.42 * on * (1 - Math.abs(u) * 0.6)));
         }
-        L.car(cv, 'snd', v.colour); L.logo(cv, v.tune.tuner);
+        L.logo(cv, v.tune.tuner);
         pick(cv, v, act, X0, 104, 700, 190);
         const [line, type] = answer(v, v.tune.want && v.tune.want.asd != null ? translate('Sending to the DME') : null);
         says(cv, X0 + 4, 334, v.fx.s, line, type, 700);
     },
 
     Valet(cv, G, v, act) {
-        const on = onness(v, act);
-        L.car(cv, 'val', v.colour); L.lamps(cv, 'val', 0.9 * (on == null ? 0.6 : 1 - on)); L.logo(cv, v.tune.tuner);
-        pick(cv, v, act, X0, 104, 700, 190);
+        L.logo(cv, v.tune.tuner);
+        pick(cv, v, act, X0, 104, 1510, 190);
         const [line, type] = answer(v, v.tune.want && v.tune.want.valet != null ? translate('Sending to the DME') : null);
         says(cv, X0 + 4, 334, v.fx.s, line || pieces('Experimental, check that it really changed'), line ? type : 'dim', 700, line ? 'Experimental, check that it really changed' : null);
     },

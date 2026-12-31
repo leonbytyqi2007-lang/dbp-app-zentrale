@@ -4,24 +4,21 @@ Live tweaks over the head unit's own diagnostic link (InternalTasu, DME `0x12`),
 each. Opening the app only reads; a command leaves only on a button press (or, with Drive
 mode chosen on the Exhaust Flap tab, on a driving mode change).
 
-Every page has its choices on the left and the car on the right; the top right corner stays free for the HMI's
+The pages show full-width controls, live status and measurements; the top right corner stays free for the HMI's
 time and status icons. The files:
 
 | | |
 |---|---|
 | `ui.js` | the pages: which rows each has, what a press runs, the line with the DME's answer |
-| `look.js` | how it all looks: rows, buttons, tiles, the car, its light, valves and flames |
+| `look.js` | shared controls, tiles and procedural lighting |
 | `motion.js` | what moves, by the clock. With nothing moving the page is drawn a few times a second only |
-| `pics.js`, `car.pics`, `jpeg.js` | the pictures, unpacked when a page first draws them |
+| `pics.js` | procedural background and glow (no vehicle images) |
 | `names.js` | names of your own for the maps and burble slots (*Edit names*) |
 | `datalog.js`, `logpage.js`, `meter.js`, `logger.js`, `phonelog.js` | the Data Log |
 
-Settings: *Car colour* (five) and *Car animations* (off: the pages change without movement).
+Settings: *Anzeigeanimationen* (off: the pages change without movement).
 
-**The car** is "2021 BMW M3 (G80)" by [twr422](https://sketchfab.com/3d-models/2021-bmw-m3-g80-f153f11578314facb9f03ff96b3eed7a),
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), rendered to pictures; colour changed, BMW logo removed. The app
-names it under Settings, *Credits*. The pages
-only name the tuning software that was picked: no logos of its makers.
+The former vehicle render was removed. Its historical attribution is preserved in NOTICE.
 
 ## Exhaust Flap
 
@@ -41,7 +38,7 @@ A DME that answers `conditions not correct` (NRC `22`) has the command but does 
 moment: the tab says the engine refuses it right now, and *Hold* asks again. The controlled flap's
 refusal is named only by a DME that has it.
 
-The tab shows the car's four tailpipes, the valves turning in the outer two, and four rows:
+The tab shows four control rows and available diagnostic feedback:
 
 | Button | What it does |
 |---|---|

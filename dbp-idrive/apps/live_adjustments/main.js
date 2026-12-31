@@ -53,11 +53,6 @@ function pagesFor(f) {
         f.asd ? ['Active Sound'] : [], f.valet ? ['Valet'] : [], ['Data Log']);
 }
 
-/** whose car the pages show: the licence asks for it by name */
-const creditsSheet = () => require('./kit/sheet').cardSheet({ title: 'Credits', heading: '2021 BMW M3 (G80)', subtitle: '3D car by twr422 · CC BY 4.0',
-    rows: [['Changes', 'Colour changed, BMW logo removed']],     // (all of it: NOTICE)
-    note: 'sketchfab.com/3d-models/2021-bmw-m3-g80-f153f11578314facb9f03ff96b3eed7a · creativecommons.org/licenses/by/4.0' });
-
 // where the valves are for the current state (0 = shut, 1 = open); motion.js turns them there
 function targetAngle(v) {
     const s = v.confirmed !== 'UNKNOWN' ? v.confirmed : v.requested;
@@ -206,7 +201,6 @@ async function runEngineConfig(ctx) {
         /** the tab shown: the first until one is picked, or when the picked one went away */
         const at = () => { const l = pages(); return l.indexOf(page) < 0 ? l[0] : page; };
         const go = (p) => { if (p !== at()) names.done(); page = p; repaint(); };
-        if (ctx.settingsRow) ctx.settingsRow({ label: 'Credits', value: '3D car', open: creditsSheet });
 
         const render = async () => {
             const now = Date.now();
@@ -238,7 +232,6 @@ async function runEngineConfig(ctx) {
             v.nameList = names.list(v.tune.tuner);
             v.names = names.view();
             v.demo = isDemo();
-            v.colour = settings.get('carColour');
             if (v.page === 'Max Cooling') v.temps = live.demo && !v.demo ? {} : { coolant: live.coolant, oil: live.oil };
             if (v.page === 'Data Log') v.log = data.view();
             const m = motion.step(v, now, open, settings.get('carAnim') !== false);

@@ -1,5 +1,5 @@
 'use strict';
-// Native DBP layout: same canvas, stage, accent, open rows, car art and frame as DBP Adjustments.
+// Native DBP layout: same canvas, stage, accent, open rows, neutral status panels and frame as DBP Adjustments.
 const L=require('./look');
 const {W,H,WHITE,DIM,SOFT,GREEN,ORANGE,BLUE}=L;
 const TABS=['xDrive','Diagnose'];
@@ -40,10 +40,11 @@ function draw(cv,G,theme,v,act){
   L.says(cv,40,405,s,v.busy?'Diagnose läuft …':v.note,v.busy?'busy':v.offReason?'warn':'dim',652);
   t(cv,v.armed?(v.offReason||'Nur im Stillstand umschalten'):'Nur auf geeignetem Prüfstand verwenden',40,443,23,v.armed?SOFT:DIM,650);
   t(cv,'Keine Freigabe für den Strassenbetrieb',40,481,20,DIM,650);
-  // The car artwork matches DBP Adjustments. Axle highlighting depicts reported mode, not measured wheel torque.
-  L.car(cv,'xd',v.colour||'grey');
-  if(known)L.drive(cv,'xd',mode==='AWD'?0.85:0,0.85);
-  t(cv,'LMV-Rückmeldung',780,82,21,DIM,740);
+  // Report the LMV mode only; no graphic implies that torque is measured or the mode is verified.
+  L.tile(cv,770,104,780,272);
+  t(cv,'LMV-Rückmeldung',800,150,25,DIM,720);
+  t(cv,known?(mode==='AWD'?'AWD':'2WD'):'--',800,242,76,known?WHITE:DIM,720);
+  t(cv,known?(mode==='AWD'?'Allrad':'Hinterrad'):'LMV-Modus unbekannt',800,294,30,known?GREEN:ORANGE,720);
   tile(cv,770,402,380,'Vorderachse · Ist',val(v.actual,x=>x.toFixed(1)+' Nm'),BLUE);
   tile(cv,1170,402,380,'Vorderachse · Soll',val(v.requested,x=>x.toFixed(1)+' Nm'),WHITE);
  }

@@ -1,4 +1,4 @@
-Engine Config is MIT-licensed (LICENSE in the repository), except the pictures of the car in car.pics.
+Engine Config is MIT-licensed (LICENSE in the repository). Historical vehicle-art attribution (the car.pics asset has been removed from the current app package):
 
 The car
   Title:    2021 BMW M3 (G80)
@@ -15,4 +15,4 @@ licence). The author has not endorsed this app.
 BMW and M3 are trademarks of BMW AG. bootmod3, MHD and MG Flasher are named only to say which software a setting is
 for. This app is not affiliated with any of them.
 
-DBP xDrive Control reuses the DBP Adjustments canvas look and credited vehicle art. Diagnostic protocol research: https://github.com/cauliflowermossgrape/idrive7-apps/issues/28 and https://github.com/cauliflowermossgrape/idrive7-apps/issues/64 (MIT). The car image is illustrative, not a claim that this model is supported.
+DBP xDrive Control reuses the DBP Adjustments canvas look. The credited vehicle art is no longer included. Diagnostic protocol research: https://github.com/cauliflowermossgrape/idrive7-apps/issues/28 and https://github.com/cauliflowermossgrape/idrive7-apps/issues/64 (MIT). The car image is illustrative, not a claim that this model is supported.
