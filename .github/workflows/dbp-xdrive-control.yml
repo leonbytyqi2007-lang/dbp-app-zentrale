@@ -1,0 +1,19 @@
+name: DBP xDrive Control
+on:
+  push:
+    branches: [dbp-adjustments]
+    paths:
+      - 'dbp-idrive/apps/dbp_xdrive_control/**'
+      - 'dbp-idrive/kit/tools/test_dbp_xdrive*.js'
+      - '.github/workflows/dbp-xdrive-control.yml'
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: find dbp-idrive/apps/dbp_xdrive_control -name '*.js' -print0 | xargs -0 -r -n1 node --check
+      - run: node dbp-idrive/kit/tools/test_dbp_xdrive_control.js
+      - run: node dbp-idrive/kit/tools/test_dbp_xdrive_ui.js

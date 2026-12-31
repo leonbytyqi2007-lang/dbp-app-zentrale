@@ -1,0 +1,165 @@
+{
+  "id": "dbp_xdrive_control",
+  "title": "DBP xDrive Control",
+  "description": "Experimenteller AWD/2WD-Prüfstandmodus und Live-Diagnose des Verteilergetriebes. Nur verifizierte DSC/LMV-Varianten; X3M F97 noch nicht bestätigt.",
+  "version": "0.1.0",
+  "vendor": "custom",
+  "loggingId": "OAB8",
+  "iconGlyph": "gauge",
+  "mguHmi": [
+    "ID7"
+  ],
+  "requires": {
+    "idrive7-renderd": "2.1.18",
+    "mgu-inputgate": "1.1.0"
+  },
+  "signals": {
+    "com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu": {
+      "_instances": "SystemFunctionsInternalTasuInst1",
+      "_methods": [
+        "sendTasuRequest"
+      ],
+      "_broadcasts": [
+        "sendTasuResponse"
+      ]
+    },
+    "de.bmw.infotainment.vehicle.CDS": {
+      "statusEngineSpeed2": "rs",
+      "statusHandBrake": "rs",
+      "_optional": "Read-only vehicle state; unavailable signals disable switching"
+    },
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "statusCarSpeed2": "rs",
+      "_optional": "Read-only vehicle state; unavailable signals disable switching"
+    },
+    "de.bmw.infrastructure.VehicleInformation": {
+      "statusGearboxDrive": "s",
+      "DataPowerTrain2": "s",
+      "_optional": "Read-only vehicle state; unavailable signals disable switching"
+    },
+    "de.bmw.infrastructure.VehicleCondition": {
+      "VehicleCondition": "s",
+      "vehicleConditionNoCrc": "s",
+      "_optional": "Read-only vehicle state; unavailable signals disable switching"
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "DBP xDrive Control",
+      "buttons": [
+        [
+          "BTN_ARM",
+          "Prüfstand"
+        ],
+        [
+          "BTN_AWD",
+          "AWD"
+        ],
+        [
+          "BTN_RWD",
+          "2WD"
+        ],
+        [
+          "BTN_REFRESH",
+          "Aktualisieren"
+        ],
+        [
+          "BTN_PAGE",
+          "Nächste Seite"
+        ],
+        [
+          "BTN_SETTINGS",
+          "Einstellungen"
+        ]
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "key": "carColour",
+      "label": "Fahrzeugfarbe",
+      "type": "choice",
+      "default": "grey",
+      "options": [
+        [
+          "grey",
+          "Grey"
+        ],
+        [
+          "black",
+          "Black"
+        ],
+        [
+          "white",
+          "White"
+        ],
+        [
+          "blue",
+          "Blue"
+        ],
+        [
+          "red",
+          "Red"
+        ]
+      ]
+    },
+    {
+      "key": "theme",
+      "label": "Farbschema",
+      "type": "choice",
+      "default": "m_tricolour",
+      "options": [
+        [
+          "m_red",
+          "M Red"
+        ],
+        [
+          "m_tricolour",
+          "M Tricolour"
+        ],
+        [
+          "ice",
+          "Ice White"
+        ],
+        [
+          "amber",
+          "Night Amber"
+        ]
+      ]
+    },
+    {
+      "key": "layout",
+      "label": "Bildschirmlayout",
+      "type": "choice",
+      "default": "full",
+      "options": [
+        [
+          "full",
+          "Full screen"
+        ],
+        [
+          "standard",
+          "Standard"
+        ]
+      ]
+    },
+    {
+      "key": "renderer",
+      "label": "Renderer",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "GPU 60 fps (default)"
+        ],
+        [
+          "software",
+          "Software"
+        ]
+      ]
+    }
+  ]
+}
