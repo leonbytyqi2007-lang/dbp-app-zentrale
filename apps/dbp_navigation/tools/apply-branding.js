@@ -14,7 +14,7 @@ for(const file of files){
   const data=JSON.parse(fs.readFileSync(full,'utf8'));
   if(!data.words||!Object.prototype.hasOwnProperty.call(data.words,'Maps on cluster'))throw Error('Missing upstream title translation: '+file);
   delete data.words['Maps on cluster'];
-  data.words['DBPerformance Navigation']='DBPerformance Navigation';
+  data.words['DBPerformance Navigation']=file==='de.json'?'DBP Navigation':'DBPerformance Navigation';
   fs.writeFileSync(full,JSON.stringify(data,null,2)+'\n');
   changed++;
 }

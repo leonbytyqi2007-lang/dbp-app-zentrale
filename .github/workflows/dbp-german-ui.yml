@@ -1,0 +1,61 @@
+name: DBP German UI and catalog checks
+on:
+  push:
+    branches: [dbp-adjustments, localization/dbp-de]
+    paths:
+      - 'dbp-idrive/apps/**'
+      - 'dbp-idrive/kit/tools/build.py'
+      - 'dbp-idrive/kit/runtime/locales/de.json'
+      - 'dbp-idrive/kit/localization/hmi-locales/de.json'
+      - 'dbp-navigation/apps/**'
+      - 'mgu-repo.json'
+      - '.github/workflows/dbp-german-ui.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Validate all six kit previews and German glyph coverage
+        run: |
+          for id in ambient_config dbp_xdrive_control draggy dtc_scanner live_adjustments live_data; do
+            python3 dbp-idrive/kit/tools/build.py "$id" --preview-only || exit 1
+          done
+      - name: Validate German catalog and stable identifiers
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path('dbp-idrive')
+          expected = {'ambient_config': 'DBP Ambientebeleuchtung', 'dbp_xdrive_control': 'DBP xDrive',
+                      'draggy': 'DBP Beschleunigungsmessung', 'dtc_scanner': 'DBP Fahrzeugdiagnose',
+                      'live_adjustments': 'DBP Motorsteuerung', 'live_data': 'DBP Fahrzeugdaten'}
+          for app_id, title in expected.items():
+              spec = json.loads((root/'apps'/app_id/'app.json').read_text())
+              assert spec['id'] == app_id and spec['title'] == title
+              locale = json.loads((root/'dist'/app_id/'source/javascript/kit/locale.json').read_text())
+              assert locale['hmiLanguages']['DEUTSCH'] == 'de'
+              assert locale['hmiStrings']['de']['Settings'] == 'Einstellungen'
+              print(app_id, 'German preview OK')
+          catalog = json.loads(Path('mgu-repo.json').read_text())
+          assert catalog['components'][0]['id'] == 'robertn_waze_cluster'
+          assert catalog['components'][0]['title'] == 'DBP Navigation'
+          PY
+      - name: Verify navigation translations and frontend
+        working-directory: dbp-navigation/apps/robertn_waze_cluster
+        run: |
+          node tools/test_control.js
+          node tools/test_page.js
+          node tools/test_profiles.js
+          node tools/test_i18n.js
+          node -e "const a=require('./locales/de.json'); const b=require('./package/locales/de.json'); const c=require('./package/rhmiData/variantGroups/Common/texts/de_DE.json'); if (a.words['DBPerformance Navigation']!=='DBP Navigation'||b['DBPerformance Navigation']!=='DBP Navigation'||c.SID_WOC_TITLE!=='DBP Navigation') process.exit(1)"
+      - name: Verify xDrive existing safety tests
+        run: |
+          node dbp-idrive/kit/tools/test_dbp_xdrive_control.js
+          node dbp-idrive/kit/tools/test_dbp_xdrive_ui.js

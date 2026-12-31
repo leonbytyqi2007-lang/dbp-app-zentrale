@@ -593,6 +593,75 @@ def build_start_widget(spec, app_id, icon_src, out, pkg_out=None, language='en')
     return {'component': comp, 'layout': ui['containers']['500']['components'][str(WIDGET_COMPONENT_ID)]['cells']['Widget']['value']}
 
 
+def add_german_glyphs(font_dir):
+    """Extend packaged Latin text atlases with German diaereses without changing existing glyphs.
+
+    The original Ubuntu raster has the base letters and period in all text sizes.
+    Use those exact pixels to compose the two dots; preserve metrics, original
+    coordinates and pixels and give the extended atlas a separate cache key.
+    Swiss German uses ss rather than sharp-s.
+    """
+    import base64
+    import hashlib
+    import zlib
+    from pathlib import Path
+
+    for family in ('label', 'bold', 'light', 'num'):
+        path = Path(font_dir) / (family + '.json')
+        data = json.loads(path.read_text(encoding='utf-8'))
+        changed = False
+        for atlas in data['sizes']:
+            glyphs = atlas['glyphs']
+            # Digit-only sizes do not draw text.
+            if not all(str(ord(c)) in glyphs for c in 'aouAOU.'):
+                continue
+            width, height = atlas['atlasW'], atlas['atlasH']
+            before = zlib.decompress(base64.b64decode(atlas['alpha']))
+            if len(before) != width * height:
+                raise ValueError('Invalid original font atlas: ' + family)
+            image = bytearray(before)
+            px, py, dw, dh, _, _, _ = glyphs[str(ord('.'))]
+            if min(dw, dh) <= 0:
+                raise ValueError('Missing period bitmap: ' + family)
+            # Keep one blank row between the original and new glyphs.
+            x, y, row_h = 0, height + 1, 0
+
+            def copy_rect(sx, sy, w, h, tx, ty):
+                for row in range(h):
+                    image[(ty+row)*width+tx:(ty+row)*width+tx+w] = before[(sy+row)*width+sx:(sy+row)*width+sx+w]
+
+            for base, target in zip('aouAOU', 'äöüÄÖÜ'):
+                key = str(ord(target))
+                if key in glyphs:
+                    continue
+                bx, by, bw, bh, ox, oy, advance = glyphs[str(ord(base))]
+                gap = max(1, atlas['size'] // 16)
+                dots_gap = max(1, atlas['size'] // 12)
+                w = max(bw, dw * 2 + dots_gap)
+                h = bh + gap + dh
+                if x + w > width:
+                    x, y, row_h = 0, y + row_h + 1, 0
+                required = y + h + 1
+                if required > 1024:
+                    raise ValueError('German font atlas exceeds 1024 rows: ' + family)
+                if required * width > len(image):
+                    image.extend(b'\x00' * (required * width - len(image)))
+                base_left = (w - bw) // 2
+                dot_left = (w - (2 * dw + dots_gap)) // 2
+                copy_rect(bx, by, bw, bh, x + base_left, y + dh + gap)
+                copy_rect(px, py, dw, dh, x + dot_left, y)
+                copy_rect(px, py, dw, dh, x + dot_left + dw + dots_gap, y)
+                glyphs[key] = [x, y, w, h, ox - base_left, oy - dh - gap, advance]
+                x += w + 1
+                row_h = max(row_h, h)
+                changed = True
+            atlas['atlasH'] = len(image) // width
+            atlas['alpha'] = base64.b64encode(zlib.compress(bytes(image), 9)).decode('ascii')
+        if changed:
+            data['cacheKey'] = hashlib.sha256(json.dumps(data['sizes'], separators=(',', ':')).encode()).hexdigest()[:16]
+            path.write_text(json.dumps(data, separators=(',', ':')) + '\n', encoding='utf-8')
+
+
 def check_catalog_glyphs(font_dir, catalogs):
     available = set()
     for atlas in sorted(os.scandir(font_dir), key=lambda entry: entry.name):
@@ -773,6 +842,8 @@ def build(app_id, language='en', preview_only=False):
     rt_spec['stateIds'] = state_ids
     json.dump(rt_spec, open(os.path.join(src, 'javascript', 'kit', 'app-spec.json'), 'w', encoding='utf-8', newline='\n'), indent=1)
     locale = {'language': language, 'strings': load_locale(language)}
+    if language == 'de' or 'de' in hmi_locales:
+        add_german_glyphs(os.path.join(src, 'javascript', 'kit', 'fonts'))
     if hmi_locales:
         locale['hmiStrings'] = dict(en=locale['strings'])
         locale['hmiStrings'].update({tag: load_locale(tag) for tag in hmi_locales})

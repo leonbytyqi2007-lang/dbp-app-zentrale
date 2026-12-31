@@ -1,13 +1,13 @@
 {
   "id": "dtc_scanner",
-  "title": "DBP Fault Codes",
-  "description": "Read and clear fault memory of every control unit, what each unit kept about a fault, how fast units answer, plus active Check Control messages and values that do not fit together or arrive late",
+  "title": "DBP Fahrzeugdiagnose",
+  "description": "Fehlerspeicher der Steuergeräte lesen und löschen, Check-Control-Meldungen sowie Diagnose- und Plausibilitätsdaten anzeigen.",
   "texts": {
     "zh-CN": {
       "description": "读取和清除各控制单元的故障码，查看故障记录和响应速度，同时显示当前的 Check Control 提示以及不一致或延迟的数据。"
     }
   },
-  "version": "2.15.15",
+  "version": "2.15.16",
   "vendor": "custom",
   "loggingId": "OA95",
   "iconGlyph": "engine",
@@ -65,27 +65,27 @@
     {
       "name": "MAIN",
       "kind": "canvas",
-      "title": "DBP Fault Codes",
+      "title": "DBP Fahrzeugdiagnose",
       "buttons": [
         [
           "BTN_SCAN",
-          "Scan now"
+          "Jetzt prüfen"
         ],
         [
           "BTN_CLEAR",
-          "Clear all"
+          "Alle löschen"
         ],
         [
           "BTN_DETAIL",
-          "Fault details"
+          "Fehlerdetails"
         ],
         [
           "BTN_PAGE",
-          "Next page"
+          "Nächste Seite"
         ],
         [
           "BTN_SETTINGS",
-          "Settings"
+          "Einstellungen"
         ]
       ]
     }
@@ -93,71 +93,71 @@
   "settings": [
     {
       "key": "scope",
-      "label": "Faults to read",
+      "label": "Fehlerspeicherumfang",
       "type": "choice",
       "default": "current",
       "options": [
         [
           "current",
-          "Current"
+          "Aktuell"
         ],
         [
           "all",
-          "Incl. history"
+          "Mit Historie"
         ]
       ]
     },
     {
       "key": "info",
-      "label": "Also read info memory",
+      "label": "Infospeicher mitlesen",
       "type": "bool",
       "default": false
     },
     {
       "key": "autoScan",
-      "label": "Scan when opened",
+      "label": "Beim Öffnen prüfen",
       "type": "bool",
       "default": true
     },
     {
       "key": "plausibility",
-      "label": "Plausibility checks",
+      "label": "Plausibilitätsprüfung",
       "type": "bool",
       "default": true
     },
     {
       "key": "theme",
-      "label": "Colour theme",
+      "label": "Farbschema",
       "type": "choice",
       "default": "m_tricolour",
       "options": [
         [
           "m_red",
-          "M Red"
+          "M Rot"
         ],
         [
           "m_tricolour",
-          "M Tricolour"
+          "M Dreifarbig"
         ],
         [
           "ice",
-          "Ice White"
+          "Eisweiss"
         ],
         [
           "amber",
-          "Night Amber"
+          "Bernstein"
         ]
       ]
     },
     {
       "key": "layout",
-      "label": "Screen layout",
+      "label": "Bildschirmlayout",
       "type": "choice",
       "default": "full",
       "options": [
         [
           "full",
-          "Full screen"
+          "Vollbild"
         ],
         [
           "standard",
@@ -173,7 +173,7 @@
       "options": [
         [
           "auto",
-          "GPU 60 fps (default)"
+          "GPU 60 fps (Standard)"
         ],
         [
           "software",
@@ -183,21 +183,21 @@
     },
     {
       "key": "demo",
-      "label": "Demo data",
+      "label": "Demo-Daten",
       "type": "choice",
       "default": "auto",
       "options": [
         [
           "auto",
-          "Auto"
+          "Automatisch"
         ],
         [
           "on",
-          "Always"
+          "Immer"
         ],
         [
           "off",
-          "Never"
+          "Nie"
         ]
       ]
     }

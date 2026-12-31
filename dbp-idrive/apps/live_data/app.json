@@ -1,13 +1,13 @@
 {
   "id": "live_data",
-  "title": "DBP Live Data",
-  "description": "Read-only live values from the car and its control units, a trip computer with fuel cost, and gauge screens of your own, one of them as the home-screen widget",
+  "title": "DBP Fahrzeugdaten",
+  "description": "Fahrzeug- und Steuergerätewerte lesend anzeigen. Individuelle Instrumente, Bordcomputer und Verbrauchsübersicht konfigurieren.",
   "texts": {
     "zh-CN": {
       "description": "只读查看车辆和控制单元实时数据，提供带燃油费用的行程电脑、自定义仪表页面和主屏幕小组件。"
     }
   },
-  "version": "1.2.32",
+  "version": "1.2.33",
   "autostart": true,
   "vendor": "custom",
   "loggingId": "OA9D",
@@ -204,7 +204,7 @@
     {
       "name": "MAIN",
       "kind": "canvas",
-      "title": "DBP Live Data",
+      "title": "DBP Fahrzeugdaten",
       "buttons": [
         [
           "BTN_ACTION",
@@ -212,15 +212,15 @@
         ],
         [
           "BTN_PAGE",
-          "Next page"
+          "Nächste Seite"
         ],
         [
           "BTN_BROWSE",
-          "Browse"
+          "Durchsuchen"
         ],
         [
           "BTN_SETTINGS",
-          "Settings"
+          "Einstellungen"
         ]
       ]
     }
@@ -261,86 +261,86 @@
   "settings": [
     {
       "key": "show",
-      "label": "Unit pages show",
+      "label": "Steuergeräteseiten anzeigen",
       "type": "choice",
       "default": "known",
       "reset": 2,
       "options": [
         [
           "known",
-          "What the unit may have"
+          "Mögliche Werte"
         ],
         [
           "answering",
-          "Only what answered"
+          "Nur beantwortete Werte"
         ],
         [
           "all",
-          "Everything it lists"
+          "Alle gelisteten Werte"
         ]
       ]
     },
     {
       "key": "autoScan",
-      "label": "Scan units when opened",
+      "label": "Steuergeräte beim Öffnen prüfen",
       "type": "bool",
       "default": true
     },
     {
       "key": "widget",
-      "label": "Home-screen widget shows",
+      "label": "Startbildschirm-Widget zeigt",
       "type": "choice",
       "default": "1",
       "options": [
         [
           "1",
-          "Gauges 1"
+          "Instrumente 1"
         ],
         [
           "2",
-          "Gauges 2"
+          "Instrumente 2"
         ],
         [
           "3",
-          "Gauges 3"
+          "Instrumente 3"
         ],
         [
           "4",
-          "Gauges 4"
+          "Instrumente 4"
         ],
         [
           "5",
-          "Gauges 5"
+          "Instrumente 5"
         ],
         [
           "6",
-          "Gauges 6"
+          "Instrumente 6"
         ]
       ]
     },
     {
       "key": "widgetFit",
-      "label": "Home-screen widget: picture",
+      "label": "Startbildschirm-Widget: Darstellung",
       "type": "choice",
       "default": "medium",
       "options": [
         [
           "small",
-          "Small, clear of the edges"
+          "Klein, mit Rand"
         ],
         [
           "medium",
-          "Medium"
+          "Mittel"
         ],
         [
           "large",
-          "Fill the widget"
+          "Widget ausfüllen"
         ]
       ]
     },
     {
       "key": "widgetFps",
-      "label": "Home-screen widget: redraw per second",
+      "label": "Widget-Bildrate",
       "type": "number",
       "unit": "fps",
       "default": 8,
@@ -356,13 +356,13 @@
     },
     {
       "key": "trips",
-      "label": "Trip computer (counts every drive)",
+      "label": "Bordcomputer (jede Fahrt erfassen)",
       "type": "bool",
       "default": true
     },
     {
       "key": "currency",
-      "label": "Currency",
+      "label": "Währung",
       "type": "choice",
       "default": "EUR",
       "options": [
@@ -462,7 +462,7 @@
     },
     {
       "key": "tempUnit",
-      "label": "Temperature unit",
+      "label": "Temperatureinheit",
       "type": "choice",
       "default": "c",
       "options": [
@@ -478,7 +478,7 @@
     },
     {
       "key": "pressureUnit",
-      "label": "Pressure unit (boost, oil, fuel, tyres)",
+      "label": "Druckeinheit (Ladedruck, Öl, Kraftstoff, Reifen)",
       "type": "choice",
       "default": "bar",
       "options": [
@@ -498,7 +498,7 @@
     },
     {
       "key": "torqueUnit",
-      "label": "Torque unit",
+      "label": "Drehmomenteinheit",
       "type": "choice",
       "default": "nm",
       "options": [
@@ -514,7 +514,7 @@
     },
     {
       "key": "powerUnit",
-      "label": "Power unit",
+      "label": "Leistungseinheit",
       "type": "choice",
       "default": "kw",
       "options": [
@@ -534,7 +534,7 @@
     },
     {
       "key": "distUnit",
-      "label": "Distance and speed",
+      "label": "Strecke und Geschwindigkeit",
       "type": "choice",
       "default": "km",
       "options": [
@@ -544,33 +544,33 @@
         ],
         [
           "mi",
-          "miles, mph"
+          "Meilen, mph"
         ]
       ]
     },
     {
       "key": "volumeUnit",
-      "label": "Fuel volume (with miles: consumption in mpg)",
+      "label": "Kraftstoffmenge (Meilen: Verbrauch in mpg)",
       "type": "choice",
       "default": "l",
       "options": [
         [
           "l",
-          "litres"
+          "Liter"
         ],
         [
           "gal",
-          "US gallons"
+          "US-Gallonen"
         ],
         [
           "galuk",
-          "UK gallons"
+          "UK-Gallonen"
         ]
       ]
     },
     {
       "key": "lambdaAs",
-      "label": "Lambda shown as",
+      "label": "Lambda-Anzeige",
       "type": "choice",
       "default": "lambda",
       "options": [
@@ -580,31 +580,31 @@
         ],
         [
           "afr",
-          "AFR (air-fuel ratio)"
+          "AFR (Luft-Kraftstoff-Verhältnis)"
         ]
       ]
     },
     {
       "key": "directLink",
-      "label": "Direct engine link (beta): quicker reads over the car's network",
+      "label": "Direkte Motorverbindung (Beta)",
       "type": "bool",
       "default": false
     },
     {
       "key": "details",
-      "label": "Show sources and unverified values",
+      "label": "Quellen und unbestätigte Werte anzeigen",
       "type": "bool",
       "default": false
     },
     {
       "key": "advanced",
-      "label": "Advanced settings",
+      "label": "Erweiterte Einstellungen",
       "type": "bool",
       "default": false
     },
     {
       "key": "hunter",
-      "label": "Signal Hunter tab (developer)",
+      "label": "Signalsuche (Entwickler)",
       "type": "bool",
       "default": false,
       "when": {
@@ -613,7 +613,7 @@
     },
     {
       "key": "hunterLabel",
-      "label": "Signal Hunter: label",
+      "label": "Signalsuche: Bezeichnung",
       "type": "choice",
       "default": "door",
       "when": {
@@ -623,41 +623,41 @@
       "options": [
         [
           "door",
-          "Door"
+          "Tür"
         ],
         [
           "window",
-          "Window"
+          "Fenster"
         ],
         [
           "climate",
-          "Climate"
+          "Klima"
         ],
         [
           "wiper",
-          "Wiper"
+          "Scheibenwischer"
         ],
         [
           "light",
-          "Light"
+          "Licht"
         ],
         [
           "button",
-          "Button"
+          "Taste"
         ],
         [
           "mode",
-          "Mode"
+          "Modus"
         ],
         [
           "other",
-          "Other"
+          "Sonstiges"
         ]
       ]
     },
     {
       "key": "hunterWindow",
-      "label": "Signal Hunter: window length",
+      "label": "Signalsuche: Zeitfenster",
       "type": "number",
       "unit": "s",
       "default": 30,
@@ -673,7 +673,7 @@
     },
     {
       "key": "hunterSpeed",
-      "label": "Signal Hunter: play speed",
+      "label": "Signalsuche: Wiedergabegeschwindigkeit",
       "type": "number",
       "unit": "x",
       "default": 0.25,
@@ -688,7 +688,7 @@
     },
     {
       "key": "hunterNoisy",
-      "label": "Signal Hunter: show noisy values",
+      "label": "Signalsuche: schwankende Werte anzeigen",
       "type": "bool",
       "default": false,
       "when": {
@@ -698,37 +698,37 @@
     },
     {
       "key": "theme",
-      "label": "Colour theme",
+      "label": "Farbschema",
       "type": "choice",
       "default": "m_tricolour",
       "options": [
         [
           "m_red",
-          "M Red"
+          "M Rot"
         ],
         [
           "m_tricolour",
-          "M Tricolour"
+          "M Dreifarbig"
         ],
         [
           "ice",
-          "Ice White"
+          "Eisweiss"
         ],
         [
           "amber",
-          "Night Amber"
+          "Bernstein"
         ]
       ]
     },
     {
       "key": "layout",
-      "label": "Screen layout",
+      "label": "Bildschirmlayout",
       "type": "choice",
       "default": "full",
       "options": [
         [
           "full",
-          "Full screen"
+          "Vollbild"
         ],
         [
           "standard",
@@ -744,7 +744,7 @@
       "options": [
         [
           "auto",
-          "GPU 60 fps (default)"
+          "GPU 60 fps (Standard)"
         ],
         [
           "software",
@@ -754,21 +754,21 @@
     },
     {
       "key": "demo",
-      "label": "Demo data",
+      "label": "Demo-Daten",
       "type": "choice",
       "default": "auto",
       "options": [
         [
           "auto",
-          "Auto"
+          "Automatisch"
         ],
         [
           "on",
-          "Always"
+          "Immer"
         ],
         [
           "off",
-          "Never"
+          "Nie"
         ]
       ]
     }

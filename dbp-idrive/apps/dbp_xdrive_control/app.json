@@ -1,8 +1,8 @@
 {
   "id": "dbp_xdrive_control",
-  "title": "DBP xDrive Control",
+  "title": "DBP xDrive",
   "description": "Experimenteller AWD/2WD-Prüfstandmodus und Live-Diagnose des Verteilergetriebes. Nur verifizierte DSC/LMV-Varianten; X3M F97 noch nicht bestätigt.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "vendor": "custom",
   "loggingId": "OAB8",
   "iconGlyph": "gauge",
@@ -47,7 +47,7 @@
     {
       "name": "MAIN",
       "kind": "canvas",
-      "title": "DBP xDrive Control",
+      "title": "DBP xDrive",
       "buttons": [
         [
           "BTN_ARM",
@@ -85,23 +85,23 @@
       "options": [
         [
           "grey",
-          "Grey"
+          "Grau"
         ],
         [
           "black",
-          "Black"
+          "Schwarz"
         ],
         [
           "white",
-          "White"
+          "Weiss"
         ],
         [
           "blue",
-          "Blue"
+          "Blau"
         ],
         [
           "red",
-          "Red"
+          "Rot"
         ]
       ]
     },
@@ -113,19 +113,19 @@
       "options": [
         [
           "m_red",
-          "M Red"
+          "M Rot"
         ],
         [
           "m_tricolour",
-          "M Tricolour"
+          "M Dreifarbig"
         ],
         [
           "ice",
-          "Ice White"
+          "Eisweiss"
         ],
         [
           "amber",
-          "Night Amber"
+          "Bernstein"
         ]
       ]
     },
@@ -137,7 +137,7 @@
       "options": [
         [
           "full",
-          "Full screen"
+          "Vollbild"
         ],
         [
           "standard",
@@ -153,7 +153,7 @@
       "options": [
         [
           "auto",
-          "GPU 60 fps (default)"
+          "GPU 60 fps (Standard)"
         ],
         [
           "software",

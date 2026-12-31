@@ -1,13 +1,13 @@
 {
   "id": "live_adjustments",
-  "title": "DBP Adjustments",
-  "description": "Engine Config for BMW MGU ID7. Exhaust Flap: OEM, OPEN and CLOSE over the car's own diagnostic link, or following the driving mode (Sport open, Eco Pro closed); held against the DME's timeout, Close handed back above a set engine speed. With BM3, MHD or MG Flasher picked in Settings: engine map switching with your own map names, burbles, ASD, Max Cooling and valet mode. Data Log: values of the engine unit recorded, to a phone by QR code or to a USB stick.",
+  "title": "DBP Motorsteuerung",
+  "description": "Auspuffklappensteuerung, Kennfeldwechsel, Kühlung und Datenaufzeichnung. Unterstützte Funktionen hängen vom Fahrzeug und der gewählten Tuning-Software ab; experimentelle Funktionen sind gekennzeichnet.",
   "texts": {
     "zh-CN": {
       "description": "适用于 BMW MGU ID7。可通过原车诊断连接开启或关闭排气阀门、交回原厂控制，或按驾驶模式控制（Sport 开启，Eco Pro 关闭）。持续保持设定以防 DME 超时恢复，超过设定转速时解除强制关闭。选用 BM3、MHD 或 MG Flasher 后可切换发动机程序（可自定义名称），调整排气回火、ASD、最大冷却和代客模式。数据记录：记录发动机控制单元的数值，可通过二维码存到手机或复制到 U 盘。"
     }
   },
-  "version": "0.9.43",
+  "version": "0.9.44",
   "vendor": "custom",
   "loggingId": "OAA0",
   "iconGlyph": "sliders",
@@ -53,31 +53,31 @@
     {
       "name": "MAIN",
       "kind": "canvas",
-      "title": "DBP Adjustments",
+      "title": "DBP Motorsteuerung",
       "buttons": [
         [
           "BTN_OPEN",
-          "Open"
+          "Öffnen"
         ],
         [
           "BTN_CLOSE",
-          "Close"
+          "Schliessen"
         ],
         [
           "BTN_OEM",
-          "OEM"
+          "Serie"
         ],
         [
           "BTN_DRIVE",
-          "Drive mode"
+          "Fahrmodus"
         ],
         [
           "BTN_PAGE",
-          "Next page"
+          "Nächste Seite"
         ],
         [
           "BTN_SETTINGS",
-          "Settings"
+          "Einstellungen"
         ]
       ]
     }
@@ -85,67 +85,67 @@
   "settings": [
     {
       "key": "tuner",
-      "label": "Tuning software",
+      "label": "Tuning-Software",
       "type": "choice",
       "default": "off",
       "options": [
         [
           "off",
-          "Off · nothing is sent to the car (safe)"
+          "Aus · keine Steuerbefehle"
         ],
         [
           "bm3",
-          "BM3 · engine map, burbles, ASD"
+          "BM3 · Kennfeld, Schubknallen, ASD"
         ],
         [
           "mhd",
-          "MHD · engine map, Max Cooling"
+          "MHD · Kennfeld, maximale Kühlung"
         ],
         [
           "mgf",
-          "MG Flasher · engine map, burbles, Max Cooling, valet (experimental)"
+          "MG Flasher · Kennfeld, Schubknallen, Kühlung, Valet (experimentell)"
         ]
       ]
     },
     {
       "key": "arm",
-      "label": "Exhaust Flap",
+      "label": "Auspuffklappe",
       "type": "choice",
       "default": "off",
       "options": [
         [
           "off",
-          "Disarmed · simulated (safe)"
+          "Deaktiviert · nur Simulation"
         ],
         [
           "on",
-          "Armed · actuates the real valve"
+          "Aktiviert · reale Klappensteuerung"
         ]
       ]
     },
     {
       "key": "hold",
-      "label": "Hold Open / Close",
+      "label": "Offen/Geschlossen halten",
       "type": "choice",
       "default": "on",
       "options": [
         [
           "on",
-          "On · sent again every 15 s"
+          "Ein · Wiederholung alle 15 s"
         ],
         [
           "fast",
-          "On · sent again every 5 s (open sooner after start)"
+          "Ein · Wiederholung alle 5 s"
         ],
         [
           "off",
-          "Off · the car takes over after ~20 s"
+          "Aus · Fahrzeug übernimmt nach ca. 20 s"
         ]
       ]
     },
     {
       "key": "openAtStart",
-      "label": "Open after every start",
+      "label": "Nach jedem Start öffnen",
       "type": "choice",
       "default": "off",
       "when": {
@@ -160,17 +160,17 @@
       "options": [
         [
           "off",
-          "Off"
+          "Aus"
         ],
         [
           "on",
-          "On · the flap opens by itself"
+          "Ein · Klappe öffnet automatisch"
         ]
       ]
     },
     {
       "key": "closeLimit",
-      "label": "Close: hand back above",
+      "label": "Geschlossen: Fahrzeug übernimmt oberhalb",
       "type": "choice",
       "default": "4000",
       "options": [
@@ -204,33 +204,33 @@
         ],
         [
           "off",
-          "Never (not recommended)"
+          "Nie (nicht empfohlen)"
         ]
       ]
     },
     {
       "key": "cancelWheel",
-      "label": "Steering wheel: hold Cancel",
+      "label": "Lenkrad: Cancel gedrückt halten",
       "type": "choice",
       "default": "off",
       "options": [
         [
           "off",
-          "Off · the steering wheel is not read"
+          "Aus · Lenkrad wird nicht abgefragt"
         ],
         [
           "learn",
-          "Learn · hold Cancel 3 s, release"
+          "Anlernen · Cancel 3 s halten, loslassen"
         ],
         [
           "flap",
-          "Exhaust flap · hold Cancel: open / back"
+          "Auspuffklappe · Cancel halten: Öffnen / Zurück"
         ]
       ]
     },
     {
       "key": "cancelWheelHold",
-      "label": "Steering wheel: how long Cancel is held",
+      "label": "Lenkrad: Cancel-Haltedauer",
       "type": "choice",
       "default": "4",
       "options": [
@@ -250,7 +250,7 @@
     },
     {
       "key": "mapPin",
-      "label": "PIN for Engine Map and Burbles",
+      "label": "PIN für Kennfeld und Schubknallen",
       "type": "bool",
       "default": false,
       "when": {
@@ -263,71 +263,71 @@
     },
     {
       "key": "carColour",
-      "label": "Car colour",
+      "label": "Fahrzeugfarbe",
       "type": "choice",
       "default": "grey",
       "options": [
         [
           "grey",
-          "Grey"
+          "Grau"
         ],
         [
           "black",
-          "Black"
+          "Schwarz"
         ],
         [
           "white",
-          "White"
+          "Weiss"
         ],
         [
           "blue",
-          "Blue"
+          "Blau"
         ],
         [
           "red",
-          "Red"
+          "Rot"
         ]
       ]
     },
     {
       "key": "carAnim",
-      "label": "Car animations",
+      "label": "Fahrzeuganimationen",
       "type": "bool",
       "default": true
     },
     {
       "key": "theme",
-      "label": "Colour theme",
+      "label": "Farbschema",
       "type": "choice",
       "default": "m_tricolour",
       "options": [
         [
           "m_red",
-          "M Red"
+          "M Rot"
         ],
         [
           "m_tricolour",
-          "M Tricolour"
+          "M Dreifarbig"
         ],
         [
           "ice",
-          "Ice White"
+          "Eisweiss"
         ],
         [
           "amber",
-          "Night Amber"
+          "Bernstein"
         ]
       ]
     },
     {
       "key": "layout",
-      "label": "Screen layout",
+      "label": "Bildschirmlayout",
       "type": "choice",
       "default": "full",
       "options": [
         [
           "full",
-          "Full screen"
+          "Vollbild"
         ],
         [
           "standard",
@@ -343,7 +343,7 @@
       "options": [
         [
           "auto",
-          "GPU 60 fps (default)"
+          "GPU 60 fps (Standard)"
         ],
         [
           "software",
@@ -353,41 +353,41 @@
     },
     {
       "key": "demo",
-      "label": "Demo data",
+      "label": "Demo-Daten",
       "type": "choice",
       "default": "auto",
       "options": [
         [
           "auto",
-          "Auto"
+          "Automatisch"
         ],
         [
           "on",
-          "Always"
+          "Immer"
         ],
         [
           "off",
-          "Never"
+          "Nie"
         ]
       ]
     },
     {
       "key": "mapNames",
-      "label": "Map names",
+      "label": "Kennfeldnamen",
       "type": "object",
       "default": {},
       "hidden": true
     },
     {
       "key": "logValues",
-      "label": "Data Log values",
+      "label": "Aufzeichnungswerte",
       "type": "object",
       "default": [],
       "hidden": true
     },
     {
       "key": "mapPinCode",
-      "label": "Engine Map and Burbles PIN",
+      "label": "PIN für Kennfeld und Schubknallen",
       "type": "object",
       "default": {},
       "hidden": true

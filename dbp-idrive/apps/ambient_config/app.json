@@ -1,13 +1,13 @@
 {
   "id": "ambient_config",
-  "title": "DBP Ambient",
-  "description": "Any colour on the ambient light, animations, and a look for each driving mode",
+  "title": "DBP Ambientebeleuchtung",
+  "description": "Ambientebeleuchtung individuell einstellen: Farben, Helligkeit, Animationen und fahrmodusabhängige Profile.",
   "texts": {
     "zh-CN": {
       "description": "自定义氛围灯颜色和动画，可为不同驾驶模式设置不同的灯光效果。"
     }
   },
-  "version": "2.8.37",
+  "version": "2.8.38",
   "vendor": "custom",
   "loggingId": "OAA4",
   "iconGlyph": "ambient",
@@ -82,11 +82,11 @@
     {
       "name": "MAIN",
       "kind": "canvas",
-      "title": "DBP Ambient",
+      "title": "DBP Ambientebeleuchtung",
       "buttons": [
         [
           "BTN_SETTINGS",
-          "Settings"
+          "Einstellungen"
         ]
       ]
     }
@@ -94,131 +94,131 @@
   "settings": [
     {
       "key": "carKind",
-      "label": "Car type",
+      "label": "Fahrzeugtyp",
       "type": "choice",
       "default": "ice",
       "hidden": true,
       "options": [
         [
           "ice",
-          "Petrol or diesel"
+          "Benzin oder Diesel"
         ],
         [
           "hybrid",
-          "Plug-in hybrid"
+          "Plug-in-Hybrid"
         ]
       ]
     },
     {
       "key": "follow",
-      "label": "Look by driving mode",
+      "label": "Beleuchtung nach Fahrmodus",
       "type": "bool",
       "default": true,
       "hidden": true
     },
     {
       "key": "welcome",
-      "label": "Welcome sweep at start",
+      "label": "Willkommensanimation beim Start",
       "type": "bool",
       "default": false,
       "hidden": true
     },
     {
       "key": "sportPulse",
-      "label": "Sport pulse",
+      "label": "Sport-Impuls",
       "type": "bool",
       "default": false,
       "hidden": true
     },
     {
       "key": "decorWith",
-      "label": "Decor lights (dash, under the door trim) with",
+      "label": "Dekorbeleuchtung synchronisieren mit",
       "type": "choice",
       "default": "upper",
       "options": [
         [
           "upper",
-          "Upper lights"
+          "Obere Lichtleisten"
         ],
         [
           "lower",
-          "Lower lights (like BMW)"
+          "Untere Lichtleisten (wie BMW)"
         ]
       ]
     },
     {
       "key": "nightDim",
-      "label": "Dimmer at night",
+      "label": "Nachts dimmen",
       "type": "bool",
       "default": true
     },
     {
       "key": "dayOff",
-      "label": "Off by day (on when the car switches to night)",
+      "label": "Tagsüber aus (automatisch bei Nacht ein)",
       "type": "bool",
       "default": false
     },
     {
       "key": "keep",
-      "label": "My colour back at each start",
+      "label": "Farbe bei jedem Start wiederherstellen",
       "type": "bool",
       "default": true
     },
     {
       "key": "flashAlerts",
-      "label": "Redline shift flash",
+      "label": "Schaltblitz bei Drehzahlgrenze",
       "type": "bool",
       "default": true,
       "hidden": true
     },
     {
       "key": "turnGlow",
-      "label": "Turn signal glow",
+      "label": "Blinkerbeleuchtung",
       "type": "bool",
       "default": false,
       "hidden": true
     },
     {
       "key": "doorRed",
-      "label": "Open door red",
+      "label": "Offene Tür rot beleuchten",
       "type": "bool",
       "default": false,
       "hidden": true
     },
     {
       "key": "doorCar",
-      "label": "Open door: the car's own warning (G20 / G26)",
+      "label": "Offene Tür: Fahrzeugwarnung (G20 / G26)",
       "type": "bool",
       "default": false
     },
     {
       "key": "footwellDoor",
-      "label": "Footwell lights white with a door open (the car's own entry light)",
+      "label": "Fussraum bei offener Tür weiss beleuchten",
       "type": "bool",
       "default": true
     },
     {
       "key": "footwellCar",
-      "label": "Footwell lights always the car's (keeps the white reading light)",
+      "label": "Fussraumbeleuchtung in Fahrzeugsteuerung belassen",
       "type": "bool",
       "default": false
     },
     {
       "key": "blinkBoth",
-      "label": "Turn glow and door red on both strips of a door line (G26: slower blink)",
+      "label": "Blinker und Türwarnung auf beiden Lichtleisten",
       "type": "bool",
       "default": false
     },
     {
       "key": "hazardRed",
-      "label": "Hazard red",
+      "label": "Warnblinker rot",
       "type": "bool",
       "default": false,
       "hidden": true
     },
     {
       "key": "stealthMin",
-      "label": "Stealth minutes",
+      "label": "Minuten im Dunkelmodus",
       "type": "choice",
       "default": "5",
       "hidden": true,
@@ -239,24 +239,24 @@
     },
     {
       "key": "strobeLights",
-      "label": "Strobe lights",
+      "label": "Blitzlicht",
       "type": "choice",
       "default": "all",
       "hidden": true,
       "options": [
         [
           "all",
-          "All lights"
+          "Alle Leuchten"
         ],
         [
           "high",
-          "High beam"
+          "Fernlicht"
         ]
       ]
     },
     {
       "key": "strobeEvery",
-      "label": "Strobe: flashes a second (Max: about 5)",
+      "label": "Blitze pro Sekunde (max. ca. 5)",
       "type": "choice",
       "default": "0",
       "hidden": true,
@@ -285,7 +285,7 @@
     },
     {
       "key": "policeBurst",
-      "label": "Police: flashes on one side before the other",
+      "label": "Blitze pro Seite",
       "type": "choice",
       "default": "2",
       "hidden": true,
@@ -310,7 +310,7 @@
     },
     {
       "key": "strobeFlashMs",
-      "label": "Strobe: how long each flash is lit",
+      "label": "Blitzdauer",
       "type": "choice",
       "default": "60",
       "hidden": true,
@@ -339,56 +339,56 @@
     },
     {
       "key": "policeOrder",
-      "label": "Police order",
+      "label": "Blitzreihenfolge",
       "type": "choice",
       "default": "lbr",
       "hidden": true,
       "options": [
         [
           "lbr",
-          "Left, both, right"
+          "Links, beide, rechts"
         ],
         [
           "lrb",
-          "Left, right, both"
+          "Links, rechts, beide"
         ],
         [
           "lr",
-          "Left, right"
+          "Links, rechts"
         ]
       ]
     },
     {
       "key": "strobePattern",
-      "label": "Strobe pattern",
+      "label": "Blitzmuster",
       "type": "choice",
       "default": "police",
       "hidden": true,
       "options": [
         [
           "police",
-          "Police"
+          "Polizeimuster"
         ],
         [
           "both",
-          "Strobe"
+          "Blitzlicht"
         ],
         [
           "alternate",
-          "In turn"
+          "Abwechselnd"
         ]
       ]
     },
     {
       "key": "strobeLever",
-      "label": "Start the strobe with the flasher lever",
+      "label": "Blitzlicht über Lichthupenhebel starten",
       "type": "bool",
       "default": false,
       "hidden": true
     },
     {
       "key": "strobeLeverPulls",
-      "label": "Quick flasher pulls that start the strobe",
+      "label": "Anzahl kurzer Hebelzüge zum Start",
       "type": "choice",
       "default": "3",
       "hidden": true,
@@ -413,7 +413,7 @@
     },
     {
       "key": "strobeLeverHold",
-      "label": "How long the flasher stalk is held to stop the strobe",
+      "label": "Haltedauer des Hebels zum Beenden",
       "type": "choice",
       "default": "2000",
       "hidden": true,
@@ -434,14 +434,14 @@
     },
     {
       "key": "strobeRate",
-      "label": "Strobe speed",
+      "label": "Blitzgeschwindigkeit",
       "type": "choice",
       "default": "normal",
       "hidden": true,
       "options": [
         [
           "fast",
-          "Fast"
+          "Schnell"
         ],
         [
           "normal",
@@ -449,20 +449,20 @@
         ],
         [
           "slow",
-          "Slow"
+          "Langsam"
         ]
       ]
     },
     {
       "key": "showRate",
-      "label": "Light show speed",
+      "label": "Geschwindigkeit der Lichtshow",
       "type": "choice",
       "default": "normal",
       "hidden": true,
       "options": [
         [
           "fast",
-          "Fast"
+          "Schnell"
         ],
         [
           "normal",
@@ -472,29 +472,29 @@
     },
     {
       "key": "drive",
-      "label": "Steering wheel",
+      "label": "Lenkrad",
       "type": "choice",
       "default": "lhd",
       "options": [
         [
           "lhd",
-          "Left"
+          "Links"
         ],
         [
           "rhd",
-          "Right"
+          "Rechts"
         ]
       ]
     },
     {
       "key": "layout",
-      "label": "Screen layout",
+      "label": "Bildschirmlayout",
       "type": "choice",
       "default": "full",
       "options": [
         [
           "full",
-          "Full screen"
+          "Vollbild"
         ],
         [
           "standard",

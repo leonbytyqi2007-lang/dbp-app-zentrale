@@ -107,7 +107,7 @@ def main():
     catalog["components"] = [c for c in catalog.get("components", []) if c["id"] not in [APP, "dbp_navigation"]]
     catalog["components"].append({
         "id": APP, "kind": "app", "path": f"dbp-navigation/apps/{APP}", "build": "unit",
-        "title": "DBPerformance Navigation",
+        "title": "DBP Navigation",
         "description": "CarPlay-Karte im Kombiinstrument; HUD experimentell. Basierend auf Maps on cluster von Robert Nisipeanu.",
         "requires": {"waze-on-cluster": RELEASES["waze-on-cluster"][0]}, "uninstallable": True, "mguHmi": ["ID7"]
     })

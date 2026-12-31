@@ -31,8 +31,8 @@
     {
       "id": "idrive7-renderd",
       "path": "dbp-idrive/kit/renderd/prebuilt",
-      "title": "GPU renderer",
-      "description": "The apps' own GPU renderer (mgu-render): draws them at 60 fps, beside the MGU Store's Renderer; installed with the apps (iDrive 7 and iDrive 8)",
+      "title": "Grafikrenderer",
+      "description": "Grafikrenderer für DBP-Apps (iDrive 7 und 8).",
       "texts": {
         "zh-CN": {
           "title": "GPU 渲染器",
@@ -47,8 +47,8 @@
     {
       "id": "mgu-inputgate",
       "path": "dbp-idrive/kit/renderd/inputgate/tool",
-      "title": "Controller gate",
-      "description": "Lets the apps have the iDrive controller (tabs, page buttons, settings, Doom); loads into the HMI at the next start (iDrive 7 and iDrive 8)",
+      "title": "iDrive Controller-Schnittstelle",
+      "description": "Bedienung der Apps mit dem iDrive Controller. Wird beim nächsten Start geladen.",
       "texts": {
         "zh-CN": {
           "title": "控制器门控",
@@ -86,7 +86,7 @@
       "kind": "app",
       "path": "dbp-navigation/apps/robertn_waze_cluster",
       "build": "unit",
-      "title": "DBPerformance Navigation",
+      "title": "DBP Navigation",
       "description": "CarPlay-Karte im Kombiinstrument; HUD experimentell. Basierend auf Maps on cluster von Robert Nisipeanu.",
       "requires": {
         "waze-on-cluster": "0.21.8"
