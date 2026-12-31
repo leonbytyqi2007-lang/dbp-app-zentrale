@@ -1,0 +1,49 @@
+name: DBPerformance Navigation - verified ID7 packages
+
+on:
+  push:
+    branches:
+      - dbp-adjustments
+    paths:
+      - .github/workflows/dbp-navigation-package.yml
+      - dbp-navigation/tools/import_native_releases.py
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dbp-navigation-package
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/dbp-adjustments'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Check navigation frontend
+        working-directory: dbp-navigation
+        run: |
+          node apps/robertn_waze_cluster/tools/test_control.js
+          node apps/robertn_waze_cluster/tools/test_page.js
+          node apps/robertn_waze_cluster/tools/test_profiles.js
+          node apps/robertn_waze_cluster/tools/test_i18n.js
+      - name: Verify upstream binary releases and prepare DBP catalog
+        run: python3 dbp-navigation/tools/import_native_releases.py
+      - name: Publish only completed packages to DBP branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mgu-repo.json
+          git add -f dbp-navigation/prebuilt/cluster-render dbp-navigation/prebuilt/waze-on-cluster
+          if git diff --cached --quiet; then
+            echo 'Navigation packages already current'
+          else
+            git commit -m 'Register DBPerformance Navigation with verified upstream ID7 native releases'
+            git push origin HEAD:dbp-adjustments
+          fi
