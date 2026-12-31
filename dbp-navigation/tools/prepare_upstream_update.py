@@ -149,7 +149,8 @@ def update():
             if i == APP:
                 # App tests/build can use shared upstream scripts. Overlay them
                 # without removing our own importer/update scripts.
-                shutil.copytree(source / "tools", NAV / "tools", dirs_exist_ok=True)
+                shutil.copytree(source / "tools", NAV / "tools", dirs_exist_ok=True,
+                    ignore=shutil.ignore_patterns("import_native_releases.py", "prepare_upstream_update.py"))
                 run("node", "apps/dbp_navigation/tools/apply-branding.js", str(NAV))
     # Update the pin block only; preserve the reviewed importer implementation.
     content = IMPORTER.read_text(encoding="utf-8")
