@@ -1,7 +1,7 @@
 name: DBP German UI and catalog checks
 on:
   push:
-    branches: [dbp-adjustments, localization/dbp-de]
+    branches: [dbp-adjustments, localization/dbp-de, localization/dbp-logo-mapswitch]
     paths:
       - 'dbp-idrive/apps/**'
       - 'dbp-idrive/kit/tools/build.py'
@@ -55,6 +55,8 @@ jobs:
           node tools/test_profiles.js
           node tools/test_i18n.js
           node -e "const a=require('./locales/de.json'); const b=require('./package/locales/de.json'); const c=require('./package/rhmiData/variantGroups/Common/texts/de_DE.json'); if (a.words['DBPerformance Navigation']!=='DBP Navigation'||b['DBPerformance Navigation']!=='DBP Navigation'||c.SID_WOC_TITLE!=='DBP Navigation') process.exit(1)"
+      - name: Verify Mapswitch visibility and inactive controls
+        run: node dbp-idrive/kit/tools/test_dbp_mapswitch_ui.js
       - name: Verify xDrive existing safety tests
         run: |
           node dbp-idrive/kit/tools/test_dbp_xdrive_control.js

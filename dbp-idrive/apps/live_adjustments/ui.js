@@ -17,6 +17,7 @@ const { t: translate } = require('./kit/i18n');
 const { W, H, RED, DIM, SOFT, GREEN, ORANGE, BLUE, WHITE, cl, white, text, tile, says, fill, pieces } = L;
 const X0 = 40;
 const isNum = (n) => typeof n === 'number' && isFinite(n);
+const mapAvailable = (m) => ['bm3', 'mhd', 'mgf'].indexOf(m && m.tuner) >= 0;
 const STILL = { s: 0, pos: 0, show: null, angle: null, moving: 0, sweep: 0, lamp: 0, animate: false };
 
 /* ------------------------------------------------------------ the choices -- */
@@ -34,6 +35,7 @@ function choices(v, act) {
             sel: w != null ? (is(w) ? 0 : 1) : now == null ? null : is(now) ? 0 : 1, send: w != null ? (is(w) ? 0 : 1) : null };
     };
     if (v.page === 'Engine Map') {
+        if (!mapAvailable(m)) return null;
         const mgf = m.tuner === 'mgf', info = m.info || {}, names = (v.nameList && v.nameList.map) || [], n = m.maps || 4;
         const at = want.map != null ? want.map : m.map;
         return { items: Array.from({ length: n }, (_, i) => {
@@ -99,7 +101,18 @@ function answer(v, sending) {
 const PAGE = {
     'Engine Map'(cv, G, v, act) {
         const m = v.tune, fx = v.fx, want = m.want || {}, mgf = m.tuner === 'mgf', shownN = (n) => (mgf ? n - 1 : n), word = mgf ? 'Slot {n}' : 'Map {n}';
-        L.car(cv, 'map', v.colour); L.lamps(cv, 'map', fx.lamp); L.sweep(cv, 'map', v.colour, fx.sweep);
+        L.car(cv, 'map', v.colour);
+        if (!mapAvailable(m)) {
+            tile(cv, X0, 104, 760, 344);
+            text(cv, 'Mapswitch', X0 + 30, 156, 38, WHITE, { bold: true, max: 680 });
+            text(cv, 'Tuning-Software nicht ausgewählt', X0 + 30, 208, 28, ORANGE, { max: 680 });
+            text(cv, 'Einstellungen > Tuning-Software', X0 + 30, 270, 26, WHITE, { max: 680 });
+            text(cv, 'Passende Software wählen: MHD, BM3 oder MG Flasher.', X0 + 30, 316, 23, DIM, { max: 680 });
+            text(cv, 'Nur mit kompatibler Multimap-Software verfügbar.', X0 + 30, 367, 23, DIM, { max: 680 });
+            text(cv, 'Keine Steuerbefehle aktiv.', X0 + 30, 414, 23, DIM, { max: 680 });
+            return;
+        }
+        L.lamps(cv, 'map', fx.lamp); L.sweep(cv, 'map', v.colour, fx.sweep);
         L.logo(cv, m.tuner);
         pick(cv, v, act, X0, 104, 760, 344);
         L.button(cv, G, X0 + 580, 50, 190, 44, 'Edit names', act.names, 'la_names');

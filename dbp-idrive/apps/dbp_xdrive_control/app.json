@@ -2,7 +2,7 @@
   "id": "dbp_xdrive_control",
   "title": "DBP xDrive",
   "description": "Experimenteller AWD/2WD-Prüfstandmodus und Live-Diagnose des Verteilergetriebes. Nur verifizierte DSC/LMV-Varianten; X3M F97 noch nicht bestätigt.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "vendor": "custom",
   "loggingId": "OAB8",
   "iconGlyph": "gauge",

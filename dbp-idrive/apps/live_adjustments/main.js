@@ -47,9 +47,9 @@ const FRAME_MS = 32, LIVE_MS = 100, STILL_MS = 250;   // a frame while something
 const LIVE_PAGES = ['Data Log'];
 const RPM_STALE_MS = 5000;          // the Close rpm guard: an engine speed older than this is none
 
-/** The tabs this car gets: the picked tune's pages, Exhaust Flap and Data Log always. */
+/** Mapswitch stays visible even before a vendor is selected; only supported tune controls are enabled. */
 function pagesFor(f) {
-    return [].concat(f.map ? ['Engine Map'] : [], f.burbles ? ['Burbles'] : [], f.cooling ? ['Max Cooling'] : [], ['Exhaust Flap'],
+    return [].concat(['Engine Map'], f.burbles ? ['Burbles'] : [], f.cooling ? ['Max Cooling'] : [], ['Exhaust Flap'],
         f.asd ? ['Active Sound'] : [], f.valet ? ['Valet'] : [], ['Data Log']);
 }
 
@@ -234,7 +234,7 @@ async function runEngineConfig(ctx) {
                 if (r) r.catch((e) => log.error('mhd', e));
             }
             v.tune = tune.view();
-            v.pin = pin.locked() && PIN_PAGES.indexOf(v.page) >= 0 ? pin.view(v.page) : null;
+            v.pin = tune.features().map && pin.locked() && PIN_PAGES.indexOf(v.page) >= 0 ? pin.view(v.page) : null;
             v.nameList = names.list(v.tune.tuner);
             v.names = names.view();
             v.demo = isDemo();
