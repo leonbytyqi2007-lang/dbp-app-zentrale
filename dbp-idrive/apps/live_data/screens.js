@@ -30,7 +30,7 @@ const KINDS = { dial: 'dial', bar: 'bar', num: 'number' };
 
 // [layout, car signals in its order] (signals.js ids)
 const DEFAULTS = [
-    ['bar3', ['rpm', 'oil', 'coolant', 'boost']],
+    ['dial5', ['rpm', 'oil', 'coolant', 'boost', 'gearboxTemp']],
     ['dial3', ['flow', 'tcAvg', 'tcKm', 'tcCost']],
 ];
 

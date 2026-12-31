@@ -978,12 +978,19 @@ async function runLiveData(ctx) {
         const SCREENS_FILE = path.join(ctx.dataDir, 'screens.json');
         const filled = (sc) => sc.slots.some(Boolean);
         const loadSlot = (x) => (x && x.k && x.fav && typeof x.fav === 'object' ? { k: String(x.k), fav: x.fav } : null);
-        const sigSlot = (id) => (SIG.ITEMS[id] ? { k: 'sig:' + id, fav: { sig: id, name: SIG.ITEMS[id].name } } : null);
+        const gearboxSlot = () => ({ k: '18:useful:Gearbox', fav: { addr: 0x12, useful: 'Gearbox', c: ['4650'], u: '°C', name: 'Gearbox' } });
+        const sigSlot = (id) => (id === 'gearboxTemp' ? gearboxSlot() : SIG.ITEMS[id] ? { k: 'sig:' + id, fav: { sig: id, name: SIG.ITEMS[id].name } } : null);
         const savedScreens = readJson(SCREENS_FILE, null);
         let screens = savedScreens ? (savedScreens.screens || []).filter((sc) => sc && typeof sc === 'object')
             .map((sc) => ({ layout: SCR.layout(sc.layout).id, slots: (Array.isArray(sc.slots) ? sc.slots : []).slice(0, SCR.MAX_SLOTS).map(loadSlot) }))
             .filter(filled).slice(0, SCR.MAX_SCREENS)
             : SCR.DEFAULTS.map(([layout, ids]) => ({ layout, slots: ids.map(sigSlot) }));
+        // Migrate only the exact former factory layout; preserve custom pages and selections.
+        const first = screens[0];
+        if (first && first.layout === 'bar3' && first.slots.map(x => x && x.fav.sig).join(',') === 'rpm,oil,coolant,boost') {
+            first.layout = 'dial5'; first.slots.push(gearboxSlot());
+            try { fs.writeFileSync(SCREENS_FILE, JSON.stringify({ screens })); } catch (e) { log.warn('migrate screens: ' + e); }
+        }
         // the next screen, on the page after the last until a value is chosen for it
         let blank = { layout: SCR.LAYOUTS[0].id, slots: [] }, scrVer = 0;
         function saveScreens() {

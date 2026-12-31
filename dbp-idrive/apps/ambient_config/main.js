@@ -42,12 +42,12 @@ const { sample } = require('./lin');
 const S = require('./scenes');
 
 const W = 1600, H = 520;
-const TABS = ['Colour', 'Animations', 'Driving modes', 'Favourites'];
+const TABS = ['Colour', 'Favourites'];
 const MODE_NAMES = { sport: 'Sport', comfort: 'Comfort', eco: 'Eco Pro', adaptive: 'Adaptive', hybrid: 'Hybrid', electric: 'Electric',
     sportPlus: 'Sport Plus', sportInd: 'Sport Individual', m1: 'M1', m2: 'M2' };
 const QUICK = [['Red', [255, 0, 0]], ['Orange', [255, 100, 0]], ['Amber', [255, 170, 0]], ['Yellow', [255, 235, 0]], ['Green', [0, 255, 60]],
     ['Cyan', [0, 230, 255]], ['Blue', [0, 70, 255]], ['Violet', [120, 60, 255]], ['Pink', [255, 40, 170]], ['White', [255, 255, 255]]];
-const RING = { cx: 290, cy: 288, R: 186, r: 136 }, DIAL = { cx: 655, cy: 400, R: 54, r: 43 };
+const RING = { cx: 290, cy: 288, R: 186, r: 136 }, DIAL = { cx: 1176, cy: 195, R: 94, r: 76 };
 
 const ON_BY_DEFAULT = ['follow', 'flashAlerts'];
 const MOVE_DRAW_MS = 250;            // a moving scene's picture: at most 4 a second
@@ -395,13 +395,13 @@ mgu.run({
         const { ambient, lights, control, active, others, strobe, checks, lookAgain } = ctx.background || await background(ctx);
         // the Strobe tab only with its experimental setting on
         // and Sequencer with it; Stealth only with its own setting as well
-        const tabs = () => TABS.concat(false ? ['Strobe', 'Sequencer'].concat(false ? ['Stealth'] : []) : []);
+        const tabs = () => TABS;
         // editing: null (the driver's own look) or a driving mode whose look the Colour and Animations tabs change
         let page = 0, part = 'all', dirty = true, editing = null;
         const T0 = Date.now();
 
         const look = () => (editing ? control.modeLook(editing) || control.look() : control.look());
-        const setLook = (patch) => (editing ? control.setModeLook(editing, Object.assign(look(), patch)) : control.setLook(patch));
+        const setLook = (patch) => { if (!editing && settings.get('follow')) settings.set('follow', false); return editing ? control.setModeLook(editing, Object.assign(look(), patch)) : control.setLook(patch); };
         const isOn = () => (editing ? !!control.modeLook(editing) : control.on());
         const done = () => { editing = null; page = 2; return redraw(); };
         // what the picture shows: a driving mode being changed as it will look, else the lights as the car shows them
@@ -413,7 +413,7 @@ mgu.run({
         // (pitch) and turned about its length (roll), the nose always up
         const CAR_BOX = [{ x: 790, y: 92, w: 330, h: 404 }, { x: 700, y: 92, w: 420, h: 404 }];
         const carView = { pitch: 0, roll: 0 };
-        const carAt = (x, y) => page <= 1 && x >= CAR_BOX[page].x && x < CAR_BOX[page].x + CAR_BOX[page].w && y >= CAR_BOX[page].y && y < CAR_BOX[page].y + CAR_BOX[page].h;
+        const carAt = () => false;
         // (a tap: the app in use - the car is not left, also for a car that does not say so)
         const redraw = () => { dirty = true; if (active) active(); return render(); };
 
@@ -422,14 +422,14 @@ mgu.run({
             const c = { rgb: rgb.slice(), bright: b || 100 };
             if (part !== 'lower') l.upper = c;
             if (part !== 'upper') l.lower = Object.assign({}, c, part === 'all' ? {} : { bright: l.lower.bright });
-            setLook({ upper: l.upper, lower: l.lower });
+            setLook({ kind: 'solid', upper: l.upper, lower: l.lower });
             return redraw();
         };
         const setBright = (b) => {
             const l = look(), v = Math.max(5, Math.min(100, Math.round(b)));
             if (part !== 'lower') l.upper.bright = v;
             if (part !== 'upper') l.lower.bright = v;
-            setLook({ upper: l.upper, lower: l.lower });
+            setLook({ kind: 'solid', upper: l.upper, lower: Object.assign({}, l.upper, { rgb: l.upper.rgb.slice() }) });
             return redraw();
         };
         const stepHue = (d) => { const c = partColour(look()); return setRgb(S.hsv(S.stepHue(S.hueOf(c.rgb), d), 1, 1)); };
@@ -474,34 +474,21 @@ mgu.run({
             const shownRgb = c.rgb.map((x) => Math.round(x * (0.35 + 0.65 * c.bright / 100)));
             cv.arc(RING.cx, RING.cy, 0, RING.r - 18, 0, 360, shownRgb);
             cv.text(nearest(c.rgb), RING.cx, RING.cy + 4, 38, textOn(shownRgb), { align: 'center', font: 'bold' });
-            cv.text(part === 'all' ? 'Whole car' : part === 'upper' ? 'Upper lights' : 'Lower lights', RING.cx, RING.cy + 40, 20, textOn(shownRgb), { align: 'center' });
             G.button(cv, t, 44, 446, 56, 48, '<', () => stepHue(-15), { key: 'h-' });
             G.button(cv, t, 480, 446, 56, 48, '>', () => stepHue(15), { key: 'h+' });
-
-            cv.text('Colouring', 566, 92, 20, t.dim);
-            [['all', 'Whole car'], ['upper', 'Upper lights'], ['lower', 'Lower lights']].forEach(([k, n], i) => {
-                G.button(cv, t, 566, 104 + i * 56, 176, 46, n, () => { part = k; return redraw(); }, { primary: part === k, key: 'part-' + k });
-            });
-            // the ring has every colour at its fullest: white is its own button
             G.button(cv, t, 566, 272, 176, 46, 'White', () => setRgb([255, 255, 255]), { primary: isOn() && sel === 'White', key: 'white' });
+            G.panel(cv, t, 776, 44, 800, 468, 'Brightness');
+            if (lights.state === 'none') return drawBmwColours(cv, t);
             cv.arc(DIAL.cx, DIAL.cy, DIAL.r, DIAL.R, -135, 135, withAlpha('#ffffff', 0.12), { round: true });
             cv.arc(DIAL.cx, DIAL.cy, DIAL.r, DIAL.R, -135, -135 + 270 * c.bright / 100, S.hsv(h, 1, 1), { round: true });
-            cv.text(c.bright + '%', DIAL.cx, DIAL.cy + 6, 28, t.text, { align: 'center', font: 'bold' });
-            cv.text('Brightness', DIAL.cx, DIAL.cy + 32, 15, t.dim, { align: 'center' });
-            G.button(cv, t, 580, 464, 64, 44, '-', () => setBright(c.bright - 10), { key: 'b-' });
-            G.button(cv, t, 666, 464, 64, 44, '+', () => setBright(c.bright + 10), { key: 'b+' });
-
-            G.panel(cv, t, 776, 44, 800, 468, editing ? MODE_NAMES[editing] + ' will look' : 'In the car');
-            if (lights.state === 'none' && !editing) return drawBmwColours(cv, t);
-            drawCarView(cv, t, CAR_BOX[0], shown(), pictureOf(carNow, l), Object.assign({ rhd: rhd() }, carView));
-            const x = 1150;
-            legend(cv, t, x, l, true);
-            if (editing) return editBar(cv, t, x);
-            G.button(cv, t, x, 210, 268, 48, 'Original colour', () => { control.carColour(); return redraw(); }, { primary: !control.on(), key: 'car' });
-            G.button(cv, t, x, 270, 268, 48, 'Save favourite', () => { control.saveFav(); return redraw(); }, { key: 'save' });
-            status(cv, t, x, 352);
-            // one colour on all lights (the reads failed once, maybe with the ignition off): read again by hand (#347)
-            if (lights.blind && !others.comfort && lights.state !== 'finding') G.button(cv, t, x, 392, 268, 48, 'Look again', () => { lookAgain().catch((e) => log.warn('lights: ' + e)); return redraw(); }, { key: 'again-blind' });
+            cv.text(c.bright + '%', DIAL.cx, DIAL.cy + 8, 45, t.text, { align: 'center', font: 'bold' });
+            G.button(cv, t, 1000, 285, 110, 48, '-', () => setBright(c.bright - 10), { key: 'b-' });
+            G.button(cv, t, 1242, 285, 110, 48, '+', () => setBright(c.bright + 10), { key: 'b+' });
+            G.button(cv, t, 805, 350, 350, 48, 'Original colour', () => { control.carColour(); return redraw(); }, { primary: !control.on(), key: 'car' });
+            G.button(cv, t, 1175, 350, 350, 48, 'Save favourite', () => { control.saveFav(); return redraw(); }, { key: 'save' });
+            if (others.comfort) cv.text('Another ambient app is running', 805, 435, 22, t.crit);
+            else status(cv, t, 805, 435);
+            if (lights.blind && !others.comfort && lights.state !== 'finding') G.button(cv, t, 1245, 458, 280, 42, 'Look again', () => { lookAgain().catch((e) => log.warn('lights: ' + e)); return redraw(); }, { key: 'again-blind' });
         }
 
         // the key to the car's picture: each part's mark, its colour (and brightness), where its lights are
@@ -618,11 +605,10 @@ mgu.run({
                     if (cv.target) cv.target(x, y, 492, 190, () => { control.saveFav(); return redraw(); }, 'fav-' + i);
                     continue;
                 }
-                cv.roundRect(x + 24, y + 24, 120, 66, 14, f.upper.rgb);
-                cv.roundRect(x + 24, y + 98, 120, 66, 14, f.lower.rgb);
-                cv.text(nearest(f.upper.rgb) + (nearest(f.lower.rgb) !== nearest(f.upper.rgb) ? ' / ' + nearest(f.lower.rgb) : ''), x + 166, y + 60, 26, t.text, { font: 'bold' });
-                cv.text(S.NAMES[f.kind] + ', ' + f.upper.bright + '%', x + 166, y + 94, 20, t.dim);
-                if (cv.target) cv.target(x, y, 340, 190, () => { control.useFav(i); return redraw(); }, 'fav-' + i);
+                cv.roundRect(x + 24, y + 24, 120, 140, 14, f.upper.rgb);
+                cv.text(nearest(f.upper.rgb), x + 166, y + 60, 26, t.text, { font: 'bold' });
+                cv.text(f.upper.bright + '%', x + 166, y + 94, 20, t.dim);
+                if (cv.target) cv.target(x, y, 340, 190, () => { setLook({ kind: 'solid', upper: f.upper, lower: f.upper }); return redraw(); }, 'fav-' + i);
                 G.button(cv, t, x + 360, y + 130, 116, 44, 'Delete', () => { control.dropFav(i); return redraw(); }, { key: 'del-' + i, confirm: true });
             }
         }
@@ -802,7 +788,7 @@ mgu.run({
         async function render() {
             const t = ctx.theme(), cv = ctx.canvas(W, H).clear(t.bg);
             if (page >= tabs().length) page = 0;
-            [drawColour, drawAnimations, drawModes, drawFavs, drawStrobe, drawSeq, drawStealthTab][page](cv, t);
+            [drawColour, drawFavs][page](cv, t);
             G.frame(cv, t, tabs(), page, []);
             dirty = false;
             await ui.image('MAIN_GFX', cv);
@@ -898,7 +884,7 @@ mgu.run({
                 return null;
             });
         }
-        ctx.onTab((i) => { page = i; if (i >= 2) editing = null; if (i >= 4) strobeSeen = Date.now(); pauseCheck(); return redraw(); });
+        ctx.onTab((i) => { if (i !== 0 && i !== 1) return; page = i; editing = null; part = 'all'; return redraw(); });
         lights.on('change', () => { dirty = true; });
         ambient.on('change', () => { dirty = true; });
         others.on('change', () => { dirty = true; });

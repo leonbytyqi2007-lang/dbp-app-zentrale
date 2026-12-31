@@ -1,7 +1,7 @@
 name: DBP German UI and catalog checks
 on:
   push:
-    branches: [dbp-adjustments, localization/dbp-de, localization/dbp-logo-mapswitch, localization/dbp-vehicle-free]
+    branches: [dbp-adjustments, localization/dbp-de, localization/dbp-logo-mapswitch, localization/dbp-vehicle-free, localization/dbp-feedback]
     paths:
       - 'dbp-idrive/apps/**'
       - 'dbp-idrive/kit/tools/build.py'
@@ -34,8 +34,8 @@ jobs:
           from pathlib import Path
           root = Path('dbp-idrive')
           expected = {'ambient_config': 'DBP Ambientebeleuchtung', 'dbp_xdrive_control': 'DBP xDrive',
-                      'draggy': 'DBP Beschleunigungsmessung', 'dtc_scanner': 'DBP Fahrzeugdiagnose',
-                      'live_adjustments': 'DBP Motorsteuerung', 'live_data': 'DBP Fahrzeugdaten'}
+                      'draggy': 'DBP Dragy', 'dtc_scanner': 'DBP Fahrzeugdiagnose',
+                      'live_adjustments': 'DBP MHD+', 'live_data': 'DBP Fahrzeugdaten'}
           for app_id, title in expected.items():
               spec = json.loads((root/'apps'/app_id/'app.json').read_text())
               assert spec['id'] == app_id and spec['title'] == title

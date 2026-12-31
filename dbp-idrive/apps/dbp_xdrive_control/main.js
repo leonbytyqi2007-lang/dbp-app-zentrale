@@ -70,7 +70,7 @@ async function start(ctx){
   if(Date.now()<nextPoll)return;nextPoll=Date.now()+3000;
   control.poll().then(repaint,e=>{control.note=String(e.message||e);repaint();});
  }
- function go(i){if(i!==0&&i!==1)return;if(page!==i){control.armBench(false);page=i;}repaint();}
+ function go(i){if(i!==0)return;repaint();}
  function arm(){if(shown()&&page===0&&!control.busy){control.armBench(!control.armed);repaint();}}
  function press(on){if(shown()&&page===0&&control.armed&&!control.busy){control.press(on).then(repaint,e=>{control.note=String(e.message||e);repaint();});repaint();}}
  function refresh(){if(shown()&&!control.busy){control.dsc=null;control.lmv=null;nextPoll=0;poll();repaint();}}
@@ -86,7 +86,7 @@ async function start(ctx){
  loop=ctx.loop('MAIN',8,async()=>{poll();const cv=ctx.canvas(UI.W,UI.H)||new Canvas(UI.W,UI.H);UI.draw(cv,G,ctx.theme(),view(),acts);await ui.image('MAIN_GFX',cv);return 200;});
  ['BTN_ARM','BTN_AWD','BTN_RWD','BTN_REFRESH'].forEach(n=>ctx.hideButton&&ctx.hideButton(n));
  ui.onClick('BTN_ARM',arm);ui.onClick('BTN_AWD',acts.awd);ui.onClick('BTN_RWD',acts.rwd);ui.onClick('BTN_REFRESH',refresh);
- ui.onClick('BTN_PAGE',()=>go(1-page));ctx.onTab(go);
+ ctx.onTab(go);
  ui.onVisible((n,on)=>{if(n==='MAIN'){sync();if(on)repaint();}});
  settings.onChange(repaint);
  ctx.onPanic(on=>{panicked=on;sync();repaint();});

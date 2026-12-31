@@ -30,7 +30,7 @@ const oldTitle="SID_WOC_TITLE: 'Maps on cluster'";
 if(!gen.includes(oldTitle))throw Error('Upstream RHMI title generator changed');
 gen=gen.replace(oldTitle,"SID_WOC_TITLE: 'DBPerformance Navigation'");
 fs.writeFileSync(genPath,gen);
-const logoPath=path.resolve('design/assets/dbperformance-logo.png');
+const logoPath=path.resolve('dbp-idrive/apps/live_adjustments/icon.png');
 const logo=fs.readFileSync(logoPath);
 if(logo.length<1000||!logo.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])))throw Error('Official DBPerformance logo is not a valid PNG');
 const width=logo.readUInt32BE(16),height=logo.readUInt32BE(20);
