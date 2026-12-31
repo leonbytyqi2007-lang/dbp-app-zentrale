@@ -17,9 +17,18 @@
  *                   piece } of at most MAX_RANGE bytes read at most `piece` (<= MAX_PIECE) bytes at a time): what a
  *                   tune keeps in its own memory (Flex Fuel: bootmod3's marker and control block). No other
  *                   address, and no 23 at all without that list.
+ *   0x2C <...>      DynamicallyDefineDataIdentifier: ONLY one of the exact commands the app listed when it made
+ *                   the link (opts.defines, frozen then: at most MAX_DEFINES entries, each { target, data } with
+ *                   data the exact bytes after the 2C, byte for byte - nothing it computes or a person types).
+ *                   This never writes to the unit or changes how it behaves: it only names, for this session,
+ *                   a 22 identifier that stands for some of its data already reachable another way, exactly as
+ *                   the car's own diagnostic tool does (Live Data: cylFire.js, the per-cylinder ignition retard
+ *                   this ECU's software only hands out combined into one DID this way). A unit that doesn't
+ *                   recognise the exact bytes simply refuses them (7F 2C ...); nothing is sent that it wasn't
+ *                   designed to answer.
  *
  * Anything else throws before it reaches the transport: sessions (10), resets (11), clearing
- * faults (14), security access (27), communication control (28), dynamic identifiers (2C),
+ * faults (14), security access (27), communication control (28), any other dynamic identifier (2C),
  * writes (2E), I/O control (2F), routines (31), downloads (34-37), tester present (3E), DTC
  * settings (85), any functional request but 22 F1 50, and a physical request to 0xDF.
  *
@@ -46,10 +55,12 @@ const READ = Object.freeze({ 0x22: 'ReadDataByIdentifier', 0x01: 'OBD current da
 const MAX_DIDS = 8;                   // identifiers in one 22 request
 const MAX_MEMORY = 12, MAX_MEMORY_BYTES = 8;  // the memory an app may list, and an exact read's size
 const MAX_RANGE = 0x1000, MAX_PIECE = 0x40;   // a listed range's size, and the most one read of it takes
+const MAX_DEFINES = 12, MAX_DEFINE_BYTES = 64; // 2C commands an app may list, and one command's longest length
 const ALFID = 0x14;                   // 23's format: a 1-byte size, a 4-byte address
 const DISCOVER = Object.freeze([0xF1, 0x50]);
 const LINKS = new WeakMap();          // ReadOnlyDiag -> its Diag, out of reach of the app
 const MEMORY = new WeakMap();         // ReadOnlyDiag -> its memory reads, fixed when it was made
+const DEFINES = new WeakMap();        // ReadOnlyDiag -> its allowed 2C commands, fixed when it was made
 
 const byte = (b) => Number.isInteger(b) && b >= 0 && b <= 0xFF;
 const show = (n) => (Number.isInteger(n) ? hex(n) : String(n));
@@ -75,9 +86,29 @@ function memoryRequests(list) {
     }));
 }
 
-/** Throws unless the request only reads (see the top of this file). Exported for the tests. memory: memoryRequests() */
-function check(target, sid, data, functional, memory) {
+/** The exact 2C commands the list allows: each { target, data }, frozen. */
+function defineRequests(list) {
+    if (list === undefined || list === null) return Object.freeze([]);
+    if (!Array.isArray(list) || list.length > MAX_DEFINES) throw new Error('read-only: at most ' + MAX_DEFINES + ' dynamic-identifier commands');
+    return Object.freeze(list.map((d) => {
+        if (!d || !byte(d.target) || d.target === ALL) throw new Error('read-only: a dynamic-identifier command needs one unit');
+        if (!Array.isArray(d.data) || !d.data.length || d.data.length > MAX_DEFINE_BYTES || !d.data.every(byte)) {
+            throw new Error('read-only: a dynamic-identifier command is 1 to ' + MAX_DEFINE_BYTES + ' bytes');
+        }
+        return Object.freeze({ target: d.target, data: Object.freeze(d.data.slice()) });
+    }));
+}
+
+/** Throws unless the request only reads (see the top of this file). Exported for the tests. memory: memoryRequests(), defines: defineRequests() */
+function check(target, sid, data, functional, memory, defines) {
     if (!Array.isArray(data) || !data.every(byte)) throw new Error('read-only: bad request bytes');
+    if (sid === 0x2C) {
+        const same = (d) => d.target === target && d.data.length === data.length && d.data.every((b, i) => b === data[i]);
+        if (functional || !(defines || []).some(same)) {
+            throw new Error('read-only: service 2C is not allowed (only the exact dynamic-identifier commands listed when the link was made)');
+        }
+        return;
+    }
     if (sid === 0x23) {
         // 23 14 <4-byte address> <1-byte size>, wholly inside one listed entry of that unit, no bigger than its piece
         const a = data.length === 6 && data[0] === ALFID ? ((data[1] << 24) | (data[2] << 16) | (data[3] << 8) | data[4]) >>> 0 : null, n = data[5];
@@ -101,6 +132,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 class ReadOnlyDiag {
     constructor(signals, log, opts) {
         const memory = memoryRequests(opts && opts.memory);       // (throws on a bad list: no link at all)
+        const defines = defineRequests(opts && opts.defines);     // (throws on a bad list: no link at all)
         const diag = new Diag(signals, log);
         diag.quiet = true;            // polling: the requests aren't logged one by one
         // the transport is busy now and then (other apps and BMW's own services use it too): try again
@@ -109,6 +141,7 @@ class ReadOnlyDiag {
         diag.busyLog = false;
         LINKS.set(this, diag);
         MEMORY.set(this, memory);
+        DEFINES.set(this, defines);
         this.log = log;
         this.gapMs = (opts && opts.gapMs) || 25;
         this.silentAfter = (opts && opts.silentAfter) || 5;
@@ -140,7 +173,7 @@ class ReadOnlyDiag {
     /** Physical request (kit/dids.js calls this): the unit's reply bytes, or null. */
     physical(target, sid, data, timeoutMs, accept) {
         const d = Array.isArray(data) ? data.slice() : data;          // checked = sent: no change after the check
-        try { check(target, sid, d, false, MEMORY.get(this)); } catch (e) { return this.blocked(e); }
+        try { check(target, sid, d, false, MEMORY.get(this), DEFINES.get(this)); } catch (e) { return this.blocked(e); }
         if (this.silent(target)) return Promise.resolve(null);
         return this.queue(async () => {
             this.stats.sent++;
@@ -222,4 +255,4 @@ class ReadOnlyDiag {
     }
 }
 
-module.exports = { ReadOnlyDiag, check, memoryRequests, READ, NRC, MAX_DIDS, MAX_MEMORY_BYTES, MAX_RANGE, MAX_PIECE };
+module.exports = { ReadOnlyDiag, check, memoryRequests, defineRequests, READ, NRC, MAX_DIDS, MAX_MEMORY_BYTES, MAX_RANGE, MAX_PIECE, MAX_DEFINES, MAX_DEFINE_BYTES };

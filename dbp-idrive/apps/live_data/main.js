@@ -84,6 +84,7 @@ const TwinDme = require('./kit/twin_dme');
 const HunterTab = require('./hunter_tab');
 const { Logger, fixed } = require('./logger');
 const TIMING = require('./timing');
+const CF = require('./cylfire');
 const { Direct } = require('./direct');
 
 const W = 1600, H = 520, COLS = 5, CARDS = 30, ROWS = PAGES.ROWS, ROW_H = PAGES.ROW_H;
@@ -156,7 +157,10 @@ mgu.run({ start: lazyStart });
 async function runLiveData(ctx) {
     {
         const { ui, settings, log } = ctx;
-        const link = new ReadOnlyDiag(ctx.signals, log);
+        const link = new ReadOnlyDiag(ctx.signals, log, { defines: [
+            { target: CF.TARGET, data: CF.CLEAR },
+            { target: CF.TARGET, data: CF.DEFINE },
+        ] });
         link.init().catch((e) => log.warn('diagnostic link: ' + e));
         // the engine unit's reads over the car's network instead, where that is quicker (direct.js)
         const direct = new Direct({ log, allowed: () => link.available && !link.parked && ui.isVisible('MAIN'),
@@ -1684,8 +1688,38 @@ async function runLiveData(ctx) {
             }) || gliding;
         }
 
-        /* ---------- Ignition: ignition retard per cylinder, estimated (timing.js) ---------- */
+        /* ---------- Ignition: ignition retard per cylinder - real where this DME supports it (cylfire.js),
+           calculated from the mean otherwise (timing.js) ---------- */
         let timingMax = [];
+        // cf.match: null not checked yet, false this isn't the matched DME, true it is and the 2C definition
+        // is in place; cf.vals/cf.at: the last real 22 F3 02 read and when
+        const cf = { match: null, busy: false, vals: null, at: 0 };
+        async function cylFireStep(u) {
+            if (cf.busy || u.demo || !link.available || link.parked) return;
+            cf.busy = true;
+            try {
+                if (cf.match === null) {
+                    const r = await link.read(CF.TARGET, 0xF101, 1500);
+                    if (r === undefined) return;                      // cancelled: try again next time
+                    cf.match = CF.matches(r);
+                    if (cf.match) {
+                        const did = CF.DEFINE[1] === 0x02 ? [CF.DEFINE[2], CF.DEFINE[3]] : [];  // F3 02, echoed back
+                        const okClear = (x) => x && x[0] === 0x6C && x[1] === 0x03 && x[2] === did[0] && x[3] === did[1];
+                        const okDefine = (x) => x && x[0] === 0x6C && x[1] === 0x02 && x[2] === did[0] && x[3] === did[1];
+                        await link.physical(CF.TARGET, CF.SID, CF.CLEAR, 1500, okClear);   // a leftover definition, if any
+                        const d = await link.physical(CF.TARGET, CF.SID, CF.DEFINE, 1500, okDefine);
+                        if (!okDefine(d)) cf.match = false;             // refused: this software needs the define differently
+                    }
+                    return;
+                }
+                if (cf.match && Date.now() - cf.at > 250) {
+                    const r = await link.read(CF.TARGET, CF.DID, 1500);
+                    if (r === undefined) return;
+                    const vals = CF.parse(r);
+                    if (vals) { cf.vals = vals; cf.at = Date.now(); }
+                }
+            } finally { cf.busy = false; }
+        }
         /** the engine unit's entries the page reads: the cylinders' ignition angles, then the mean retard (null: not there) */
         function timingRows(u) {
             const all = [];
@@ -1694,24 +1728,29 @@ async function runLiveData(ctx) {
             return TIMING.ANGLES.map(by).filter(Boolean).concat([by(TIMING.MEAN)]);
         }
         function drawTiming(cv, t) {
-            const u = engineUnit(), urs = timingRows(u), meanUr = urs.pop();
+            const u = engineUnit();
+            cylFireStep(u).catch((e) => log.warn('cylfire: ' + (e && e.message || e)));
+            const real = cf.match && cf.vals && Date.now() - cf.at < 1500 ? cf.vals : null;
+            const urs = timingRows(u), meanUr = urs.pop();
             const vals = urs.map((ur) => usefulRaw(u, ur).n), mean = meanUr ? usefulRaw(u, meanUr).n : undefined;
             // only values read at about the same time are compared: the angle changes with load and engine speed
             const times = urs.concat(meanUr ? [meanUr] : []).reduce((l, ur) => l.concat(usefulRows(u, ur).map((r) => (u.res[r.key] && u.res[r.key].ok ? u.res[r.key].t : 0))), []);
             const fresh = times.length && Math.max(...times) - Math.min(...times) < 1000;
-            const est = fresh ? TIMING.estimate(vals, mean) : null;
-            if (est) est.forEach((v, i) => { timingMax[i] = Math.max(timingMax[i] || 0, v); });
+            const est = real ? null : fresh ? TIMING.estimate(vals, mean) : null;
+            const shown = real || est;
+            if (shown) shown.forEach((v, i) => { timingMax[i] = Math.max(timingMax[i] || 0, v); });
             G.panel(cv, t, 24, 52, 1552, 460, 'Ignition retard');
             const deg = (v) => (Number.isFinite(v) ? (v >= 0.05 ? '-' : '') + Math.abs(v).toFixed(1) + '°' : '-');
-            const n = urs.length || 6, w = (1504 - (n - 1) * 16) / n;
+            const n = (real || urs).length || 6, w = (1504 - (n - 1) * 16) / n;
             for (let i = 0; i < n; i++) {
-                const x = 48 + i * (w + 16), v = est ? est[i] : undefined, mid = x + w / 2;
+                const x = 48 + i * (w + 16), v = shown ? shown[i] : undefined, mid = x + w / 2;
                 cv.roundRect(x, 120, w, 300, 10, t.track);
                 cv.text('Cyl. ' + (i + 1), mid, 165, 28, t.text, { align: 'center' });
                 cv.text(deg(v), mid, 280, 64, v >= 3 ? '#ff4a55' : v >= 1.5 ? t.warn : t.text, { align: 'center', font: 'bold' });
                 cv.text('Max ' + deg(timingMax[i]), mid, 385, 24, t.dim, { align: 'center' });
             }
-            cv.text('Per cylinder calculated (estimate)  ·  mean measured: ' + deg(Number.isFinite(mean) ? Math.abs(mean) : undefined), 48, 470, 24, t.dim);
+            cv.text(real ? 'Per cylinder, measured (DME)' :
+                'Per cylinder calculated (estimate)  ·  mean measured: ' + deg(Number.isFinite(mean) ? Math.abs(mean) : undefined), 48, 470, 24, t.dim);
         }
 
         function drawEnergy(cv, t, pg) {
