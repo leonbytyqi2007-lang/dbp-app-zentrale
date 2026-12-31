@@ -64,6 +64,37 @@
         "ID7",
         "ID8"
       ]
+    },
+    {
+      "id": "cluster-render",
+      "path": "dbp-navigation/prebuilt/cluster-render",
+      "mguHmi": [
+        "ID7"
+      ]
+    },
+    {
+      "id": "waze-on-cluster",
+      "path": "dbp-navigation/prebuilt/waze-on-cluster",
+      "mguHmi": [
+        "ID7"
+      ]
+    }
+  ],
+  "components": [
+    {
+      "id": "robertn_waze_cluster",
+      "kind": "app",
+      "path": "dbp-navigation/apps/robertn_waze_cluster",
+      "build": "unit",
+      "title": "DBPerformance Navigation",
+      "description": "CarPlay-Karte im Kombiinstrument; HUD experimentell. Basierend auf Maps on cluster von Robert Nisipeanu.",
+      "requires": {
+        "waze-on-cluster": "0.21.8"
+      },
+      "uninstallable": true,
+      "mguHmi": [
+        "ID7"
+      ]
     }
   ]
 }
