@@ -1,0 +1,16 @@
+'use strict';
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const T = require('../../apps/live_data/timing');
+assert.deepStrictEqual(T.estimate([10, 8], 2), [1, 3]);
+assert.deepStrictEqual(T.updateMax([3, 5], [4, 2], 100, 0), [4, 5]);
+assert.deepStrictEqual(T.updateMax([], [4, 2], 100, 100), []);
+assert.deepStrictEqual(T.updateMax([], [4, 2], 101, 100), [4, 2]);
+assert.deepStrictEqual(T.updateMax([4, 2], [NaN, 1], 102, 100), [4, 2]);
+assert.deepStrictEqual(T.updateMax([], null, 103, 100), []);
+const src = fs.readFileSync(path.resolve(__dirname, '../../apps/live_data/main.js'), 'utf8');
+assert(src.includes("'Reset max', resetTimingMax, { key: 'timing-reset-max' }"));
+const de = require('../runtime/locales/de.json');
+for (const k of ["Ignition","Ignition retard","Cyl.","Max","Per cylinder, measured (DME)","Per cylinder calculated (estimate)","mean measured","Reset max"]) assert(de[k]);
+console.log('PASS: timing maxima, reset excludes old samples, German labels, on-screen button');

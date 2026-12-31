@@ -1522,7 +1522,7 @@ async function runLiveData(ctx) {
             if (pg.group === 'hunter') { hunterTab.press(pg.p); changed(); return; }
             if (pg.screen) { openGauge(cursor); return; }                                          // a gauge: choose its value
             if (pg.group === 'units' && !pg.unit) { if (units[cursor]) goUnit(units[cursor]); return; }
-            if (pg.group === 'timing') { timingMax = []; changed(); return; }
+            if (pg.group === 'timing') { resetTimingMax(); return; }
             if (pg.group === 'trips' && pg.p === 1) openPrice();
             if (pg.group === 'log') { const r = listRows(pg)[cursor]; if (r && r.run) r.run(); return; }
             // on one of this drive's totals: they start again
@@ -1584,7 +1584,7 @@ async function runLiveData(ctx) {
             const pg = current();
             if (inline) { inlineDone(inline.back()); return; }
             if (pg.group === 'hunter') { hunterTab.action(pg.p); buttons(); changed(); return; }
-            if (pg.group === 'timing') { timingMax = []; changed(); return; }
+            if (pg.group === 'timing') { resetTimingMax(); return; }
             if (pg.screen) { setLayout(pg.screen, SCR.nextLayout(pg.screen.layout)); return; }        // the next layout; its values stay (by position)
             if (pg.group === 'trips') { openPrice(); return; }
             if (pg.group === 'log') { logToggle(); return; }
@@ -1697,7 +1697,12 @@ async function runLiveData(ctx) {
 
         /* ---------- Ignition: ignition retard per cylinder - real where this DME supports it (cylfire.js),
            calculated from the mean otherwise (timing.js) ---------- */
-        let timingMax = [];
+        let timingMax = [], timingResetAt = 0;
+        function resetTimingMax() {
+            timingMax = [];
+            timingResetAt = Date.now();
+            changed();
+        }
         // cf.match: null not checked yet, false this isn't the matched DME, true it is and the 2C definition
         // is in place; cf.vals/cf.at: the last real 22 F3 02 read and when
         const cf = { match: null, busy: false, vals: null, at: 0 };
@@ -1745,19 +1750,21 @@ async function runLiveData(ctx) {
             const fresh = times.length && Math.max(...times) - Math.min(...times) < 1000;
             const est = real ? null : fresh ? TIMING.estimate(vals, mean) : null;
             const shown = real || est;
-            if (shown) shown.forEach((v, i) => { timingMax[i] = Math.max(timingMax[i] || 0, v); });
+            const sampledAt = real ? cf.at : fresh ? Math.min(...times) : 0;
+            timingMax = TIMING.updateMax(timingMax, shown, sampledAt, timingResetAt);
             G.panel(cv, t, 24, 52, 1552, 460, 'Ignition retard');
+            G.button(cv, t, 1172, 62, 370, 42, 'Reset max', resetTimingMax, { key: 'timing-reset-max' });
             const deg = (v) => (Number.isFinite(v) ? (v >= 0.05 ? '-' : '') + Math.abs(v).toFixed(1) + '°' : '-');
             const n = (real || urs).length || 6, w = (1504 - (n - 1) * 16) / n;
             for (let i = 0; i < n; i++) {
                 const x = 48 + i * (w + 16), v = shown ? shown[i] : undefined, mid = x + w / 2;
                 cv.roundRect(x, 120, w, 300, 10, t.track);
-                cv.text('Cyl. ' + (i + 1), mid, 165, 28, t.text, { align: 'center' });
+                cv.text(translate('Cyl.') + ' ' + (i + 1), mid, 165, 28, t.text, { align: 'center', literal: true });
                 cv.text(deg(v), mid, 280, 64, v >= 3 ? '#ff4a55' : v >= 1.5 ? t.warn : t.text, { align: 'center', font: 'bold' });
-                cv.text('Max ' + deg(timingMax[i]), mid, 385, 24, t.dim, { align: 'center' });
+                cv.text(translate('Max') + ' ' + deg(timingMax[i]), mid, 385, 24, t.dim, { align: 'center', literal: true });
             }
-            cv.text(real ? 'Per cylinder, measured (DME)' :
-                'Per cylinder calculated (estimate)  ·  mean measured: ' + deg(Number.isFinite(mean) ? Math.abs(mean) : undefined), 48, 470, 24, t.dim);
+            cv.text(real ? translate('Per cylinder, measured (DME)') :
+                translate('Per cylinder calculated (estimate)') + '  ·  ' + translate('mean measured') + ': ' + deg(Number.isFinite(mean) ? Math.abs(mean) : undefined), 48, 470, 24, t.dim, { literal: true });
         }
 
         function drawEnergy(cv, t, pg) {

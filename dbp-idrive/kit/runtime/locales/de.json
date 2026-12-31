@@ -925,5 +925,12 @@
   "FL": "VL",
   "FR": "VR",
   "RL": "HL",
-  "RR": "HR"
+  "RR": "HR",
+  "Ignition": "Zündung",
+  "Ignition retard": "Zündwinkelrücknahme",
+  "Cyl.": "Zylinder",
+  "Max": "Max.",
+  "Per cylinder, measured (DME)": "Je Zylinder gemessen (Motorsteuergerät)",
+  "Per cylinder calculated (estimate)": "Je Zylinder berechnet (Schätzung)",
+  "mean measured": "Gemessener Mittelwert"
 }

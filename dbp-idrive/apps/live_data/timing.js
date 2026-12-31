@@ -14,4 +14,13 @@ function estimate(angles, mean) {
     return angles.map((a) => Math.max(0, r + avg - a));
 }
 
-module.exports = { ANGLES, MEAN, estimate };
+/** App-local peak history; never reuse a sample from before the most recent reset. */
+function updateMax(previous, values, sampledAt, resetAt) {
+    if (!values || !(sampledAt > resetAt)) return previous;
+    const next = previous.slice();
+    values.forEach((v, i) => {
+        if (Number.isFinite(v) && v >= 0) next[i] = Math.max(next[i] || 0, v);
+    });
+    return next;
+}
+module.exports = { ANGLES, MEAN, estimate, updateMax };
