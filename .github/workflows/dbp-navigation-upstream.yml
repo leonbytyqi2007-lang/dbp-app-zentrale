@@ -1,0 +1,117 @@
+name: DBP Navigation - upstream update proposals
+
+on:
+  schedule:
+    - cron: '23 4 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/dbp-navigation-upstream.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dbp-navigation-upstream
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      changed: ${{ steps.prepare.outputs.changed }}
+      versions: ${{ steps.prepare.outputs.versions }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dbp-adjustments
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Check stable upstream releases and prepare candidate
+        id: prepare
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: python3 dbp-navigation/tools/prepare_upstream_update.py
+      - name: Test branded navigation candidate (no write token)
+        if: steps.prepare.outputs.changed == 'true'
+        working-directory: dbp-navigation
+        run: |
+          node apps/robertn_waze_cluster/tools/test_control.js
+          node apps/robertn_waze_cluster/tools/test_page.js
+          node apps/robertn_waze_cluster/tools/test_profiles.js
+          node apps/robertn_waze_cluster/tools/test_i18n.js
+      - name: Prepare review-only patch
+        if: steps.prepare.outputs.changed == 'true'
+        run: |
+          git add -A -- mgu-repo.json dbp-navigation/apps/robertn_waze_cluster dbp-navigation/native/cluster-render dbp-navigation/native/waze-on-cluster dbp-navigation/tools dbp-navigation/upstream-licenses
+          git add -f -- dbp-navigation/prebuilt/cluster-render dbp-navigation/prebuilt/waze-on-cluster
+          mkdir -p "$RUNNER_TEMP/nav-candidate"
+          git diff --cached --binary > "$RUNNER_TEMP/nav-candidate/candidate.patch"
+          git rev-parse HEAD > "$RUNNER_TEMP/nav-candidate/base.txt"
+          test -s "$RUNNER_TEMP/nav-candidate/candidate.patch"
+      - uses: actions/upload-artifact@v4
+        if: steps.prepare.outputs.changed == 'true'
+        with:
+          name: dbp-navigation-candidate
+          path: ${{ runner.temp }}/nav-candidate
+          retention-days: 14
+
+  propose:
+    needs: check
+    if: needs.check.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dbp-adjustments
+      - uses: actions/download-artifact@v4
+        with:
+          name: dbp-navigation-candidate
+          path: ${{ runner.temp }}/nav-candidate
+      - name: Push candidate only to a review branch and open PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSIONS: ${{ needs.check.outputs.versions }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSIONS" =~ ^[0-9]+\.[0-9]+\.[0-9]+-[0-9]+\.[0-9]+\.[0-9]+-[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          branch="automation/dbp-navigation-$VERSIONS"
+          if [ "$(gh pr list --base dbp-adjustments --head "$branch" --state all --json number --jq length)" -gt 0 ]; then
+            echo "A proposal for these versions already exists."
+            exit 0
+          fi
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null 2>&1; then
+            echo "Review branch already exists."
+          else
+            test "$(git rev-parse HEAD)" = "$(cat "$RUNNER_TEMP/nav-candidate/base.txt")" || { echo 'Catalog moved; retry next run'; exit 1; }
+            git apply --index --binary "$RUNNER_TEMP/nav-candidate/candidate.patch"
+            while IFS= read -r file; do
+              case "$file" in
+                mgu-repo.json|dbp-navigation/*) ;;
+                *) echo "Unexpected candidate path $file"; exit 1 ;;
+              esac
+            done < <(git diff --cached --name-only)
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git switch -c "$branch"
+            git commit -m "Propose DBP Navigation upstream update $VERSIONS"
+            git push origin "HEAD:refs/heads/$branch"
+          fi
+          title="DBP Navigation upstream update $VERSIONS"
+          body="Automated candidate: stable releases and SHA-256 asset checks, DBP branding, frontend tests. Review upstream changelogs and license changes. **Vehicle/firmware compatibility is not certified.** Test on a parked vehicle before customer use. Merging is a manual release decision; there is no auto-merge."
+          if ! gh pr create --base dbp-adjustments --head "$branch" --title "$title" --body "$body"; then
+            if [ "$(gh issue list --state all --search "$title in:title" --json title --jq length)" -eq 0 ]; then
+              gh issue create --title "$title" --body "$body
+
+          GitHub Actions could not open a PR. Review and create it manually: https://github.com/${GITHUB_REPOSITORY}/compare/dbp-adjustments...${branch}?expand=1"
+            fi
+          fi
