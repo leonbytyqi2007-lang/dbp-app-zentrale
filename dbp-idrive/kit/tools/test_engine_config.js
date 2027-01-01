@@ -1,19 +1,14 @@
 'use strict';
 
-// Engine Config's pages, names and Data Log (apps/live_adjustments) without an SDK, build or car:
+// Engine Config's pages and names (apps/live_adjustments) without an SDK, build or car:
 //   pages    every page drawn on the recorder, its targets on the screen and none over another; what a press runs;
 //   motion   the blade, the valves and the map change by the clock; still when nothing changes;
 //   names    typed, kept per tuner; an own keyboard
-//   meter    a fake engine unit read through its replies: probing, scaling, refusals, silence, read requests only;
-//   logger   the last 5 kept, the file read back, no values = no log;
-//   codes    the QR codes hold the whole log (digits -> bytes -> values); the pictures' file is complete.
 //   node kit/tools/test_engine_config.js
 
 const assert = require('assert');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
-const zlib = require('zlib');
 const Module = require('module');
 
 const ROOT = path.join(__dirname, '..', '..'), APP = path.join(ROOT, 'apps', 'live_adjustments'), KIT = path.join(ROOT, 'kit', 'runtime');
@@ -23,18 +18,15 @@ Module._load = function (req, parent, isMain) {
     return load.call(this, req, parent, isMain);
 };
 const app = (f) => require(path.join(APP, f));
-const UI = app('ui'), PICS = app('pics'), phonelog = app('phonelog');
-const { Motion, BURN_MS } = app('motion'), { Names, MAX } = app('names'), { Meter, VALUES, RAW } = app('meter'), { Logger, KEEP } = app('logger'), { DataLog } = app('datalog');
+const UI = app('ui'), PICS = app('pics');
+const { Motion, BURN_MS } = app('motion'), { Names, MAX } = app('names');
 const G = require(path.join(KIT, 'gauges')), { theme } = require(path.join(KIT, 'themes')), { Recorder } = require(path.join(KIT, 'record'));
-const { check } = require(path.join(KIT, 'readonly-diag'));
 
 const quiet = { info() {}, warn() {}, error() {} };
 let n = 0, bad = 0;
 async function t(name, fn) { n++; try { await fn(); } catch (e) { bad++; console.log('FAIL  ' + name + ' :: ' + (e && e.stack || e)); } }
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'engine-config-'));
-process.on('exit', () => { if (fs.rmSync) fs.rmSync(tmp, { recursive: true, force: true }); });     // (the car's Node 8 has no rmSync)
 
-const ALL = ['Engine Map', 'Burbles', 'Max Cooling', 'Exhaust Flap', 'Active Sound', 'Valet', 'xDrive', 'xDrive live', 'Data Log'];
+const ALL = ['Engine Map', 'Burbles', 'Max Cooling', 'Exhaust Flap', 'Active Sound', 'Valet', 'xDrive', 'xDrive live'];
 const TUNE = {
     bm3: { tuner: 'bm3', maps: 4, map: 2, mapConfirmed: true, burbles: '4.5', targetAgg: 4.5, asd: 'ON' },
     mhd: { tuner: 'mhd', maps: 4, map: 1, info: { name: 'Stage 2', maps: [1, 2, 3, 4].map((i) => ({ fuel: '9' + i, power: 100 + i })) }, cooling: 'OFF', rpm: 800, minCoolingRpm: 500 },
@@ -44,7 +36,7 @@ const TUNE = {
 function shot(page, tuner, more) {
     const ran = [], acts = {};
     ['oem', 'open', 'close', 'drive', 'names', 'burblesApply', 'burblesOff', 'aggDown', 'aggUp', 'xdriveOn', 'xdriveOff', 'pinBack', 'namesDone', 'peaks'].forEach((k) => { acts[k] = () => ran.push(k); });
-    ['map', 'slot', 'cooling', 'asd', 'valet', 'aggSet', 'pinDigit', 'namesPick', 'namesKey', 'log', 'logValue'].forEach((k) => { acts[k] = (v) => () => ran.push(k + ':' + v); });
+    ['map', 'slot', 'cooling', 'asd', 'valet', 'aggSet', 'pinDigit', 'namesPick', 'namesKey'].forEach((k) => { acts[k] = (v) => () => ran.push(k + ':' + v); });
     const cv = new Recorder(UI.W, UI.H, { textScale: 1.164 }), targets = {}, texts = [], target = cv.target.bind(cv), text = cv.text.bind(cv);
     cv.own = true;
     cv.target = (x, y, w, h, run, key, r, look) => { assert.ok(!targets[key], 'two targets ' + key); targets[key] = { x, y, w, h, run }; return target(x, y, w, h, run, key, r, look); };
@@ -56,16 +48,14 @@ function shot(page, tuner, more) {
 
 (async () => {
     const xdrive = { mode: 'AWD', modeFrom: 'dsc', onAvailable: false, checks: [{ label: 'Ignition on', ok: true }, { label: 'x', ok: null }], index: '0F1A30', tested: true, torque: { actual: 120 } };
-    const live = { mode: 'live', rec: false, t: 0, saved: 2, note: '', vals: VALUES.slice(0, 6).map((v) => ({ name: v.name, u: v.u, now: '1', lo: '0', hi: '2', g: [[0, 0], [1, 1]] })) };
     const names = () => { const o = { mapNames: {} }, x = new Names({ get: (k) => o[k], set: (k, v) => { o[k] = v; } }); x.o = o; return x; };
 
     await t('every page of every tune: targets on the page, none over another, all with a run', () => {
         const nm = names(); nm.open('mgf', 'map', 5, 0);
         const pin = { mode: 'enter', title: 'Enter PIN', digits: 1, len: 4, wait: 0, msg: '' };
         const states = [];
-        for (const u of ['bm3', 'mhd', 'mgf']) for (const p of ALL) states.push([p, u, { xdrive, xlive: {}, log: live }]);
-        states.push(['Engine Map', 'bm3', { pin }], ['Engine Map', 'mgf', { names: nm.view() }], ['xDrive live', 'bm3', { xdrive, xlive: { rear: 60, gLat: 2, gLong: -3, steer: 1, yaw: 2, wheels: { FL: 1, FR: -9, RL: 4, RR: null }, axle: 1 } }],
-            ['Data Log', 'bm3', { log: { mode: 'vals', n: 2, most: 6, all: VALUES.map((v, i) => ({ k: v.k, name: v.name, on: i < 2, missing: i === 3 })) } }]);
+        for (const u of ['bm3', 'mhd', 'mgf']) for (const p of ALL) states.push([p, u, { xdrive, xlive: {} }]);
+        states.push(['Engine Map', 'bm3', { pin }], ['Engine Map', 'mgf', { names: nm.view() }], ['xDrive live', 'bm3', { xdrive, xlive: { rear: 60, gLat: 2, gLong: -3, steer: 1, yaw: 2, wheels: { FL: 1, FR: -9, RL: 4, RR: null }, axle: 1 } }]);
         for (const [p, u, more] of states) {
             const s = shot(p, u, more), l = s.keys.map((k) => Object.assign({ k }, s.targets[k]));
             l.forEach((a, i) => {
@@ -138,12 +128,6 @@ function shot(page, tuner, more) {
         for (let i = 1200; i < 4000; i += 100) r = m.step(v(4), i + BURN_MS, 0, true); assert.ok(r.soon && r.fx.burning);
         assert.strictEqual(new Motion().step(v(0), 1000, 0, true).fx.burning, false, 'slot 0: none');
     });
-    await t('meter: a round of reads no more than ten times a second', async () => {
-        let clock = 0; const waits = [], m = new Meter({ link: async () => ({}), log: quiet, now: () => clock, sleep: async (ms) => { waits.push(ms); clock += ms; if (waits.length > 5) m.want([]); } });
-        m.once = async () => { m.reads++; clock += waits.length === 3 ? 180 : 30; };
-        m.want(['rpm']); await new Promise((r) => setTimeout(r, 20));
-        assert.deepStrictEqual(waits, [70, 70, 70, 5, 70, 70]);
-    });
     await t('motion: the first map read at start is no change', () => { const m = new Motion(), v = (map) => ({ page: 'Engine Map', tune: { tuner: 'bm3', maps: 4, map } }); m.step(v(null), 1, 0, true); const r = m.step(v(2), 40, 0, true); assert.strictEqual(r.fx.lamp, 0); assert.strictEqual(m.step(v(2), 500, 0, true).fx.lamp, 0); });
 
     await t('names: typed per tuner, capital first, no longer than ' + MAX + ', shown on the rows', () => {
@@ -157,93 +141,6 @@ function shot(page, tuner, more) {
         assert.deepStrictEqual(new Names({ get: () => ({ bm3: { map: 'x' } }), set() {} }).list('bm3'), { map: [], burb: [] });
     });
 
-    /* the engine unit: did -> bytes, or null: refused */
-    const unit = (dids, pids) => {
-        const sent = [], miss = {};
-        const answer = (sid, data) => {
-            sent.push([sid].concat(data)); check(0x12, sid, data, false);
-            if (link.dead) return null;
-            if (sid === 1) return pids && pids[data[0]] ? [0x41, data[0]].concat(pids[data[0]]) : [0x7F, 1, 0x12];
-            const out = [0x62]; for (let i = 0; i < data.length; i += 2) { const d = dids[data[i] * 256 + data[i + 1]]; if (d) out.push(data[i], data[i + 1], ...d); }
-            return out.length > 1 ? out : [0x7F, 0x22, 0x31];
-        };
-        const link = { available: true, sent, silent: () => !!miss.on, wake: () => { miss.on = false; }, miss, read: async (e, d) => answer(0x22, [d >> 8, d & 255]), readMany: async (e, l) => answer(0x22, [].concat(...l.map((d) => [d >> 8, d & 255]))), physical: async (e, sid, d) => answer(sid, d) };
-        return link;
-    };
-    const meter = (link, now) => new Meter({ link: async () => link, log: quiet, now: now || Date.now });
-    const w = (v) => [(v >> 8) & 255, v & 255];
-    await t('meter: BMW\'s readings scaled; several in one request; the slow ones rarely', async () => {
-        let time = 1000;
-        const l = unit({ 0x4807: w(9640), 0x4205: w(29120), 0x4201: w(25600), 0x5889: w(3523), 0x59FA: [0xF4], 0x5805: w(3652), 0x5822: [160], 0x4AB1: w(12345) }), m = meter(l, () => time);
-        m.keys = ['rpm', 'boost', 'lambda', 'ign', 'coolant', 'oil', 'speed']; await m.once(); l.sent.length = 0; time += 100; await m.once();
-        assert.deepStrictEqual([m.value('rpm'), m.value('ign'), m.value('oil')], [4820, -9, 100]);
-        assert.ok(Math.abs(m.value('boost') - 1.275) < 1e-9 && Math.abs(m.value('lambda') - 0.86) < 1e-3 && Math.abs(m.value('coolant') - 92.06) < 1e-6 && Math.abs(m.value('speed') - 123.45) < 1e-9);
-        assert.strictEqual(l.sent.length, 1, 'one request a round'); assert.strictEqual(l.sent[0].length, 11, 'without the slow ones');
-        time += 5000; assert.strictEqual(m.value('rpm'), null, 'an old value is no value');
-    });
-    await t('meter: another unit\'s identifiers, then OBD-II; what is not there stays empty', async () => {
-        const m = meter(unit({ 0x57C1: w(20480), 0x4402: w(200) }, { 0x33: [101], 0x0C: w(3280), 0x34: [0x80, 0, 0x80, 0] })); m.keys = ['boost', 'oil', 'rpm', 'lambda', 'knock', 'torque']; await m.once();
-        assert.ok(Math.abs(m.value('boost') - 0.59) < 1e-9); assert.deepStrictEqual([m.value('oil'), m.value('rpm'), m.value('lambda'), m.value('knock'), m.missing('knock'), m.missing('rpm')], [102, 820, 1, null, true, false]);
-    });
-    await t('meter: silence is not "not there"; out of range is no value; 65535 no lambda', async () => {
-        const l = unit({ 0x4807: w(30000), 0x5889: w(65535) }), m = meter(l); m.keys = ['rpm']; l.dead = true; await m.once(); assert.strictEqual(m.missing('rpm'), false);
-        l.dead = false; m.keys = ['rpm', 'lambda']; await m.once(); assert.deepStrictEqual([m.value('rpm'), m.value('lambda')], [null, null]);
-    });
-    await t('meter: nothing read unless wanted and allowed', async () => {
-        const l = unit({ 0x4807: w(2000) }); let may = false; const m = new Meter({ link: async () => l, log: quiet, may: () => may, sleep: () => new Promise((r) => setTimeout(r, 2)) });
-        m.want([]); m.want(['rpm']); await new Promise((r) => setTimeout(r, 30)); assert.strictEqual(l.sent.length, 0); may = true; await new Promise((r) => setTimeout(r, 30)); assert.ok(l.sent.length > 1); m.want([]); await new Promise((r) => setTimeout(r, 10)); const k = l.sent.length; await new Promise((r) => setTimeout(r, 20)); assert.strictEqual(l.sent.length, k);
-    });
-    await t('meter: every value has a source and a range', () => VALUES.forEach((v) => { v.of.forEach((o) => assert.ok(RAW[o] && RAW[o].length, o)); assert.ok(v.ok[0] <= v.g[0] && v.ok[1] >= v.g[1]); }));
-
-    let time = Date.UTC(2026, 0, 2, 10, 0, 0);
-    const logger = new Logger({ dir: path.join(tmp, 'logs'), log: quiet, now: () => time, space: (cb) => cb(5000), usb: () => path.join(tmp, 'usb') });
-    const cols = [{ name: 'Engine speed', u: 'rpm', d: 0 }, { name: 'Boost', u: 'bar', d: 2 }];
-    const record = (rows) => { assert.strictEqual(logger.start(cols), null); for (let i = 0; i < rows; i++) { time += 100; logger.row([1000 + i, i % 7 ? i / 100 : null]); } logger.stop(); time += 2000; };
-    await t('logger: the last ' + KEEP + ' stay, the oldest goes', () => {
-        for (let i = 0; i < KEEP + 3; i++) record(20 + i);
-        const l = logger.list(); assert.strictEqual(KEEP, 5); assert.deepStrictEqual(l.map((x) => x.rows), [27, 26, 25, 24, 23]); assert.strictEqual(fs.readdirSync(path.join(tmp, 'logs')).length, 10);
-    });
-    await t('logger: nothing came: no log, the old ones stay', () => { logger.start(cols); for (let i = 0; i < 20; i++) { time += 100; logger.row([null, null]); } logger.stop(); assert.strictEqual(logger.list().length, 5); assert.ok(/No values/.test(logger.message)); time += 2000; });
-    await t('logger: read back as recorded; copied to the stick', async () => {
-        const f = logger.list()[0], r = logger.read(f.file); assert.strictEqual(r.rows.length, 27); assert.deepStrictEqual(r.rows[8], [900, 1008, 0.08]); assert.deepStrictEqual(r.rows[7], [800, 1007, null]);
-        fs.mkdirSync(path.join(tmp, 'usb')); await new Promise((res) => logger.toUsb(f.file, (line, done) => { assert.ok(done, line); res(); })); assert.ok(fs.existsSync(path.join(tmp, 'usb', 'EngineConfig', f.file)));
-        assert.strictEqual(logger.read('../x.csv'), null);
-    });
-
-    /** the phone page's way back: digits -> bytes -> { head, values } */
-    const back = (codes) => {
-        const parts = codes.map((d) => { const out = []; for (let i = 7; i < d.length; i += 15) { const s = d.slice(i, i + 15), k = [0, 3, 5, 8, 10, 13, 15].indexOf(s.length); assert.ok(k > 0); const b = Buffer.alloc(k); b.writeUIntBE(Number(s), 0, k); out.push(b); } return Buffer.concat(out); });
-        const z = zlib.inflateRawSync(Buffer.concat(parts)), e = z.indexOf(10), h = JSON.parse(z.slice(0, e).toString()); let i = e + 1;
-        return { h, v: h.c.map((c) => { let last = 0; return Array.from({ length: h.n }, () => { let k = 1, x = 0, b; do { b = z[i++]; x += (b & 127) * k; k *= 128; } while (b & 128); last += x % 2 ? -(x + 1) / 2 : x / 2; return last * c[2]; }); }) };
-    };
-    await t('codes: a short log whole in one code, a long one in at most ' + phonelog.MAX_PARTS, () => {
-        const qr = require(path.join(KIT, 'qr')), enc = qr.encode, got = []; qr.encode = (b, o) => { got.push(o.digits); return { size: 1 }; };
-        try {
-            const mk = (k) => ({ at: time, ms: (k - 1) * 100, cols, rows: Array.from({ length: k }, (_, i) => [i * 100, 1000 + Math.round(900 * Math.sin(i / 9)), Math.round(120 * Math.sin(i / 20)) / 100]) });
-            const a = mk(300), c = phonelog.codes(a); assert.strictEqual(c.qr.length, 1); assert.strictEqual(c.hz, 10);
-            const b = back(got); a.rows.forEach((r, i) => { assert.ok(Math.abs(b.v[0][i] - r[1]) < 1e-9 && Math.abs(b.v[1][i] - r[2]) < 1e-9, 'row ' + i); });
-            got.length = 0; const l = phonelog.codes(mk(18000)); assert.ok(l.qr.length > 1 && l.qr.length <= phonelog.MAX_PARTS); assert.strictEqual(back(got).h.hz, l.hz);
-        } finally { qr.encode = enc; }
-    });
-
-    await t('Data Log: a recording from start to the saved page, its codes, delete asked twice', async () => {
-        const set = {}; let vals = { rpm: 900, boost: 0.1 };
-        const m = { want(k) { this.k = k; }, value: (k) => (vals && vals[k] !== undefined ? vals[k] : null), missing: () => false };
-        let runs = false;
-        const d = new DataLog({ meter: m, logger, get: (k) => set[k], set: (k, v) => { set[k] = v; }, now: () => time, run: (on) => { runs = on; } });
-        assert.strictEqual(d.active, false); d.show(true); assert.strictEqual(runs, true); d.show(false); assert.strictEqual(runs, false, 'no timer while hidden'); d.show(true); assert.deepStrictEqual(m.k, ['rpm', 'boost', 'lambda', 'ign', 'iat', 'coolant']);
-        vals = null; d.act('go'); assert.ok(!d.recording && /No values/.test(d.view().note)); vals = { rpm: 900, boost: 0.1 };
-        ['lambda', 'ign', 'iat', 'coolant'].forEach((k) => d.toggle(k)); assert.deepStrictEqual(set.logValues, ['rpm', 'boost']);
-        d.act('go'); assert.ok(d.recording); d.show(false); assert.ok(d.active && runs, 'goes on over the other pages');
-        for (let i = 0; i < 50; i++) { time += 100; vals = { rpm: 900 + i * 10, boost: i / 50 }; d.tick(); } d.show(true);
-        assert.deepStrictEqual([d.view().vals[0].lo, d.view().vals[0].hi], ['900', '1390']); d.act('go');
-        let v = d.view(); assert.strictEqual(v.mode, 'done'); assert.strictEqual(v.saved, 5); assert.deepStrictEqual(v.log.vals[1], { name: 'Boost', u: 'bar', lo: '0.00', hi: '0.98' }); assert.deepStrictEqual(m.k, []); assert.strictEqual(runs, false);
-        await new Promise((r) => setTimeout(r, 1500)); v = d.view(); assert.ok(v.codes && v.codes.qr.length === 1);
-        const s = shot('Data Log', 'bm3', { log: v }); ['la_logNew', 'la_logDel', 'la_logUsb', 'la_logNext'].forEach((k) => assert.ok(s.targets[k], k));
-        d.act('del'); assert.strictEqual(logger.list().length, 5); d.act('del'); assert.strictEqual(logger.list().length, 4);
-        d.act('new'); d.act('go'); time += 100; d.tick(); vals = null; for (let i = 0; i < 320; i++) { time += 100; d.tick(); } assert.ok(!d.recording, 'ends without values'); assert.ok(/no values/i.test(d.view().note));
-    });
-
-    console.log('Engine Config pages and log: ' + (bad ? bad + ' of ' + n + ' FAILED' : 'all ' + n + ' passed'));
+    console.log('Engine Config pages: ' + (bad ? bad + ' of ' + n + ' FAILED' : 'all ' + n + ' passed'));
     process.exit(bad ? 1 : 0);
 })();

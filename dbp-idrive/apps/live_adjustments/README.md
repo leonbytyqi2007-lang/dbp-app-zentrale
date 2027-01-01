@@ -14,7 +14,6 @@ time and status icons. The files:
 | `motion.js` | what moves, by the clock. With nothing moving the page is drawn a few times a second only |
 | `pics.js` | procedural background and glow (no vehicle images) |
 | `names.js` | names of your own for the maps and burble slots (*Edit names*) |
-| `datalog.js`, `logpage.js`, `meter.js`, `logger.js`, `phonelog.js` | the Data Log |
 
 Settings: *Anzeigeanimationen* (off: the pages change without movement).
 
@@ -135,8 +134,9 @@ the check engine light flash (MHD's map-change indication) — the map page says
 normal. None of the DIDs MHD reads (`22 3010/3020/3030/3031/3032/37FE/586A/4098`) changed
 between map 1 and map 2. BM3: limited smoke testing on one G22 (as the former BM3 Live app).
 
-**PIN to open the app** (setting, off by default): every tab but Data Log shows a keypad in place of its page
-until the PIN is entered (one PIN, one unlock for all of them). Turned on, it asks for a new 4-digit PIN twice. It locks again whenever the app leaves the screen;
+**PIN to open the app** (setting, off by default): the whole app shows a keypad in place of its page
+until the PIN is entered (one PIN, one unlock for all of them), with nothing else of the app drawn until then - not
+even the tab bar. Turned on, it asks for a new 4-digit PIN twice. It locks again whenever the app leaves the screen;
 5 wrong PINs block it for 60 s. Turning the setting off asks for the PIN first. Only a salted hash is saved
 (`mapPinCode`). Forgot it: delete the app's `settings.json` or reinstall the app.
 
@@ -146,26 +146,11 @@ until the PIN is entered (one PIN, one unlock for all of them). Turned on, it as
 on their own car are welcome; please test in the live emulator (`node kit/tools/emu.js
 live_adjustments`) before opening a PR.
 
-## Data Log
-
-Records up to six of fourteen engine values up to ten times a second. Stopped, the log is saved and its page opens.
-
-- **Reading** (`meter.js`): `22` and OBD-II `01` to the engine unit `0x12` through the kit's `ReadOnlyDiag`, only while the
-  page is shown or a log runs, the ignition is on and no other request of the app is out. A value the engine unit doesn't
-  have is marked in the list. Recording goes on over the other pages and with the app in the background.
-- **Files** (`logger.js`): CSV in the app's own data, on the car only. The last **5** logs stay, the oldest goes. A log ends
-  by itself after 30 minutes, at 3 MB, without values for 30 s or with the storage nearly full.
-- **To the phone** (`phonelog.js`): the saved page's QR code *is* the log, packed into a link behind the `#`, the part of an
-  address a browser never sends. [docs/log](../../docs/log/index.html) unpacks it in the phone's browser, draws it and saves
-  it as CSV, so it needs no connection between phone and car and works with CarPlay and Android Auto in use. A long log is
-  spread over up to four codes with fewer values a second.
-- **To a USB stick**: the CSV in the folder `EngineConfig`.
-
 ## Build and test
 
 ```sh
 python3 kit/tools/build.py live_adjustments
 node kit/tools/test_live_adjustments.js     # in-memory DMEs: off / MHD / BM3 / MG Flasher / wrong tune / untuned; in-memory DSC: xDrive
-node kit/tools/test_engine_config.js        # the pages, what moves, names, the Data Log and its codes
+node kit/tools/test_engine_config.js        # the pages, what moves, names
 node kit/tools/test_bm3_protocol.js         # BM3 protocol and ROM profiles
 ```

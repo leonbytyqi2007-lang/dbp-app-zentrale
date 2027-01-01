@@ -4,7 +4,6 @@
  *   Exhaust Flap - BMW's own 0x60FD on the DME, or MHD's flap setting with MHD picked (controller.js + adapters), always there;
  *   Engine Map / Burbles / Max Cooling / Active Sound / Valet - the tune picked in Settings
  *   ("Tuning software": Off, BM3, MHD, MG Flasher) gets its own tabs (tune.js). Off sends nothing;
- *   Data Log - read only: values of the engine unit, recorded, to a phone or a USB stick (datalog.js, logpage.js).
  *
  * Exhaust Flap modes: OEM (hand the flap back to the DME), OPEN (request it open) and
  * CLOSE (request it shut), and DRIVE MODE: the flap follows the
@@ -33,24 +32,17 @@ const { AutoFlap } = require('./auto');
 const { PinLock } = require('./pin');
 const { Motion } = require('./motion');
 const { Names } = require('./names');
-const { Meter } = require('./meter');
-const { Logger } = require('./logger');
-const { DataLog } = require('./datalog');
-const { execFile } = require('child_process');
-const path = require('path');
 
 const FES = 'de.bmw.infotainment.drivingexcitement.FES';
-const PIN_FREE_PAGES = ['Data Log'];   // reachable without the PIN even when its setting is on (pin.js)
 const HIDDEN_KEEP_MS = 20000;       // off the screen: every signal read this much longer (opened again: nothing built anew)
 const MHD_READ_MS = 2000;           // MHD: the shown tab's setting read again
-const FRAME_MS = 32, LIVE_MS = 100, STILL_MS = 250;   // a frame while something on the page moves, with live values, and while nothing does (a press draws at once)
-const LIVE_PAGES = ['Data Log'];
+const FRAME_MS = 32, STILL_MS = 250;   // a frame while something on the page moves, and while nothing does (a press draws at once)
 const RPM_STALE_MS = 5000;          // the Close rpm guard: an engine speed older than this is none
 
 /** Mapswitch stays visible even before a vendor is selected; only supported tune controls are enabled. */
 function pagesFor(f) {
     return [].concat(['Engine Map'], f.burbles ? ['Burbles'] : [], f.cooling ? ['Max Cooling'] : [], ['Exhaust Flap'],
-        f.asd ? ['Active Sound'] : [], f.valet ? ['Valet'] : [], ['Data Log']);
+        f.asd ? ['Active Sound'] : [], f.valet ? ['Valet'] : []);
 }
 
 // where the valves are for the current state (0 = shut, 1 = open); motion.js turns them there
@@ -161,7 +153,7 @@ async function runEngineConfig(ctx) {
             burblesOff: tuneAct(() => tune.applyBurbles(true)),
             asd: (on) => tuneAct(() => tune.setAsd(on)),
         };
-        // the PIN in front of the app (setting "PIN to open the app"), Data Log excepted; locked again when the app leaves the screen
+        // the PIN in front of the app (setting "PIN to open the app"); locked again when the app leaves the screen
         const pin = new PinLock({ get: (k) => settings.get(k), set: (k, v) => settings.set(k, v) });
         acts.pinDigit = (n) => () => { pin.digit(n); repaint(); };
         acts.pinBack = () => { pin.back(); repaint(); };
@@ -178,33 +170,17 @@ async function runEngineConfig(ctx) {
         acts.namesPick = (i) => () => { names.pick(i); repaint(); };
         acts.namesKey = (k) => () => { names.key(k); repaint(); };
         acts.namesDone = () => { names.done(); repaint(); };
-        // the Data Log: the engine unit is asked with the ignition on and while no other request of the app is out
         const isDemo = () => settings.get('demo') === 'on';
-        let ticking = null;             // Data Log's timer, only while its page shows figures or a recording runs
-        const data = new DataLog({
-            run: (on) => {
-                if (on && ticking === null) ticking = setInterval(() => data.tick(), 100);
-                else if (!on && ticking !== null) { clearInterval(ticking); ticking = null; }
-            },
-            get: (k) => settings.get(k), set: (k, v) => settings.set(k, v), demo: isDemo, changed: () => repaint(),
-            meter: new Meter({ log,
-                link: () => new (require('./kit/readonly-diag').ReadOnlyDiag)(ctx.signals, log, { gapMs: 10 }).init(),
-                may: () => { const d = car.data(); return !panicked && !d.demo && d.condition >= 7 && !tune.busy && !controller.view().busy && !hold.polling; } }),
-            logger: new Logger({ dir: path.join(ctx.dataDir || '.', 'logs'), log,
-                space: (cb) => execFile('df', ['-kP', ctx.dataDir || '.'], { timeout: 5000 }, (e, out) => { const m = e ? null : /\s(\d+)\s+\d+%\s/.exec(String(out).split('\n')[1] || ''); cb(m ? Number(m[1]) / 1024 : null); }) }),
-        });
-        acts.log = (k) => () => { data.act(k); repaint(); };
-        acts.logValue = (k) => () => { data.toggle(k); repaint(); };
-        if (ui.onVisible) ui.onVisible((name, on) => { if (name !== 'MAIN') return; shown = on; readNow(); if (on) tune.opened(); else { pin.lock(); names.done(); data.show(false); } });
+        if (ui.onVisible) ui.onVisible((name, on) => { if (name !== 'MAIN') return; shown = on; readNow(); if (on) tune.opened(); else { pin.lock(); names.done(); } });
         if (ui.isVisible && ui.isVisible('MAIN')) shown = true;
         const pages = () => pagesFor(tune.features());
         /** the tab shown: the first until one is picked, or when the picked one went away */
         const at = () => { const l = pages(); return l.indexOf(page) < 0 ? l[0] : page; };
-        const go = (p) => { if (pin.locked() && PIN_FREE_PAGES.indexOf(p) < 0) return; if (p !== at()) names.done(); page = p; repaint(); };
+        const go = (p) => { if (pin.locked()) return; if (p !== at()) names.done(); page = p; repaint(); };
 
         const render = async () => {
             const now = Date.now();
-            const every = soon ? FRAME_MS : LIVE_PAGES.indexOf(at()) >= 0 ? LIVE_MS : STILL_MS;
+            const every = soon ? FRAME_MS : STILL_MS;
             if (now - drawn < every && now >= drawn) return every - (now - drawn);
             drawn = now;
             const v = controller.view();
@@ -217,7 +193,6 @@ async function runEngineConfig(ctx) {
             v.wheel = wv.mode === 'flap' || wv.mode === 'learn' ? wv : null;
             v.pages = pages();
             v.page = at();
-            data.show(shown && v.page === 'Data Log');
             // MHD: its own menu in the cluster changes the flap and the map too, so the tab shown keeps reading its one,
             // with the ignition on
             const live = car.data();
@@ -228,19 +203,18 @@ async function runEngineConfig(ctx) {
                 if (r) r.catch((e) => log.error('mhd', e));
             }
             v.tune = tune.view();
-            v.pin = pin.locked() && PIN_FREE_PAGES.indexOf(v.page) < 0 ? pin.view() : null;
+            v.pin = pin.locked() ? pin.view() : null;
             v.nameList = names.list(v.tune.tuner);
             v.names = names.view();
             v.demo = isDemo();
             if (v.page === 'Max Cooling') v.temps = live.demo && !v.demo ? {} : { coolant: live.coolant, oil: live.oil };
-            if (v.page === 'Data Log') v.log = data.view();
             const m = motion.step(v, now, open, settings.get('carAnim') !== false);
-            v.fx = m.fx; v.angle = m.fx.angle; soon = m.soon || !!v.names || !!(v.log && v.log.rec);
+            v.fx = m.fx; v.angle = m.fx.angle; soon = m.soon || !!v.names;
             const t = ctx.theme();
             const cv = ctx.canvas(UI.W, UI.H) || new Canvas(UI.W, UI.H);
             UI.draw(cv, G, t, v, acts);
             await ui.image('MAIN_GFX', cv);
-            return soon ? 0 : LIVE_PAGES.indexOf(v.page) >= 0 ? LIVE_MS : STILL_MS;
+            return soon ? 0 : STILL_MS;
         };
 
         loop = ctx.loop('MAIN', 20, render);

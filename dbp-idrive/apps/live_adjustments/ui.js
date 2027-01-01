@@ -5,7 +5,6 @@
  * full-width dashboard; above, the tabs only: the top right corner is the HMI's (time, status icons).
  *
  *   Engine Map, Burbles, Max Cooling, Exhaust Flap, Active Sound, Valet     what was picked in Settings offers (v.tune, tune.js)
- *   Data Log                                                                v.log (datalog.js)
  *   over a page: the PIN (v.pin), the names of the maps and burble slots (v.names, names.js)
  *
  * v.fx (motion.js): what moves - s (seconds), pos / show (where the blade of the chosen row is), angle (the valves),
@@ -70,8 +69,8 @@ function draw(cv, G, t, v, act) {
     const pages = v.pages || ['Exhaust Flap'], page = pages.indexOf(v.page) >= 0 ? v.page : pages[0];
     v = Object.assign({}, v, { page, tune: v.tune || {}, colour: v.colour || 'grey', fx: Object.assign({}, STILL, v.fx) });
     L.stage(cv, t);
-    if (v.pin) drawPin(cv, v, act);
-    else if (v.names) drawNames(cv, G, v, act);
+    if (v.pin) { drawPin(cv, v, act); return cv; }   // locked: nothing of the app shows, not even the tab bar
+    if (v.names) drawNames(cv, G, v, act);
     else (PAGE[page] || PAGE['Exhaust Flap'])(cv, G, v, act);
     G.frame(cv, t, pages, pages.indexOf(page), [v.simulated && page === 'Exhaust Flap' ? { text: 'SIM', color: t.warn || ORANGE } : null, v.demo ? { text: 'DEMO', color: t.warn || ORANGE } : null]);
     return cv;
@@ -212,15 +211,12 @@ const PAGE = {
         const [line, type] = answer(v, v.tune.want && v.tune.want.valet != null ? translate('Sending to the DME') : null);
         says(cv, X0 + 4, 334, v.fx.s, line || pieces('Experimental, check that it really changed'), line ? type : 'dim', 700, line ? 'Experimental, check that it really changed' : null);
     },
-
-    'Data Log'(cv, G, v, act) { require('./logpage').draw(cv, G, v, act); },
 };
 
 /* ---------------------------------------------------------- over the page -- */
 /** the PIN: what to do and a dot for each digit on the left, the keypad on the right */
 function drawPin(cv, v, act) {
     const p = v.pin, cx = X0 + 330;
-    if (v.tune.tuner) L.logo(cv, v.tune.tuner);
     cv.arc(cx, 182, 22, 28, -90, 90, WHITE); cv.fillRect(cx - 28, 182, 6, 20, WHITE); cv.fillRect(cx + 22, 182, 6, 20, WHITE);
     cv.roundRect(cx - 38, 200, 76, 58, 12, WHITE); cv.circle(cx, 226, 7, '#10141b'); cv.fillRect(cx - 2, 228, 5, 14, '#10141b');
     text(cv, p.title, cx, 322, 42, WHITE, { align: 'center', bold: true, max: 660 });
