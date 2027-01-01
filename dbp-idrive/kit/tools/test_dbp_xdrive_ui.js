@@ -22,3 +22,10 @@ for(const mode of ['4WD','4WD Sport','2WD',null]){
  assert(drawn.includes(mode?'Aktiver Modus laut BMW':'BMW-Fahrmodus nicht bestätigt'));
 }
 console.log('Single read-only page and unconfirmed status passed');
+
+drawn.length=0;targets.length=0;
+UI.draw(cv,G,theme,{now:1,mode:'4WD',dscFields:['statusDsc: OFF']});
+assert.strictEqual(targets.length,0);
+assert(drawn.includes('DSC: Rohsignal (nicht verifiziert)'));
+assert(drawn.includes('statusDsc: OFF'));
+console.log('Unverified DSC display remains read-only');
