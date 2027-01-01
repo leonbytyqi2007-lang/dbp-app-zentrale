@@ -4,3 +4,6 @@ Version 0.1.6 zeigt auf einer Seite die vom nativen BMW-MDrive-Status gemeldeten
 Die Enum-Zuordnung basiert auf [idrive7-apps Car Vitals](https://github.com/cauliflowermossgrape/idrive7-apps/blob/main/apps/car_vitals/main.js) (MIT). Die Anzeige muss am konkreten Fahrzeug noch überprüft werden; ein Statussignal ist kein unabhängiger mechanischer Nachweis.
 
 Tests: `node dbp-idrive/kit/tools/test_dbp_xdrive_control.js` und `node dbp-idrive/kit/tools/test_dbp_xdrive_ui.js`.
+
+## Diagnose-Entwurf (nicht veröffentlicht)
+Zeigt mögliche DSC-Felder aus dem bereits lesend empfangenen MDrive-Status als Rohdaten an. Sie gelten nicht als verifizierter DSC-Zustand oder Freigabe. Es gibt weiterhin keinerlei Schaltfunktion; keine neuen Fahrzeugzugriffsrechte. Die konkreten Feldnamen und Werte müssen am Fahrzeug bestätigt werden.
