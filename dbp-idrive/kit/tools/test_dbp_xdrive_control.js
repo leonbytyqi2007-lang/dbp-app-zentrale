@@ -1,34 +1,24 @@
 'use strict';
 const assert=require('assert');
-const {Control,readMode}=require('../../apps/dbp_xdrive_control/xdrive');
-const mode=(q)=>[0x62,0xdb,0x32,0xff,0xf8,0,0,0,0,0,q];
-assert.strictEqual(readMode(mode(0xe8)).mode,'RWD');
-assert.strictEqual(readMode(mode(0x20)).mode,'AWD');
-assert.strictEqual(readMode(mode(0x00)).mode,null);
-assert.strictEqual(readMode([0x62,0xdb,0x32]),null);
-async function rig(opts){
- let time=1000,writes=0,which=0x20,off=opts||{};
- const c=new Control(async (ecu,sid,d)=>{
-  if(sid===0x2e){writes++;assert.strictEqual(ecu,0x29);if(off.refuse)return [0x7f,0x2e,0x22];if(!off.noChange)which=d[2]?0x20:0xe8;return [0x6e,0xdb,0xe1];}
-  if(d[0]===0xf1)return [0x62,0xf1,0x50,...(ecu===0x29?(off.unknown?[0x0f,0x99,0x99]:off.g22?[0x0f,0x25,0x10]:[0x0f,0x28,0x50]):off.g22?[0x0f,0x21,0x80]:[0x0f,0x29,0xe0])];
-  return mode(which);
- },()=>time);
- const live=()=>{c.signal('speed',0);c.signal('brake',true);c.signal('stage','P');c.signal('rpm',off.g22?0:700);c.signal('condition',off.g22?7:10);};
- c.setActive(true);c.armed=true;live();await c.poll();
- return {c,live,writes:()=>writes,advance:n=>{time+=n;}};
-}
+const {Control,index,readOnlyRequest}=require('../../apps/dbp_xdrive_control/xdrive');
+const response=[0x62,0xf1,0x50,0x0f,0x12,0x34];
+assert.strictEqual(index(response),'0F1234');
+assert.strictEqual(index([0x7f,0x22,0x31]),null);
+assert.strictEqual(index(response.slice(0,5)),null);
+assert.strictEqual(index([0x62,0xf1,0x50,256,0,0]),null);
+assert(readOnlyRequest(0x29,0x22,[0xf1,0x50]));
+assert(readOnlyRequest(0x19,0x22,[0xf1,0x50]));
+assert(!readOnlyRequest(0x29,0x2e,[0xf1,0x50]));
+assert(!readOnlyRequest(0x29,0x31,[0xf1,0x50]));
+assert(!readOnlyRequest(0x29,0x22,[0xf1,0x51]));
+assert(!readOnlyRequest(0x18,0x22,[0xf1,0x50]));
 (async()=>{
- let r=await rig();assert.strictEqual(r.c.currentMode(),'AWD');await r.c.press(false);assert.strictEqual(r.writes(),0);await r.c.press(false);assert.strictEqual(r.writes(),1);assert.strictEqual(r.c.currentMode(),'RWD');
- r.c.armed=true;r.live();await r.c.press(true);await r.c.press(true);assert.strictEqual(r.writes(),2);assert.strictEqual(r.c.currentMode(),'AWD');
- r=await rig({unknown:true});await r.c.press(false);await r.c.press(false);assert.strictEqual(r.writes(),0);
- r=await rig();await r.c.press(false);r.advance(2000);await r.c.press(false);assert.strictEqual(r.writes(),0);
- r=await rig();await r.c.press(false);r.c.signal('speed',1);await r.c.press(false);assert.strictEqual(r.writes(),0);
- r=await rig();await r.c.press(false);r.c.signal('stageAlt','D');await r.c.press(false);assert.strictEqual(r.writes(),0);
- r=await rig();await r.c.press(false);r.c.signal('brake',false);await r.c.press(false);assert.strictEqual(r.writes(),0);
- r=await rig();await r.c.press(false);r.c.setActive(false);await r.c.press(false);assert.strictEqual(r.writes(),0);
- r=await rig({refuse:true});await r.c.press(false);await r.c.press(false);assert.strictEqual(r.writes(),1);assert.strictEqual(r.c.currentMode(),null);
- r=await rig({noChange:true});await r.c.press(false);await r.c.press(false);assert.strictEqual(r.c.currentMode(),'AWD');assert.ok(r.c.note.includes('nicht bestätigt'));
- r=await rig({g22:true});await r.c.press(true);await r.c.press(true);assert.strictEqual(r.writes(),0);await r.c.press(false);await r.c.press(false);assert.strictEqual(r.writes(),1);
- r=await rig();await r.c.press(false);r.advance(7000);r.live();await r.c.press(false);assert.strictEqual(r.writes(),0);
- console.log('xDrive tests passed: mode/unknown/motion/stale/conflicting signals/hidden/NRC/negative readback/one-way/confirmation timeout');
+ let calls=0;
+ const c=new Control(async (ecu,sid,d)=>{assert(readOnlyRequest(ecu,sid,d));calls++;if(ecu===0x29)throw Error('timeout');return response;});
+ await c.poll();assert.strictEqual(calls,0);
+ c.setActive(true);await c.poll();assert.strictEqual(calls,2);assert.strictEqual(c.dsc,null);assert.strictEqual(c.lmv,'0F1234');
+ c.setActive(false);assert.strictEqual(c.lmv,null);
+ let finish;const x=new Control(()=>new Promise(resolve=>{finish=resolve;}));
+ x.setActive(true);const pending=x.poll();x.setActive(false);finish(response);await pending;assert.strictEqual(x.dsc,null);
+ console.log('Read-only allowlist, independent identification, missing and stale responses passed');
 })().catch(e=>{console.error(e);process.exitCode=1;});

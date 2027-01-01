@@ -1,8 +1,8 @@
 {
   "id": "dbp_xdrive_control",
   "title": "DBP xDrive",
-  "description": "Experimenteller AWD/2WD-Prüfstandmodus und Live-Diagnose des Verteilergetriebes. Nur verifizierte DSC/LMV-Varianten; X3M F97 noch nicht bestätigt.",
-  "version": "0.1.4",
+  "description": "DBP xDrive – vorübergehende Lesediagnose zur Identifikation der DSC- und LMV-Steuergeräte. Fahrmoduswechsel gesperrt.",
+  "version": "0.1.5",
   "vendor": "custom",
   "loggingId": "OAB8",
   "iconGlyph": "gauge",
@@ -22,25 +22,6 @@
       "_broadcasts": [
         "sendTasuResponse"
       ]
-    },
-    "de.bmw.infotainment.vehicle.CDS": {
-      "statusEngineSpeed2": "rs",
-      "statusHandBrake": "rs",
-      "_optional": "Read-only vehicle state; unavailable signals disable switching"
-    },
-    "de.bmw.infotainment.vehicle.Vehicle2": {
-      "statusCarSpeed2": "rs",
-      "_optional": "Read-only vehicle state; unavailable signals disable switching"
-    },
-    "de.bmw.infrastructure.VehicleInformation": {
-      "statusGearboxDrive": "s",
-      "DataPowerTrain2": "s",
-      "_optional": "Read-only vehicle state; unavailable signals disable switching"
-    },
-    "de.bmw.infrastructure.VehicleCondition": {
-      "VehicleCondition": "s",
-      "vehicleConditionNoCrc": "s",
-      "_optional": "Read-only vehicle state; unavailable signals disable switching"
     }
   },
   "screens": [
@@ -49,18 +30,6 @@
       "kind": "canvas",
       "title": "DBP xDrive",
       "buttons": [
-        [
-          "BTN_ARM",
-          "Prüfstand"
-        ],
-        [
-          "BTN_AWD",
-          "4WD"
-        ],
-        [
-          "BTN_RWD",
-          "2WD"
-        ],
         [
           "BTN_REFRESH",
           "Aktualisieren"
