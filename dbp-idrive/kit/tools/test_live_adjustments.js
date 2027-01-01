@@ -75,7 +75,7 @@ async function setup(kind, tuner, available, rpm) {
 }
 const NONE = { map: false, cooling: false, burbles: false, asd: false, valet: false };
 
-/** The PIN in front of the Engine Map tab (pin.js): choose, confirm, unlock, wrong tries, off only with the PIN. */
+/** The PIN in front of the app (pin.js): choose, confirm, unlock, wrong tries, off only with the PIN. */
 function pinChecks() {
     const { PinLock, WAIT_MS } = require('../../apps/live_adjustments/pin');
     const vals = { mapPin: false, mapPinCode: {} };
@@ -98,7 +98,7 @@ function pinChecks() {
     type('12'); pin.back(); type('235');            // 1235: wrong
     assert.strictEqual(pin.locked(), true, 'Delete did not take the digit back');
     assert(/4 tries left/.test(pin.view().msg));
-    assert.strictEqual(pin.view('Burbles').title, 'Burbles is locked');
+    assert.strictEqual(pin.view().title, 'Locked');
     type('1234'); assert.strictEqual(pin.locked(), false, 'the right PIN did not open it');
     pin.lock();
     for (let i = 0; i < 5; i++) type('0000');

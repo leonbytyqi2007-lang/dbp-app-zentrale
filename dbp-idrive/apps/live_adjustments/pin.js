@@ -1,18 +1,18 @@
 'use strict';
 /**
- * pin.js - the PIN in front of the Engine Map and Burbles tabs (setting "PIN for Engine Map and Burbles", issue #155).
+ * pin.js - the PIN in front of the app (setting "PIN to open the app", issue #155): every tab but Data Log
+ * shows a keypad instead of its page until it is entered (one PIN, one unlock for all of them).
  *
- * With the setting on, those tabs show a keypad instead of their buttons (one PIN, one unlock for both):
  *   - no PIN yet: choose 4 digits, then the same 4 again; saved (salted SHA-256 in the hidden setting
- *     mapPinCode, never the digits) and the tabs open
- *   - a PIN saved: the tabs open with it, until the app leaves the screen (lock())
+ *     mapPinCode, never the digits) and the app opens
+ *   - a PIN saved: the app opens with it, until it leaves the screen (lock())
  *   - 5 wrong PINs: no tries for 60 s
- *   - turning the setting off while they are locked asks for the PIN first (the setting goes back on
- *     until it is entered); with them open it is off at once and the PIN is forgotten
+ *   - turning the setting off while it is locked asks for the PIN first (the setting goes back on
+ *     until it is entered); with it open it is off at once and the PIN is forgotten
  * A forgotten PIN: delete the app's settings (or reinstall the app).
  *
  *   const pin = new PinLock({ get, set });   // the app's settings
- *   pin.locked()          true: show pin.view(page) and the keypad on those tabs
+ *   pin.locked()          true: show pin.view() and the keypad in place of the locked tabs
  *   pin.digit(n) / pin.back() / pin.lock() / pin.settingChanged(key, value)
  */
 const crypto = require('crypto');
@@ -34,11 +34,11 @@ class PinLock {
     locked() { return this.enabled() && (!this.code() || !this.open); }
 
     /** what the keypad shows: mode 'choose' | 'again' | 'enter', digits typed, a message, seconds still to wait */
-    view(page) {
+    view() {
         const wait = Math.max(0, Math.ceil((this.until - this.now()) / 1000));
         const mode = this.code() ? 'enter' : this.first === null ? 'choose' : 'again';
         const title = mode === 'choose' ? 'Choose a 4-digit PIN' : mode === 'again' ? 'Enter the new PIN again'
-            : this.offPending ? 'Enter the PIN to turn the lock off' : (page || 'Engine Map') + ' is locked';
+            : this.offPending ? 'Enter the PIN to turn the lock off' : 'Locked';
         return { mode, title, digits: this.entry.length, len: LEN, wait, msg: wait ? 'Too many wrong PINs · try again in ' + wait + ' s' : this.msg, warn: wait > 0 || this.warn };
     }
 

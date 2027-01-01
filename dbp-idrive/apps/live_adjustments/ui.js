@@ -70,7 +70,7 @@ function draw(cv, G, t, v, act) {
     const pages = v.pages || ['Exhaust Flap'], page = pages.indexOf(v.page) >= 0 ? v.page : pages[0];
     v = Object.assign({}, v, { page, tune: v.tune || {}, colour: v.colour || 'grey', fx: Object.assign({}, STILL, v.fx) });
     L.stage(cv, t);
-    if (v.pin && (page === 'Engine Map' || page === 'Burbles')) drawPin(cv, v, act);
+    if (v.pin) drawPin(cv, v, act);
     else if (v.names) drawNames(cv, G, v, act);
     else (PAGE[page] || PAGE['Exhaust Flap'])(cv, G, v, act);
     G.frame(cv, t, pages, pages.indexOf(page), [v.simulated && page === 'Exhaust Flap' ? { text: 'SIM', color: t.warn || ORANGE } : null, v.demo ? { text: 'DEMO', color: t.warn || ORANGE } : null]);

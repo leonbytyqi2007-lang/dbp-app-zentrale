@@ -40,7 +40,7 @@ const { execFile } = require('child_process');
 const path = require('path');
 
 const FES = 'de.bmw.infotainment.drivingexcitement.FES';
-const PIN_PAGES = ['Engine Map', 'Burbles'];   // behind the PIN when its setting is on (pin.js)
+const PIN_FREE_PAGES = ['Data Log'];   // reachable without the PIN even when its setting is on (pin.js)
 const HIDDEN_KEEP_MS = 20000;       // off the screen: every signal read this much longer (opened again: nothing built anew)
 const MHD_READ_MS = 2000;           // MHD: the shown tab's setting read again
 const FRAME_MS = 32, LIVE_MS = 100, STILL_MS = 250;   // a frame while something on the page moves, with live values, and while nothing does (a press draws at once)
@@ -161,7 +161,7 @@ async function runEngineConfig(ctx) {
             burblesOff: tuneAct(() => tune.applyBurbles(true)),
             asd: (on) => tuneAct(() => tune.setAsd(on)),
         };
-        // the PIN in front of the Engine Map and Burbles tabs (setting "PIN for Engine Map and Burbles"); locked again when the app leaves the screen
+        // the PIN in front of the app (setting "PIN to open the app"), Data Log excepted; locked again when the app leaves the screen
         const pin = new PinLock({ get: (k) => settings.get(k), set: (k, v) => settings.set(k, v) });
         acts.pinDigit = (n) => () => { pin.digit(n); repaint(); };
         acts.pinBack = () => { pin.back(); repaint(); };
@@ -200,7 +200,7 @@ async function runEngineConfig(ctx) {
         const pages = () => pagesFor(tune.features());
         /** the tab shown: the first until one is picked, or when the picked one went away */
         const at = () => { const l = pages(); return l.indexOf(page) < 0 ? l[0] : page; };
-        const go = (p) => { if (p !== at()) names.done(); page = p; repaint(); };
+        const go = (p) => { if (pin.locked() && PIN_FREE_PAGES.indexOf(p) < 0) return; if (p !== at()) names.done(); page = p; repaint(); };
 
         const render = async () => {
             const now = Date.now();
@@ -228,7 +228,7 @@ async function runEngineConfig(ctx) {
                 if (r) r.catch((e) => log.error('mhd', e));
             }
             v.tune = tune.view();
-            v.pin = tune.features().map && pin.locked() && PIN_PAGES.indexOf(v.page) >= 0 ? pin.view(v.page) : null;
+            v.pin = pin.locked() && PIN_FREE_PAGES.indexOf(v.page) < 0 ? pin.view() : null;
             v.nameList = names.list(v.tune.tuner);
             v.names = names.view();
             v.demo = isDemo();
