@@ -16,8 +16,8 @@ import tempfile
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 NAV = ROOT / "dbp-navigation"
 RELEASES = {
-    "cluster-render": ("0.11.8", "4d95e0bb3ab99484125a48a2a26bc2c3d69b6b5550221427707f3a75bebe5afd"),
-    "waze-on-cluster": ("0.21.8", "10a1602fbb2dbd86ace2b19205177281055bc2737b290665a240ce48bd6fad27"),
+    "cluster-render": ("0.11.13", "3f54f886935489e1f96cf485a2304fc693aaddbe4b6f5d373dbc559d0a15e503"),
+    "waze-on-cluster": ("0.21.13", "4ccf7edcfdd5884a8e330fb6c97b5dc518b0ab41d578d6535eef308ed7f6d2f7"),
 }
 APP = "robertn_waze_cluster"
 
