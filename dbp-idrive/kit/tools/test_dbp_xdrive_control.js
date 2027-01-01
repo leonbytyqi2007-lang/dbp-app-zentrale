@@ -14,3 +14,10 @@ c.receive(msg('_2WD'));assert.strictEqual(c.current(),'2WD');time+=FRESH_MS+1;as
 c.receive(msg('_2WD'));c.setActive(false);c.setActive(true);assert.strictEqual(c.current(),null);
 c.receive(msg('_2WD'));c.receive({});assert.strictEqual(c.current(),null);
 console.log('OEM status mapping, active qualifier, stale data and invalidation passed');
+
+const {dscFields}=require('../../apps/dbp_xdrive_control/xdrive');
+assert.deepStrictEqual(dscFields({statusDsc:'OFF',qualifierFunctionDSC:'VALID',vin:'secret',traction:{nested:true}}),['qualifierFunctionDSC: VALID','statusDsc: OFF']);
+c.receive(Object.assign(msg('_2WD'),{statusDsc:'OFF'}));assert.deepStrictEqual(c.currentDsc(),['statusDsc: OFF']);
+time+=FRESH_MS+1;assert.deepStrictEqual(c.currentDsc(),[]);
+c.receive({statusDsc:'OFF'});c.setActive(false);c.setActive(true);assert.deepStrictEqual(c.currentDsc(),[]);
+console.log('DSC candidate fields remain unverified; stale or hidden values cleared');
