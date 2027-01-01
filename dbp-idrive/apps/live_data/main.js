@@ -1682,28 +1682,30 @@ async function runLiveData(ctx) {
             timingResetAt = Date.now();
             changed();
         }
-        // cf.match: null not checked yet, false this isn't the matched DME, true it is and the 2C definition
-        // is in place; cf.vals/cf.at: the last real 22 F3 02 read and when
-        const cf = { match: null, busy: false, vals: null, at: 0 };
+        // cf.match: null not settled yet, false a real reply said this isn't the matched DME, true it is and the
+        // 2C definition is in place; cf.vals/cf.at: the last real 22 F3 02 read and when. A unit that simply
+        // didn't answer (busy, asleep, a request lost to bus timing) never settles cf.match either way - it's
+        // retried after retryAt, so one missed reply on a drive doesn't strand the page on the estimate for good.
+        const cf = { match: null, busy: false, vals: null, at: 0, retryAt: 0 };
         async function cylFireStep(u) {
             if (cf.busy || !link.available || link.parked) return;
+            if (cf.match !== true && Date.now() < cf.retryAt) return;
             cf.busy = true;
             try {
-                if (cf.match === null) {
+                if (cf.match !== true) {
                     const r = await link.read(CF.TARGET, 0xF101, 1500);
-                    if (r === undefined) return;                      // cancelled: try again next time
-                    cf.match = CF.matches(r);
-                    if (cf.match) {
-                        const did = CF.DEFINE[1] === 0x02 ? [CF.DEFINE[2], CF.DEFINE[3]] : [];  // F3 02, echoed back
-                        const okClear = (x) => x && x[0] === 0x6C && x[1] === 0x03 && x[2] === did[0] && x[3] === did[1];
-                        const okDefine = (x) => x && x[0] === 0x6C && x[1] === 0x02 && x[2] === did[0] && x[3] === did[1];
-                        await link.physical(CF.TARGET, CF.SID, CF.CLEAR, 1500, okClear);   // a leftover definition, if any
-                        const d = await link.physical(CF.TARGET, CF.SID, CF.DEFINE, 1500, okDefine);
-                        if (!okDefine(d)) cf.match = false;             // refused: this software needs the define differently
-                    }
+                    if (!r) { cf.retryAt = Date.now() + 3000; return; }     // no reply at all this time: try again shortly
+                    if (!CF.matches(r)) { cf.match = false; cf.retryAt = Date.now() + 60000; return; }  // a real reply: genuinely not this DME
+                    const did = CF.DEFINE[1] === 0x02 ? [CF.DEFINE[2], CF.DEFINE[3]] : [];  // F3 02, echoed back
+                    const okClear = (x) => x && x[0] === 0x6C && x[1] === 0x03 && x[2] === did[0] && x[3] === did[1];
+                    const okDefine = (x) => x && x[0] === 0x6C && x[1] === 0x02 && x[2] === did[0] && x[3] === did[1];
+                    await link.physical(CF.TARGET, CF.SID, CF.CLEAR, 1500, okClear);   // a leftover definition, if any
+                    const d = await link.physical(CF.TARGET, CF.SID, CF.DEFINE, 1500, okDefine);
+                    if (okDefine(d)) cf.match = true;
+                    else cf.retryAt = Date.now() + 3000;                   // refused this time: stay unresolved, try again shortly
                     return;
                 }
-                if (cf.match && Date.now() - cf.at > 250) {
+                if (Date.now() - cf.at > 250) {
                     const r = await link.read(CF.TARGET, CF.DID, 1500);
                     if (r === undefined) return;
                     const vals = CF.parse(r);
