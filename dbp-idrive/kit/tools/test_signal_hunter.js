@@ -80,10 +80,10 @@ const files = fs.readdirSync(path.join(dir, 'windows')).filter((x) => x !== 'ind
 ok(ws.list().length === 20 && files.length === 20, 'saved windows: the newest 20 kept, the older files removed');
 ok(new Windows(path.join(dir, 'windows')).list()[0].at === T && ws.load(ws.list()[0]).to === T, 'the list and a window read back after a restart');
 
-// the tab: demo, every page, Mark / Label / Save window / Playback, listening only while turned on and shown
+// the tab: injected test data, every page, Mark / Label / Save window / Playback, listening only while turned on and shown
 (async () => {
     const spec = JSON.parse(fs.readFileSync(path.join(APP, 'app.json'), 'utf8'));
-    const S = {}; spec.settings.forEach((s) => { S[s.key] = s.default; }); S.demo = 'on';
+    const S = {}; spec.settings.forEach((s) => { S[s.key] = s.default; });
     ok(S.hunter === false && JSON.stringify(spec.settings.find((s) => s.key === 'hunter').when) === '{"advanced":true}', 'the tab is off by default and its setting shows only with Advanced settings');
     const { Recorder } = require(path.join(KIT, 'record'));
     const themes = require(path.join(KIT, 'themes'));
@@ -112,14 +112,14 @@ ok(new Windows(path.join(dir, 'windows')).list()[0].at === T && ws.load(ws.list(
     ok(watched === 2 * Object.keys(fields).length && tab._state().subs === Object.keys(fields).length, 'shown again: watched again');
     const t = themes.theme('m_tricolour');
     const canvas = (own) => { const cv = new Recorder(1600, 520), text = cv.text.bind(cv); texts = []; cv.text = (s, ...a) => { texts.push(String(s)); return text(s, ...a); }; if (own) cv.own = true; return cv; };
-    const demoH = tab._state().demoH;
+    const testH = tab._state().real;
     const T0 = T;
-    const feed = (sec) => { for (let i = 0; i < sec * 10; i++) { T += 100; require(path.join(APP, 'hunter_demo')).demoAt(T - T0).forEach((kv) => demoH.update(kv[0], kv[1])); } };
+    const feed = (sec) => { for (let i = 0; i < sec * 10; i++) { T += 100; require(path.join(APP, 'hunter_demo')).demoAt(T - T0).forEach((kv) => testH.update(kv[0], kv[1])); } };
     const page = (p, own) => { T += 200; tab.draw(canvas(own), t, p); return texts.join(' | '); };
     // What changed is worked out at most 4 times a second, and only on its own page
     let lists = 0;
-    const changed0 = demoH.changed.bind(demoH);
-    demoH.changed = (o) => { lists++; return changed0(o); };
+    const changed0 = testH.changed.bind(testH);
+    testH.changed = (o) => { lists++; return changed0(o); };
     for (let i = 0; i < 60; i++) { T += 16; tab.draw(canvas(false), t, 4); }
     ok(lists === 0, 'How it works: 60 frames, What changed never worked out');
     for (let i = 0; i < 60; i++) { T += 16; tab.draw(canvas(false), t, 1); }
@@ -127,7 +127,7 @@ ok(new Windows(path.join(dir, 'windows')).list()[0].at === T && ws.load(ws.list(
     for (let i = 0; i < 125; i++) { T += 16; tab.draw(canvas(false), t, 0); }
     ok(lists >= 1 && lists <= 9, 'What changed: 125 frames in 2 s, the list worked out ' + lists + ' times (at most 4 a second)');
     ok(!tab.animated(4) && !tab.animated(2) && tab.animated(0) && tab.animated(1), 'How it works and Found are not redrawn every frame');
-    demoH.changed = changed0;
+    testH.changed = changed0;
     feed(12);                                      // the quiet start: noise learned; the door opened and shut
     ok(tab.actionLabel(0) === 'Mark before', 'the bar button on What changed: Mark before');
     tab.action(0);
@@ -154,7 +154,7 @@ ok(new Windows(path.join(dir, 'windows')).list()[0].at === T && ws.load(ws.list(
     ok(/Mark before/.test(txt) && /Label it/.test(txt) && !/Previous \/ Next picks a row/.test(txt), 'own screen: What changed has its buttons, the hint goes');
     txt = page(3, true);
     ok(/Play|Pause/.test(txt) && /Next window/.test(txt), 'own screen: Playback has Play and Next window');
-    ok(!fs.existsSync(path.join(appDir, 'hunter', 'found.json')) && (!fs.existsSync(path.join(appDir, 'hunter', 'windows')) || fs.readdirSync(path.join(appDir, 'hunter', 'windows')).length === 0), 'the demo saves nothing');
+    ok(fs.existsSync(path.join(appDir, 'hunter', 'found.json')) && fs.readdirSync(path.join(appDir, 'hunter', 'windows')).length > 0, 'the test-injected records are saved only in the temporary test directory');
     S.hunter = false; tab.sync(true);
     await new Promise((r) => setImmediate(r));
     ok(!tab.on() && shut === watched, 'turned off: every watch let go (' + shut + ')');

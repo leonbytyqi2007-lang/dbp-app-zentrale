@@ -1,7 +1,7 @@
 name: DBP German UI and catalog checks
 on:
   push:
-    branches: [dbp-adjustments, localization/dbp-de, localization/dbp-logo-mapswitch, localization/dbp-vehicle-free, localization/dbp-feedback, localization/dbp-timing]
+    branches: [dbp-adjustments, localization/dbp-de, localization/dbp-logo-mapswitch, localization/dbp-vehicle-free, localization/dbp-feedback, localization/dbp-timing, localization/dbp-real-data]
     paths:
       - 'dbp-idrive/apps/**'
       - 'dbp-idrive/kit/tools/build.py'
@@ -61,6 +61,11 @@ jobs:
         run: node dbp-idrive/kit/tools/test_dbp_vehicle_free_ui.js
       - name: Verify ignition timing maximum reset and German labels
         run: node dbp-idrive/kit/tools/test_dbp_timing.js
+      - name: Verify real-only data and live data lifecycle
+        run: |
+          node dbp-idrive/kit/tools/test_dbp_real_data.js
+          node dbp-idrive/kit/tools/test_live_data_start.js
+          node dbp-idrive/kit/tools/test_signal_hunter.js
       - name: Verify xDrive existing safety tests
         run: |
           node dbp-idrive/kit/tools/test_dbp_xdrive_control.js

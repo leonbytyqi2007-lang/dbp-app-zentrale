@@ -14,7 +14,6 @@
  *   tab.animated(p)               page p changes on its own (redrawn every frame); How it works and Found do not
  *   tab.actionLabel(p) / tab.action(p)   the bar's main button on that page (elsewhere the page has it)
  *   tab.move(p, d) / tab.press(p)        the controller while browsing: previous / next, and the page's second job
- *   tab.demo()                    the made-up car is shown (no car, or Settings > Demo data)
  *
  *   - listens, read only, to every status field the apps here declare (hunter_fields.js, written by
  *     kit/tools/gen_signal_hunter.js): what the car already sends the head unit, not raw CAN; only while the setting
@@ -24,23 +23,20 @@
  *   - nothing is sent to the car: no method is called, no field is set, no control unit is asked anything
  *   - labels in <dataDir>/hunter/found.json, also written to the app's log (Settings > QR log carries them)
  *   - saved windows in <dataDir>/hunter/windows/, the newest 20 kept
- *   - demo: a made-up parked car (hunter_demo.js), never saved
  */
 const fs = require('fs');
 const path = require('path');
 const G = require('./kit/gauges');
 const { Hunter } = require('./hunter');
 const { Windows } = require('./hunter_windows');
-const { demoAt } = require('./hunter_demo');
 const { draw, LABELS, val } = require('./hunter_view');
 
 const LIST_MS = 250;                                              // What changed: worked out again at most this often
 const SPLIT = { 10: [7, 3], 20: [14, 6], 30: [20, 10] };          // window length -> [s before, s after]
 const ACTION = ['Mark before', 'Save window', 'Mark before', 'Next window', 'Mark before'];
 
-function create(ctx, opts) {
+function create(ctx) {
     const { settings, log } = ctx;
-    const native = (opts && opts.native) || (() => false);
     const dir = path.join(ctx.dataDir, 'hunter');
     try { fs.mkdirSync(dir); } catch (e) { /* there, or no data folder: kept in memory */ }
     let fields = {};
@@ -48,21 +44,19 @@ function create(ctx, opts) {
     const ifaces = Object.keys(fields), nFields = ifaces.reduce((n, i) => n + fields[i].length, 0);
 
     const on = () => !!(settings.get('advanced') && settings.get('hunter'));
-    let real = new Hunter(), demoH = new Hunter({ now: () => Date.now() }), demoStart = Date.now();
-    let seen = false, subs = [], listening = false, demoTimer = null, saveTimer = null;
+    let real = new Hunter();
+    let seen = false, subs = [], listening = false, saveTimer = null;
     let gen = 0;                                            // one per start: a watch from an earlier start is let go
-    const demoOn = () => settings.get('demo') === 'on' || (settings.get('demo') !== 'off' && !seen && !native());
-    const hunter = () => (demoOn() ? demoH : real);
+    const hunter = () => real;
 
     const FOUND = path.join(dir, 'found.json');
     let found = {};
     try { found = JSON.parse(fs.readFileSync(FOUND, 'utf8')); } catch (e) { /* none yet */ }
-    const demoFound = {};
-    const foundNow = () => (demoOn() ? demoFound : found);
+    const foundNow = () => found;
     const labelNow = () => (LABELS.indexOf(settings.get('hunterLabel')) >= 0 ? settings.get('hunterLabel') : 'other');
 
-    const realWin = new Windows(path.join(dir, 'windows')), demoWin = new Windows(null);
-    const wins = () => (demoOn() ? demoWin : realWin);
+    const realWin = new Windows(path.join(dir, 'windows'));
+    const wins = () => realWin;
     let pending = null;                                     // { h, wins, mark, from, until }
     const split = () => SPLIT[settings.get('hunterWindow')] || SPLIT[30];
     const noisyHidden = () => !settings.get('hunterNoisy');
@@ -101,7 +95,7 @@ function create(ctx, opts) {
     function start() {
         listening = true;
         const g = ++gen;
-        real = new Hunter(); seen = false; demoH = new Hunter({ now: () => Date.now() }); demoStart = Date.now(); cache = null;
+        real = new Hunter(); seen = false; cache = null;
         if (ctx.signals && ctx.signals.watch) {
             ifaces.forEach((iface) => {
                 const h = {};
@@ -119,8 +113,6 @@ function create(ctx, opts) {
                 }).catch((e) => log.warn('signal hunter: ' + iface + ': ' + (e && e.message || e)));
             });
         }
-        demoTimer = setInterval(() => { if (demoOn()) demoAt(Date.now() - demoStart).forEach((kv) => demoH.update(kv[0], kv[1])); }, 100);
-        if (demoTimer.unref) demoTimer.unref();
         // a window waiting for its "after" part, saved once that is in
         saveTimer = setInterval(() => { if (pending && Date.now() >= pending.until) savePending(pending.until); }, 250);
         if (saveTimer.unref) saveTimer.unref();
@@ -131,7 +123,7 @@ function create(ctx, opts) {
         gen++;
         subs.forEach((s) => { try { if (s.shutdown) Promise.resolve(s.shutdown()).catch(() => {}); } catch (e) { /* gone */ } });
         subs = [];
-        clearInterval(demoTimer); clearInterval(saveTimer); demoTimer = saveTimer = null;
+        clearInterval(saveTimer); saveTimer = null;
         if (pending) savePending(Math.min(pending.until, Date.now()));     // the page left early: kept up to now
         log.info('signal hunter: stopped listening');
     }
@@ -149,7 +141,7 @@ function create(ctx, opts) {
         if (!r) return;
         const lab = labelNow();
         foundNow()[r.key] = { label: lab, at: Date.now(), old: r.old, val: r.val };
-        if (!demoOn()) {
+        {
             try { fs.writeFileSync(FOUND, JSON.stringify(found)); } catch (e) { log.warn('signal hunter: labels: ' + e); }
             log.info('signal hunter: found ' + lab + ': ' + r.key + ' ' + val(r.old) + ' -> ' + val(r.val));
         }
@@ -215,12 +207,12 @@ function create(ctx, opts) {
     }
 
     return {
-        on, sync, draw: drawPage, move, press, action, demo: demoOn,
+        on, sync, draw: drawPage, move, press, action,
         animated: (p) => p === 0 || p === 1 || (p === 3 && (playing || !!pending)),
         actionLabel: (p) => (p === 1 && pending ? 'Saving...' : ACTION[p] || 'Mark before'),
         busy: () => playing || !!pending,
         // for the tests
-        _state: () => ({ real, demoH, listening, subs: subs.length, pending, sel, step, playing, gen }),
+        _state: () => ({ real, listening, subs: subs.length, pending, sel, step, playing, gen }),
     };
 }
 

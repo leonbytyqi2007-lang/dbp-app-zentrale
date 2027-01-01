@@ -760,7 +760,7 @@ assert.strictEqual(SCR.MAX_SLOTS, 6, 'a screen holds up to 6 gauges');
     assert.ok(/new ReadOnlyDiag\(/.test(appSrc), 'the app uses the read-only link');
     // #293: a unit given up on (asleep before the engine started) is asked again every 30 s and when the engine starts,
     // the engine unit included (it used to stay "not answering" until a scan)
-    assert.ok(/if \(running\) units\.concat\(\[soloDme, soloSlave\]\)\.forEach\(\(u\) => \{\s*if \(!u \|\| u\.demo \|\| !u\.silent \|\| \(!started && Date\.now\(\) - \(wokenT\[u\.addr\] \|\| 0\) < 30000\)\) return;/.test(appSrc)
+    assert.ok(/if \(running\) units\.concat\(\[soloDme, soloSlave\]\)\.forEach\(\(u\) => \{\s*if \(!u \|\| !u\.silent \|\| \(!started && Date\.now\(\) - \(wokenT\[u\.addr\] \|\| 0\) < 30000\)\) return;/.test(appSrc)
         && /u\.silent = false; link\.wake\(u\.addr\);/.test(appSrc) && /started = running && !wasRunning/.test(appSrc), 'silent units asked again: when the engine starts, then every 30 s while it runs (never with it off)');
     // #327: this drive's totals come from the readings taken anyway (record), never a read of their own; a new drive
     // (the trip computer's next trip, else the car switched on) and the Engine page reset them

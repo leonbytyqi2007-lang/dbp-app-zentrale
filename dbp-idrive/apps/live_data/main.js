@@ -74,12 +74,11 @@ const SIG = require('./signals');
 const { Watches } = require('./watches');
 const SCR = require('./screens');
 const TRIPS = require('./trips');
-const DEMO = require('./demo');
+const REAL_CACHE = require('./real_cache');
 const { Tops } = require('./tops');
 const PICK = require('./picker');
 const PAGES = require('./pages');
 const { t: translate, plural } = require('./kit/i18n');
-const Sim = require('./kit/sim');
 const TwinDme = require('./kit/twin_dme');
 const HunterTab = require('./hunter_tab');
 const { Logger, fixed } = require('./logger');
@@ -168,7 +167,6 @@ async function runLiveData(ctx) {
         link.via = (unit, bytes, wait) => (unit === 0x12 ? direct.request(unit, bytes, wait) : undefined);
         const directSync = () => (settings.get('directLink') === true ? direct.start() : direct.stop());
         directSync();
-        const useDemo = () => settings.get('demo') === 'on' || (settings.get('demo') === 'auto' && !link.available);
         const details = () => !!settings.get('details');
         // values are read and kept in the car's units (°C, bar, Nm, kW, km, l ...) and shown in the ones Settings names
         // (units.js); AFR from lambda by the fuel: a diesel's engine unit is a DDE
@@ -188,30 +186,28 @@ async function runLiveData(ctx) {
         const UNITS_FILE = path.join(ctx.dataDir, 'units.json');
         const scanFile = (u) => path.join(ctx.dataDir, 'scan-' + hex(u.addr) + '.json');
         let units = [];               // [{ addr, index, variant, sgbd, closest, res: { key: result }, ver }]
-        let demoUnits = false, phase = 'idle', msg = '', busy = false, version = 0, layoutVer = 0, readCount = 0, refusedCount = 0;
+        let phase = 'idle', msg = '', busy = false, version = 0, layoutVer = 0, readCount = 0, refusedCount = 0;
         let sweep = null;             // Read all: { u, rows, i, at }
         const changed = () => { version++; if (loop) loop.kick(); };
         // the car signals' page, as a "unit" for the lists
         const SIGU = { sig: true, addr: 'sig', ver: 0, view: null };
         const relayout = () => { layoutVer++; units.forEach((u) => { u.view = null; u.eview = null; }); if (soloDme) soloDme.eview = null; if (soloSlave) soloSlave.view = null; SIGU.view = null; changed(); };
 
-        function makeUnit(addr, index, demo) {
+        function makeUnit(addr, index) {
             const variant = index ? INDEX[hex(addr) + ' ' + index] || null : null;
             let sgbd = variant && catalog(variant) ? variant : null, closest = false;
             const near = CLOSEST[addr] && (addr !== 0x13 || !index || TwinDme.isTwinIndex(index));
             if (!sgbd && near && catalog(CLOSEST[addr])) { sgbd = CLOSEST[addr]; closest = true; }
-            const u = { addr, index, variant, sgbd, closest, demo, res: {}, ver: 0, rows: null, energyRows: null, view: null, obd: null };
+            const u = { addr, index, variant, sgbd, closest, res: {}, ver: 0, rows: null, energyRows: null, view: null, obd: null };
             // what an earlier Read all found (values from then, until read again)
-            const old = readJson(scanFile(u), null);
-            if (old && old.index === index && !!old.demo === !!demo && old.res) u.res = old.res;
+            const old = REAL_CACHE.scan(readJson(scanFile(u), null), index);
+            if (old && old.res) u.res = old.res;
             if (old && old.obd) u.obd = old.obd;
             return u;
         }
         (function restore() {
-            const saved = readJson(UNITS_FILE, null);
-            if (!saved || !saved.units) return;
-            demoUnits = !!saved.demo;
-            units = saved.units.map((s) => makeUnit(s.addr, s.index, demoUnits));
+            const saved = REAL_CACHE.units(readJson(UNITS_FILE, null));
+            units = saved.map((s) => makeUnit(s.addr, s.index));
         })();
         const unitName = (u) => ECU[u.addr] || u.variant || 'ECU 0x' + hex(u.addr);
         // the engine unit (0x12) is there on every car this is for: its values are read with or without a scan
@@ -219,19 +215,18 @@ async function runLiveData(ctx) {
         function engineUnit() {
             const u = units.find((x) => x.addr === 0x12);
             if (u) return u;
-            const demo = useDemo();
-            if (!soloDme || !!soloDme.demo !== demo) { soloDme = makeUnit(0x12, null, demo); layoutVer++; }
+            if (!soloDme) { soloDme = makeUnit(0x12, null); layoutVer++; }
             return soloDme;
         }
         /*
          * A V8 with two engine units (kit/twin_dme.js): the master's SGBD index says so (asked once, the answer
          * kept), or a scan found a V8's second unit (0x13, with a V8's index). Its bank's
          * values then come from the second unit:
-         * on the Engine page under "Bank 2", and for gauges. Never on demo data (the demo car is a B58).
+         * on the Engine page under "Bank 2", and for gauges. Only from the vehicle.
          */
         const twin = new TwinDme(link, { dataDir: ctx.dataDir, log });
         let twinSeen = null;
-        const isTwin = () => twin.twin === true || units.some((u) => u.addr === 0x13 && !u.demo && TwinDme.isTwinIndex(u.index));
+        const isTwin = () => twin.twin === true || units.some((u) => u.addr === 0x13 && TwinDme.isTwinIndex(u.index));
         /** the twin state (or its cylinders per bank) changed: the Useful lists (what each unit lists) and the pages again */
         function twinCheck() {
             const now = isTwin() + ':' + twin.perBank;
@@ -251,7 +246,7 @@ async function runLiveData(ctx) {
         const CYL_TRIES = 3, CYL_RETRY_MS = 30000;
         let cylinders = 0, cylTries = 0, cylT = 0, cylPending = false;
         function cylCheck() {
-            if (cylinders || cylPending || cylTries >= CYL_TRIES || Date.now() - cylT < CYL_RETRY_MS || useDemo() || !link.available) return;
+            if (cylinders || cylPending || cylTries >= CYL_TRIES || Date.now() - cylT < CYL_RETRY_MS || !link.available) return;
             cylPending = true; cylTries++; cylT = Date.now();
             const ok = (x) => (x[0] === 0x62 && x[1] === 0xF6 && x[2] === 0xA0) || (x[0] === 0x7F && x[1] === 0x22);
             link.physical(0x12, 0x22, [0xF6, 0xA0], 1500, ok).then((x) => {
@@ -275,7 +270,7 @@ async function runLiveData(ctx) {
         watchCondition(ctx.signals, log, (n) => { carState = n; });
         setInterval(() => {
             try {
-                if (!useDemo() && link.available) twin.detect().then(twinCheck, () => {});
+                if (link.available) twin.detect().then(twinCheck, () => {});
                 twinCheck();
                 cylCheck();
                 // a unit given up on after misses in a row (asleep while the ignition came on, or before the engine
@@ -288,19 +283,19 @@ async function runLiveData(ctx) {
                 wasRunning = running;
                 if (started && !tripsOn()) driveReset('the car was switched on');
                 if (running) units.concat([soloDme, soloSlave]).forEach((u) => {
-                    if (!u || u.demo || !u.silent || (!started && Date.now() - (wokenT[u.addr] || 0) < 30000)) return;
+                    if (!u || !u.silent || (!started && Date.now() - (wokenT[u.addr] || 0) < 30000)) return;
                     if (started || !wokenT[u.addr]) log.info('unit ' + hex(u.addr) + ': asked again ' + (started ? '(the engine started or the ignition came on)' : '(then every 30 s while it doesn\'t answer)'));
                     wokenT[u.addr] = Date.now(); u.silent = false; link.wake(u.addr);
                     changed();
                 });
             } catch (e) { log.warn('engine units: ' + e); }
         }, 5000);
-        /** the second engine unit (0x13) of a twin-unit engine, scanned or not; null on any other car and on demo data */
+        /** the second engine unit (0x13) of a twin-unit engine, scanned or not; null on any other car */
         function slaveUnit() {
-            if (!isTwin() || useDemo()) return null;
+            if (!isTwin()) return null;
             const u = units.find((x) => x.addr === 0x13);
-            if (u) return u.demo ? null : u;
-            if (!soloSlave) { soloSlave = makeUnit(0x13, null, false); layoutVer++; }
+            if (u) return u;
+            if (!soloSlave) { soloSlave = makeUnit(0x13, null); layoutVer++; }
             return soloSlave;
         }
         /*
@@ -364,7 +359,7 @@ async function runLiveData(ctx) {
             if (!groups) return (u.useful = null);
             // and the engine unit's cylinders past the engine's own count (one engine unit, the count known: cylCheck())
             const fits = (item) => (!item.only || (item.only === 'twin') === two)
-                && !(u.addr === 0x12 && !two && cylinders && item.cyl > cylinders && !u.demo)
+                && !(u.addr === 0x12 && !two && cylinders && item.cyl > cylinders)
                 // (an entry checked for some unit types only: on another, the same identifier may mean something else; the
                 // unit's own type, not the closest catalog it may be read with: an N55's MEVD17 gets DME8FF_R's)
                 && (!item.sgbd || item.sgbd.indexOf(u.variant) >= 0);
@@ -535,14 +530,13 @@ async function runLiveData(ctx) {
 
         /* ---------- Car signals (signals.js): what the car sends the head unit on its own ---------- */
         // no request to any control unit; subscribed the first time they are shown, each field's newest
-        // struct kept as it comes ('iface field' -> { v, t }); the demo's apart from the car's
+        // struct kept as it comes ('iface field' -> { v, t })
         const SIG_FILE = path.join(ctx.dataDir, 'signals.json');
-        const sigLast = {}, sigDemoLast = {}, demoSt = {}, sim = new Sim();
-        const flow = new SIG.Flow(readJson(SIG_FILE, {}).fuelK), demoFlow = new SIG.Flow(0.0036);
+        const sigLast = {};
+        const flow = new SIG.Flow(readJson(SIG_FILE, {}).fuelK);
         let sigVer = 0, sigDrawn = 0, sigSubs = null, sigAny = false, learnT = 0;
         const native = () => !!(ctx.signals.hasNative && ctx.signals.hasNative());
-        const sigDemo = () => settings.get('demo') === 'on' || (settings.get('demo') === 'auto' && !sigAny && !native());
-        const flowNow = () => (sigDemo() ? demoFlow : flow);
+        const flowNow = () => flow;
         // a signal shown without details: one whose scaling is known (raw numbers only with the details)
         const sigListed = (it) => details() || !it.raw;
 
@@ -550,11 +544,10 @@ async function runLiveData(ctx) {
             'de.bmw.infotainment.displaydataserver.DisplayDataServer functionalLibraryData': 'currentGear' };
         const gearSeen = {};
         let gearLogs = 0;
-        function sigFeed(i, f, v, demo) {
+        function sigFeed(i, f, v) {
             if (!v || typeof v !== 'object') return;
             const t = Date.now(), key = i + ' ' + f;
-            if (demo) sigDemoLast[key] = { v, t };
-            else {
+            {
                 // the first of each field to the log: what the car really sends (enum names or numbers ...)
                 if (!sigLast[key]) log.info('signal ' + SIG.short(i) + '.' + f + ': ' + JSON.stringify(v).slice(0, 400));
                 // the cluster's display gear (#301): its every new number, which the 400 characters above cut off
@@ -562,7 +555,7 @@ async function runLiveData(ctx) {
                 if (gm && v[gm] !== gearSeen[key] && gearLogs < 60) { gearSeen[key] = v[gm]; gearLogs++; log.info('display gear: ' + SIG.short(i) + '.' + gm + ' = ' + JSON.stringify(v[gm]) + ' with ' + JSON.stringify({ speed: v.speed, rpm: v.rpm !== undefined ? v.rpm : v.pointerPositionRevolution })); }
                 sigLast[key] = { v, t }; sigAny = true;
             }
-            if (f === 'statusInjectionVolume') (demo ? demoFlow : flow).feed(v.injectionVolumeFuelEngine, t);
+            if (f === 'statusInjectionVolume') flow.feed(v.injectionVolumeFuelEngine, t);
             sigVer++;
         }
         // In the background only the fields of the trip computer and the fuel scaling (TRIP_IDS and the injection counter)
@@ -573,7 +566,7 @@ async function runLiveData(ctx) {
         const tripFields = { [INJECTION]: ['statusInjectionVolume'] };
         TRIP_IDS.forEach((id) => SIG.sourcesOf(SIG.ITEMS[id]).forEach((x) => { const l = tripFields[x.i] || (tripFields[x.i] = []); if (l.indexOf(x.f) < 0) l.push(x.f); }));
         const isTrip = (k) => { const [i, f] = k.split(' '); return (tripFields[i] || []).indexOf(f) >= 0; };
-        const watches = new Watches({ signals: ctx.signals, log, feed: (i, f, v) => sigFeed(i, f, v, false), poll: SIG.POLL });
+        const watches = new Watches({ signals: ctx.signals, log, feed: (i, f, v) => sigFeed(i, f, v), poll: SIG.POLL });
         let sigFull = false, sigHiddenT = 0;
         function sigStart(full) {
             if (!native()) return;
@@ -630,14 +623,14 @@ async function runLiveData(ctx) {
                     return x && ((typeof x.n === 'number' && !x.raw) || x.calib) ? x : null;
                 });
             }
-            const store = sigDemo() ? sigDemoLast : sigLast;
+            const store = sigLast;
             const best = SIG.pick(it, store);
             return best ? SIG.value(it, best.s, best.x.v) : null;
         }
         /** what a signal shows: { text, dim } */
         function sigText(it) {
             const v = inUnits(sigValue(it), it, it.d == null ? 1 : it.d);
-            if (!v) return { text: sigSubs || sigDemo() ? 'no data' : '...', dim: true };
+            if (!v) return { text: sigSubs ? 'no data' : '...', dim: true };
             if (v.bad) return { text: 'no data', dim: true };
             if (v.text !== undefined) return { text: v.text, dim: !!v.dim };
             if (v.raw) return { text: v.x ? '0x' + hex(v.n, 4) : String(v.n) };
@@ -675,7 +668,6 @@ async function runLiveData(ctx) {
         const LOCAL_FUEL = ['5656'];
         function dmeFuel() {
             const u = engineUnit();
-            if (u.demo) return null;
             const list = [], s2 = slaveUnit();
             (usefulOf(u) || []).forEach((g) => g.items.forEach((ur) => { if (FUEL.indexOf(ur.item.name) >= 0) list.push(ur); }));
             let got = null;
@@ -725,7 +717,7 @@ async function runLiveData(ctx) {
             return itemsOf(pg).some(test);
         }
         const fuelShown = () => shownBy((x) => !!(x.isSig && x.sig && (x.sig.flow || x.sig.id === 'instant')));
-        // the signals shown: subscribed then, redrawn up to 10 times a second, the demo fed, the fuel scaling learned
+        // the signals shown: subscribed then, redrawn up to 10 times a second, the fuel scaling learned
         const sigShown = () => shownBy((x) => !!x.isSig);
         // (a throw here would end the app: the unit then wipes its data, and removes it the second time)
         let sigErrs = 0, sigIdle = false, sigSkip = 0;
@@ -737,8 +729,7 @@ async function runLiveData(ctx) {
             sigIdle = !shown;
             if (!shown && !tripsOn()) { if (sigFull) sigStart(false); return; }   // the trip computer: subscribed, and the fuel scaling learned, in the background
             sigStart(shown);
-            if (shown && sigDemo()) { const t = Date.now(); SIG.demo(sim.sample(t), t, demoSt).forEach((x) => sigFeed(x[0], x[1], x[2], true)); }
-            const d = !sigDemo() && flow.last ? dmeFuel() : null;
+            const d = flow.last ? dmeFuel() : null;
             if (d && d.got && d.got.t !== learnT) {
                 learnT = d.got.t;
                 if (flow.learn(d.got.lph, Date.now())) {
@@ -783,7 +774,7 @@ async function runLiveData(ctx) {
         }
         const engineOn = () => { const r = realValue('running'); return !!r && (r.text === 'running' || r.text === 'starting'); };
         // the fuel signal's scaling not learned yet: the engine unit is asked for its fuel figure while the engine runs
-        const tripsNeedDme = () => tripsOn() && !flow.k && engineOn() && !engineUnit().demo && !engineUnit().silent;
+        const tripsNeedDme = () => tripsOn() && !flow.k && engineOn() && !engineUnit().silent;
         function saveTrips() {
             try {
                 fs.writeFileSync(TRIPS_FILE + '.tmp', JSON.stringify(tc));
@@ -843,13 +834,11 @@ async function runLiveData(ctx) {
         USEFUL[0x12].concat(USEFUL.BANK2(4)).forEach((g) => g.items.forEach((it) => {
             if (it.count) it.c.forEach((c) => { COUNTED[c] = STD.MON[c] ? 'cycle' : it.count; });
         }));
-        const countKey = (u, key) => (u.demo ? 'demo:' : '') + hex(u.addr) + ':' + key;
-        let demoSeed = DEMO.DRIVE;        // the demo car's drive so far, until reset by hand
+        const countKey = (u, key) => hex(u.addr) + ':' + key;
         /** an Engine page entry that is one of the totals (or all cylinders' of them) */
         const isTotal = (ur) => !!ur.item.count || !!(ur.members && ur.members.some((m) => m.item.count));
         function driveReset(why, byHand) {
             dc.reset(undefined, byHand);
-            if (byHand) demoSeed = null;
             // a gauge of a total: its scale, peak and trace start again
             [ranges, peaks, traces].forEach((m) => Array.from(m.keys()).forEach((k) => { if (/ this drive/.test(k)) m.delete(k); }));
             log.info('drive totals reset: ' + why);
@@ -867,7 +856,6 @@ async function runLiveData(ctx) {
                 // (kept by the total's key: a scan ending makes the unit anew, and a knock going on then counted twice)
                 const k = countKey(u, '4A36'), kn = knockNow[k] || (knockNow[k] = { flag: 0, retard: 0 });
                 if (row.key === '4A36') kn.flag = x.raw ? 1 : 0; else kn.retard = x.value >= KNOCK_DEG ? 1 : 0;
-                if (u.demo && demoSeed && demoSeed['4A36'] && !dc.has(k)) dc.set(k, demoSeed['4A36']);
                 dc.feed(k, 'onset', kn.flag || kn.retard ? 1 : 0);
                 return;
             }
@@ -875,7 +863,6 @@ async function runLiveData(ctx) {
             if (!mode || (u.addr !== 0x12 && u.addr !== 0x13)) return;
             const x = (valuesOf(u, row) || [])[0], k = countKey(u, row.key);
             if (!x || x.why) return;
-            if (u.demo && demoSeed && demoSeed[row.key] && !dc.has(k)) dc.set(k, demoSeed[row.key]);
             dc.feed(k, mode, mode === 'onset' ? x.raw : x.value);
         }
 
@@ -1022,7 +1009,7 @@ async function runLiveData(ctx) {
             let r = ranges.get(slot.k), p = peaks.get(slot.k), tr = traces.get(slot.k);
             if (!r) ranges.set(slot.k, (r = { lo: n, hi: n }));
             r.lo = Math.min(r.lo, n); r.hi = Math.max(r.hi, n);
-            if (!useDemo() && !sigDemo()) { tops.feed(slot.k, num.u, n); const top = tops.get(slot.k, num.u); if (top !== null) r.hi = Math.max(r.hi, top); }
+            { tops.feed(slot.k, num.u, n); const top = tops.get(slot.k, num.u); if (top !== null) r.hi = Math.max(r.hi, top); }
             if (!p || n >= p.v || now - p.t > SCR.PEAK_MS) peaks.set(slot.k, (p = { v: n, t: now }));
             if (!tr) traces.set(slot.k, (tr = { t: 0, pts: [] }));
             if (now - tr.t >= TRACE_MS) { tr.t = now; tr.pts.push(n); if (tr.pts.length > TRACE_N) tr.pts.shift(); }
@@ -1081,7 +1068,7 @@ async function runLiveData(ctx) {
         let inline = null, picker = null;
         // the Signal Hunter tab (a developer tool, Settings > Advanced settings): listening only while it is turned on,
         // the MAIN screen is visible and a Hunter page is the current one (see hunterSync)
-        const hunterTab = HunterTab.create(ctx, { native });
+        const hunterTab = HunterTab.create(ctx);
         const pickerItems = () => (picker ? picker.listed().map((it) => item(it.key, it.fav)) : []);
         function openSheet(sh) {
             sh.onClose = () => { if (picker === sh) picker = null; };
@@ -1119,11 +1106,10 @@ async function runLiveData(ctx) {
             const seen = {};
             return (logOf && screens[logOf - 1] ? [screens[logOf - 1]] : screens).reduce((l, sc) => l.concat(screenItems(sc)), []).filter((x) => (seen[x.k] ? false : (seen[x.k] = 1)));
         };
-        const logDemo = (x) => (x.isSig ? !(x.sig && x.sig.tc) && sigDemo() : !!(x.unit && x.unit.demo));
         function logToggle() {
             if (logger.on) { logger.stop(''); logOpen = null; } else {
                 const list = logSource();
-                const why = logger.start(list.map((x) => { const v = itemNum(x); return { name: ascii(itemName(x)), u: ascii(v ? v.u : shownUnit(x.fav.u || (x.sig && x.sig.u) || '')), d: v ? v.d : 2 }; }), list.some(logDemo));
+                const why = logger.start(list.map((x) => { const v = itemNum(x); return { name: ascii(itemName(x)), u: ascii(v ? v.u : shownUnit(x.fav.u || (x.sig && x.sig.u) || '')), d: v ? v.d : 2 }; }), false);
                 logItems = why ? [] : list.map((x) => ({ k: x.k, fav: x.fav }));
                 logAway = 0;
             }
@@ -1252,7 +1238,6 @@ async function runLiveData(ctx) {
         };
 
         async function ask(u, sid, id, e) {
-            if (u.demo) { await sleep(40); return DEMO.reply(u.addr, sid, id, e ? need(e) : 1, e); }
             if (sid === 0x22) return link.read(u.addr, id);
             // (service 06, the misfire monitors: the engine unit takes longer over those, as M Vitals found)
             return link.physical(u.addr, sid, [id], sid === 0x06 ? 4000 : 1500, (r) => (r[0] === sid + 0x40 && r[1] === id) || (r[0] === 0x7F && r[1] === sid));
@@ -1279,7 +1264,7 @@ async function runLiveData(ctx) {
             if (!obdSupported(u, row)) return;
             const reply = await ask(u, row.e.sid, row.e.id, row.e);
             if (reply === undefined) return;            // cancelled before it was sent (screen left, new scan)
-            if (!u.demo && link.silent(u.addr)) { u.silent = true; changed(); }
+            if (link.silent(u.addr)) { u.silent = true; changed(); }
             record(u, row, reply);
         }
 
@@ -1290,10 +1275,9 @@ async function runLiveData(ctx) {
         async function readRows(u, rows) {
             if (rows.length === 1) return readRow(u, rows[0]);
             const ids = rows.map((r) => r.e.id);
-            let reply;
-            if (u.demo) { await sleep(40); reply = DEMO.replyMany(u.addr, ids, rows.map((r) => need(r.e)), rows.map((r) => r.e)); } else reply = await link.readMany(u.addr, ids, 1500);
+            const reply = await link.readMany(u.addr, ids, 1500);
             if (reply === undefined) return;
-            if (!u.demo && link.silent(u.addr)) { u.silent = true; changed(); }
+            if (link.silent(u.addr)) { u.silent = true; changed(); }
             const parts = split(reply, u.len);
             if (!parts) {
                 u.multiFails = (u.multiFails || 0) + 1;
@@ -1338,7 +1322,7 @@ async function runLiveData(ctx) {
             if (logging) logItems.forEach((s) => { const x = item(s.k, s.fav); if (x.unit) shown.push([x.unit, x.useful ? asks(x.unit, x.useful) : x.row ? [x.row] : []]); });
             // the fuel signal's l/h shown but its scaling not learned yet, or the trip computer needing a fuel figure:
             // the engine unit's figures alongside (for the trip computer each once a second)
-            if (!flow.k && !sigDemo()) {
+            if (!flow.k) {
                 const want = flow.last && fuelShown() ? -1 : tripsNeedDme() ? 1000 : 0;
                 if (want) {
                     const d = dmeFuel();
@@ -1386,7 +1370,7 @@ async function runLiveData(ctx) {
             try {
                 const res = {};
                 Object.keys(u.res).forEach((k) => { const r = u.res[k]; res[k] = r.ok ? { ok: 1, b: r.b, t: r.t } : r.nrc !== undefined ? { nrc: r.nrc, t: r.t } : { why: r.why, t: r.t }; });
-                fs.writeFileSync(scanFile(u), JSON.stringify({ at: Date.now(), addr: u.addr, index: u.index, variant: u.variant, sgbd: u.sgbd, demo: !!u.demo, obd: u.obd, res }));
+                fs.writeFileSync(scanFile(u), JSON.stringify({ at: Date.now(), addr: u.addr, index: u.index, variant: u.variant, sgbd: u.sgbd, demo: false, obd: u.obd, res }));
             } catch (e) { log.warn('save scan: ' + e); }
         }
         function startSweep(u) {
@@ -1451,12 +1435,8 @@ async function runLiveData(ctx) {
             link.cancel(); link.wake();
             buttons(); changed();
             try {
-                const demo = useDemo();
-                let found = new Map();
-                if (demo) {
-                    for (const [a, idx] of DEMO.UNITS) { await sleep(120); found.set(a, idx); msg = 'Asking every control unit... ' + found.size; changed(); }
-                } else {
-                    found = (await link.discover()) || new Map();
+                const found = (await link.discover()) || new Map();
+                {
                     if (!found.size) {
                         // nothing to the request to all units: ask the addresses a car has, one by one
                         log.info('22 F1 50 to all units: no answer - asking each address');
@@ -1472,11 +1452,10 @@ async function runLiveData(ctx) {
                 const before = new Map(units.map((u) => [u.addr, u]));
                 units = Array.from(found.keys()).sort((a, b) => a - b).map((a) => {
                     const old = before.get(a);
-                    return old && old.index === found.get(a) && !!old.demo === demo ? old : makeUnit(a, found.get(a), demo);
+                    return old && old.index === found.get(a) ? old : makeUnit(a, found.get(a));
                 });
-                demoUnits = demo;
                 units.forEach((u) => { u.silent = false; log.info('unit ' + hex(u.addr) + ': SGBD index ' + (u.index || 'none') + ' -> ' + (u.variant || 'unknown type') + (u.sgbd ? ', catalog ' + u.sgbd + (u.closest ? ' (closest)' : '') + (catalog(u.sgbd).builtin ? ' (built in)' : '') : '')); });
-                try { fs.writeFileSync(UNITS_FILE, JSON.stringify({ at: Date.now(), demo, units: units.map((u) => ({ addr: u.addr, index: u.index, variant: u.variant })) })); } catch (e) { log.warn('save units: ' + e); }
+                try { fs.writeFileSync(UNITS_FILE, JSON.stringify({ at: Date.now(), demo: false, units: units.map((u) => ({ addr: u.addr, index: u.index, variant: u.variant })) })); } catch (e) { log.warn('save units: ' + e); }
                 msg = units.length ? units.length + ' ' + plural(units.length, 'control units answered', 'control units answered') : 'No control unit answered - ignition on?';
                 phase = 'done';
             } catch (e) {
@@ -1691,7 +1670,7 @@ async function runLiveData(ctx) {
                     return { name: nameOf(u, row), source: sourceOf(row), text: v.text, dim: v.dim, warn: v.warn };
                 }),
                 scroll: scrolls ? scrollOf(pg) : null, key: listKey(pg), cursor: browsing ? cursor : -1,
-                empty: u.demo ? 'Loading...' : 'The engine unit has no values to show',
+                empty: 'The engine unit has no values to show',
             }) || gliding;
         }
 
@@ -1707,7 +1686,7 @@ async function runLiveData(ctx) {
         // is in place; cf.vals/cf.at: the last real 22 F3 02 read and when
         const cf = { match: null, busy: false, vals: null, at: 0 };
         async function cylFireStep(u) {
-            if (cf.busy || u.demo || !link.available || link.parked) return;
+            if (cf.busy || !link.available || link.parked) return;
             cf.busy = true;
             try {
                 if (cf.match === null) {
@@ -1790,7 +1769,7 @@ async function runLiveData(ctx) {
         function drawSignals(cv, t, pg) {
             const all = sigView(), items = all.filter((r) => r.sig), rows = listRows(pg);
             const n = items.filter((r) => { const v = sigValue(r.sig); return v && !v.bad; }).length;
-            const note = browseNote('knob: scroll  ·  push up / down: page') || (!sigSubs && !sigDemo() ? 'connecting...'
+            const note = browseNote('knob: scroll  ·  push up / down: page') || (!sigSubs ? 'connecting...'
                 : (scrolls ? '' : translate('page') + ' ' + (pg.p + 1) + ' ' + translate('of') + ' ' + pg.n + '  ·  ') + n + ' ' + translate('of') + ' ' + items.length + ' ' + translate('with a value'));
             gliding = PAGES.listPanel(cv, t, G, fit, {
                 title: 'Car signals', note, details: details(),
@@ -1880,7 +1859,7 @@ async function runLiveData(ctx) {
             G.readout(cv, t, 48, 414, { text: tc.price ? tc.price.toFixed(2) : 'not set', unit: tc.price ? cu + ' a litre' : '', size: 56 });
             const tx = 560;
             cv.text((cv.own ? 'Change it with the knob or the buttons.' : 'The Fuel price button, then the knob.') + ' This trip, and trips that had no price, follow it; the others keep theirs.', tx, 426, 20, t.dim);
-            cv.text(flow.k || sigDemo() ? 'Fuel: from the car\'s own fuel signal' : 'Fuel: from the engine unit until the car\'s fuel signal has learned its scaling', tx, 458, 20, t.dim);
+            cv.text(flow.k ? 'Fuel: from the car\'s own fuel signal' : 'Fuel: from the engine unit until the car\'s fuel signal has learned its scaling', tx, 458, 20, t.dim);
             cv.text('A trip runs from the engine start until the engine has been off for 10 minutes.  Currency: Settings.', tx, 490, 20, t.dim);
         }
 
@@ -1968,12 +1947,8 @@ async function runLiveData(ctx) {
                 [pg.group === 'units', pg.group === 'units' && pg.unit ? ECU[pg.unit.addr] ? ECU[pg.unit.addr].split(' ')[0] + pp(pg) : 'Unit' + pp(pg) : 'Units', 'units']);
             if (hunterTab.on()) tabs.push([pg.group === 'hunter', 'Hunter' + (pg.group === 'hunter' ? pp(pg) : ''), 'hunter']);
             tabKeys = tabs.map((x) => x[2]);
-            const isDemo = (x) => (x.isSig ? !(x.sig && x.sig.tc) && sigDemo() : !!(x.unit && x.unit.demo));      // the trip computer's: always the car's
-            const demoNow = pg.group === 'trips' ? false : pg.group === 'log' ? logSource().some(isDemo) : pg.group === 'hunter' ? hunterTab.demo() : pg.screen ? screenItems(pg.screen).some(isDemo) : pg.group === 'signals' ? sigDemo()
-                : pg.group === 'energy' ? energyView().some((r) => r.unit && r.unit.demo)
-                : pg.unit ? !!pg.unit.demo : demoUnits || (!units.length && useDemo());
             G.frame(cv, t, tabs.map((x) => x[1]), Math.max(0, tabs.findIndex((x) => x[0])),
-                [demoNow && { text: 'DEMO' }, browsing && { text: 'KNOB', color: 'accent' }]);
+                [browsing && { text: 'KNOB', color: 'accent' }]);
             await ui.image('MAIN_GFX', cv);
         }
 
