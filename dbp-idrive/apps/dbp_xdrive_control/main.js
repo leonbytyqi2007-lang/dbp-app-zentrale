@@ -25,7 +25,7 @@ async function start(ctx){
  }
  if(ctx.signals.holdPolls)ctx.signals.holdPolls(()=>!shown());
  function sync(){control.setActive(shown());if(shown()&&!sub)init();if(sub&&!sub.available)control.clear();}
- function view(){return {now:Date.now(),mode:control.current(),connecting:initializing,connected:!!(sub&&sub.available)};}
+ function view(){return {now:Date.now(),mode:control.current(),dscFields:control.currentDsc(),connecting:initializing,connected:!!(sub&&sub.available)};}
  loop=ctx.loop('MAIN',8,async()=>{sync();const cv=ctx.canvas(UI.W,UI.H)||new Canvas(UI.W,UI.H);UI.draw(cv,G,ctx.theme(),view());await ui.image('MAIN_GFX',cv);return 200;});
  ctx.onTab(repaint);
  ui.onVisible((n,on)=>{if(n==='MAIN'){sync();if(on)repaint();}});
