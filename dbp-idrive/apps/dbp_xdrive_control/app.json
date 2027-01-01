@@ -1,8 +1,8 @@
 {
   "id": "dbp_xdrive_control",
   "title": "DBP xDrive",
-  "description": "DBP xDrive – vorübergehende Lesediagnose zur Identifikation der DSC- und LMV-Steuergeräte. Fahrmoduswechsel gesperrt.",
-  "version": "0.1.5",
+  "description": "Anzeige des von BMW M xDrive gemeldeten Fahrmodus. Umschaltung weiterhin im originalen BMW-Menü.",
+  "version": "0.1.6",
   "vendor": "custom",
   "loggingId": "OAB8",
   "iconGlyph": "gauge",
@@ -14,14 +14,9 @@
     "mgu-inputgate": "1.1.0"
   },
   "signals": {
-    "com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu": {
-      "_instances": "SystemFunctionsInternalTasuInst1",
-      "_methods": [
-        "sendTasuRequest"
-      ],
-      "_broadcasts": [
-        "sendTasuResponse"
-      ]
+    "de.bmw.infotainment.misc.MDrive": {
+      "statusMSystem": "rs",
+      "_optional": "Nur lesende OEM-Fahrmodus-Rückmeldung"
     }
   },
   "screens": [
@@ -30,10 +25,6 @@
       "kind": "canvas",
       "title": "DBP xDrive",
       "buttons": [
-        [
-          "BTN_REFRESH",
-          "Aktualisieren"
-        ],
         [
           "BTN_SETTINGS",
           "Einstellungen"

@@ -1,28 +1,17 @@
 'use strict';
-// Temporary read-only identification build. No actuator or state-changing diagnostic requests.
-const DSC=0x29, LMV=0x19;
-function readOnlyRequest(ecu,sid,d){
- return sid===0x22&&(ecu===DSC||ecu===LMV)&&Array.isArray(d)&&d.length===2&&d[0]===0xf1&&d[1]===0x50;
+// Read-only OEM MDrive status. No diagnostic transport, setters or command path.
+// Enum mapping as documented in idrive7-apps/apps/car_vitals/main.js (MIT).
+const modes=Object.freeze({_4WD_STANDARD:'4WD',_4WD_ALTERNATIV:'4WD Sport',_2WD:'2WD'});
+const FRESH_MS=12000;
+function modeFromStatus(v){
+ if(!v||v.qualifierFunctionAllWheel!=='FUNKTION_VERFUEGBAR_AKTIV')return null;
+ return Object.prototype.hasOwnProperty.call(modes,v.statusAllWheelSetup)?modes[v.statusAllWheelSetup]:null;
 }
-function index(r){
- return Array.isArray(r)&&r.length>=6&&r[0]===0x62&&r[1]===0xf1&&r[2]===0x50&&r.slice(3,6).every(b=>Number.isInteger(b)&&b>=0&&b<=255)
-  ?r.slice(3,6).map(b=>('0'+b.toString(16)).slice(-2)).join('').toUpperCase():null;
-}
-class Control {
- constructor(exchange){this.exchange=exchange;this.active=false;this.busy=false;this.generation=0;this.dsc=null;this.lmv=null;}
- clear(){this.generation++;this.dsc=null;this.lmv=null;}
+class Control{
+ constructor(now){this.now=now||Date.now;this.active=false;this.mode=null;this.at=null;}
+ clear(){this.mode=null;this.at=null;}
  setActive(on){if(this.active!==on){this.active=on;this.clear();}}
- async poll(){
-  if(!this.active||this.busy)return;
-  this.busy=true;this.clear();const g=this.generation;
-  try{
-   for(const pair of [[DSC,'dsc'],[LMV,'lmv']]){
-    if(!this.active||g!==this.generation)return;
-    let value=null;
-    try{value=index(await this.exchange(pair[0],0x22,[0xf1,0x50]));}catch(e){}
-    if(this.active&&g===this.generation)this[pair[1]]=value;
-   }
-  }finally{this.busy=false;}
- }
+ receive(v){if(!this.active)return;this.mode=modeFromStatus(v);this.at=this.now();}
+ current(){return this.active&&this.at!==null&&this.now()>=this.at&&this.now()-this.at<=FRESH_MS?this.mode:null;}
 }
-module.exports={Control,index,readOnlyRequest};
+module.exports={Control,modeFromStatus,FRESH_MS};
