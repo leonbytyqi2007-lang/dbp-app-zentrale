@@ -1,7 +1,8 @@
 'use strict';
 /**
- * pin.js - the PIN in front of the app (setting "PIN to open the app", issue #155): every tab but Data Log
- * shows a keypad instead of its page until it is entered (one PIN, one unlock for all of them).
+ * pin.js - the PIN in front of the app (setting "PIN to open the app", issue #155): the whole app shows
+ * a keypad instead of its page until it is entered (one PIN, one unlock for all of it), with nothing
+ * else of the app drawn until then - not even the tab bar or the current tuner's logo.
  *
  *   - no PIN yet: choose 4 digits, then the same 4 again; saved (salted SHA-256 in the hidden setting
  *     mapPinCode, never the digits) and the app opens

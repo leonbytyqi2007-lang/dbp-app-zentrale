@@ -136,7 +136,7 @@ between map 1 and map 2. BM3: limited smoke testing on one G22 (as the former BM
 
 **PIN to open the app** (setting, off by default): the whole app shows a keypad in place of its page
 until the PIN is entered (one PIN, one unlock for all of them), with nothing else of the app drawn until then - not
-even the tab bar. Turned on, it asks for a new 4-digit PIN twice. It locks again whenever the app leaves the screen;
+even the tab bar or the current tuner's logo. Turned on, it asks for a new 4-digit PIN twice. It locks again whenever the app leaves the screen;
 5 wrong PINs block it for 60 s. Turning the setting off asks for the PIN first. Only a salted hash is saved
 (`mapPinCode`). Forgot it: delete the app's `settings.json` or reinstall the app.
 
