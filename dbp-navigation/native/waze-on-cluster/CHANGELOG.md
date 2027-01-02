@@ -2,6 +2,56 @@
 
 ## Unreleased
 
+## 0.21.17
+
+Takes less of the head unit's processor, most of all while no phone is
+connected.
+
+## 0.21.16
+
+Receiving the phone's map takes less of the head unit's processor.
+A moving map takes less of the head unit's processor, also while the HUD map
+is on or another app reads the map's pictures.
+
+## 0.21.15
+
+A moving map keeps up with the phone's 30 pictures a second: one that comes a
+little early or late is shown too. Update Cluster renderer too.
+
+## 0.21.14
+
+On iDrive 7, a moving map takes much less of the head unit's processor: its
+pictures stay on the graphics chip. Cluster renderer needs its update too.
+While the HUD map is on, or another app reads the map's pictures, it works as
+before.
+
+## 0.21.13
+
+On iDrive 7, install the Cluster renderer update too: a moving map takes less
+of the head unit's processor.
+
+## 0.21.12
+
+The map's exact colours go to the cluster renderer, which draws them on
+iDrive 7. The map looks best with Cluster renderer updated too; with an
+older one it looks as before.
+
+## 0.21.11
+
+On iDrive 7, install the Cluster renderer update too: the map takes its place
+on the cluster at once when BMW's own map is there, instead of sometimes
+needing a few tries.
+
+## 0.21.10
+
+On iDrive 7, the car's badge (such as M440i) no longer covers the turn card at
+the top of the cluster map: it is hidden while the card shows there.
+
+## 0.21.9
+
+On iDrive 7, install the Cluster renderer update too: the cluster map no longer
+goes black when you start a route more than a minute after starting the car.
+
 ## 0.21.8
 
 On iDrive 8, install the Cluster renderer update too: the map returns to the

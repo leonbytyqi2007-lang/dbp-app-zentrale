@@ -1,14 +1,14 @@
 {
   "id": "waze-on-cluster",
   "kind": "tool",
-  "version": "0.21.8",
+  "version": "0.21.17",
   "title": "Maps on cluster",
   "description": "Runs the cluster map in the background. It is installed with the Maps on cluster app, which you use to control it.",
   "files": [
     {
       "path": "waze-on-cluster",
       "mode": "0755",
-      "sha256": "7bfa7e0870be0b8b95dea1d35336c37d61e536221d3f3503098c0774545438bc",
+      "sha256": "6eda7eb2a93ecb772d545b1c718c06e896da625da207bf09f9a6b292400a1fc7",
       "from": "files/waze-on-cluster"
     },
     {
@@ -26,7 +26,7 @@
     {
       "path": "woc-journal",
       "mode": "0755",
-      "sha256": "06c7547264008fe0295f195d92bc3070e81193452afc4a58364fc267e8671cd1",
+      "sha256": "eed3aab702e0b3f1742c0d1bf1aac10fdc59951b4d384a70e021d3140a443d40",
       "from": "files/woc-journal"
     },
     {
@@ -38,7 +38,7 @@
     {
       "path": "waze-on-cluster.conf",
       "mode": "0644",
-      "sha256": "7aab47520573cf754aba7db4a11eaf02ea9e9575dab2e2eb281d936269949815",
+      "sha256": "b14498728800eb819be4cd689860b8ccecde0dbcb45ef73efd8a964d8f8dc848",
       "from": "files/waze-on-cluster.conf"
     },
     {
@@ -278,7 +278,7 @@
     {
       "path": "collect-logs.sh",
       "mode": "0755",
-      "sha256": "8cf7e79adb818c6b2f1865597c493b29410f7e8629eb1c1b63650ba02f6ff5d7",
+      "sha256": "b9744728cbd795e38072e2932ae84c47326fc8d902ec9bfa336a67d793acb7d0",
       "from": "files/collect-logs.sh"
     },
     {
@@ -497,7 +497,7 @@
   ],
   "requires": {
     "mgu-deploy": "0.8.35",
-    "cluster-render": "0.11.8"
+    "cluster-render": "0.11.17"
   },
   "uninstallable": true,
   "license": "GPL-3.0-or-later"

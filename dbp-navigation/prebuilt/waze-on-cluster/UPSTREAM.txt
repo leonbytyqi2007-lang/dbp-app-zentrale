@@ -1,4 +1,4 @@
 Robert Nisipeanu / idrive-apps
-https://github.com/robertnisipeanu/idrive-apps/releases/download/waze-on-cluster%400.21.8/waze-on-cluster%400.21.8.tgz
-SHA256 10a1602fbb2dbd86ace2b19205177281055bc2737b290665a240ce48bd6fad27
+https://github.com/robertnisipeanu/idrive-apps/releases/download/waze-on-cluster%400.21.17/waze-on-cluster%400.21.17.tgz
+SHA256 aa86e4bc252dd6d3df485809a0243bac97b019b73fac535ab5dff7bc2f8bc282
 Source and license: dbp-navigation/native/waze-on-cluster

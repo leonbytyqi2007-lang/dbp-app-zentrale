@@ -54,12 +54,18 @@
  * feed's own target.
  *
  * With hosted_vpp_scale (FeedConfig::vpp_scale), the part and its size go
- * to the decoder instead (part()), whose VPP makes them on the GPU: such a
+ * to the decoder instead (part()), which makes them on the GPU: such a
  * frame goes as it is (offer_part), after any the worker has, and one of a
  * part the layer no longer shows (the host moved or went) is dropped. Only
- * a whole frame (before VPP has the part, or when it cannot make it) goes
- * through the worker. A layer made for another part, or for none, starts
+ * a whole frame (before the decoder has the part, or when it cannot make
+ * it) goes through the worker. A layer made for another part, or for none, starts
  * from the next frame, not a part of the old one.
+ *
+ * Pictures in the GPU's memory (pictures, offer_picture; cluster-render
+ * PROTOCOL.md "Pictures"): a layer that shows the frames as they come, or
+ * the part the decoder makes, takes them so once the renderer has the
+ * decoder's set for it. The newest is held for a layer made again, as an atlas would be,
+ * and goes to it once it has the set too.
  *
  * Unseen: while the renderer reports the visible layer waiting with its
  * target parked, waiting or unavailable (the cluster shows other content
@@ -137,19 +143,17 @@ struct FeedConfig {
     bool hud_keep_shown = false;
     /* A target shown smaller than the decoded frame (the HUD) gets the frame
      * scaled on the head unit to the size it is shown at (atlas_scale.h), on
-     * a worker thread, at most video.fps a second, rounded to these level
-     * bits. */
+     * a worker thread, at most video.fps a second. */
     bool scale_down = true;
-    unsigned scaled_level_bits = 2;
     /* the HUD map's corners rounded (a twelfth of its height, at least 6 px) */
     bool hud_round_corners = true;
     /* the HUD map's dark background made black (see-through on a HUD) */
     bool hud_black_background = true;
-    /* hosted_vpp_scale: hosted, the host's part is made by the decoder's VPP
+    /* hosted_vpp_scale: hosted, the host's part is made by the decoder
      * (MapFeed::part) rather than scaled by the worker */
     bool vpp_scale = false;
-    /* always_packed: every update of the layer as packed 4x4 blocks, the
-     * changed ones only (cluster-render's always_packed), where the
+    /* always_packed: every update of the layer packed, the changed
+     * parts only (cluster-render's always_packed), where the
      * renderer's hello (each connection's) takes it and the frame's width
      * and height are multiples of 4; else as pan_blocks decides, with one
      * log line */
@@ -286,6 +290,18 @@ public:
     /* The newest decoded frame as that part (part's size), taken as offer()
      * takes it; dropped unless it is part(). */
     void offer_part(std::vector<uint8_t> *atlas, uint64_t id, const OutputPart &part, int64_t now_ms);
+    /* The frames may come in the GPU's memory: nothing here needs their
+     * pixels. */
+    bool wants_pictures() const;
+    /* Offers the renderer a set of them (null: none); true once the layer
+     * takes its pictures. Called each pass. */
+    bool pictures(const std::shared_ptr<const cr::PictureSet> &set);
+    /* Why the renderer refused one: the process is to end with it. */
+    const std::string &failure() const { return failure_; }
+    /* The newest decoded frame as one of that set, of part (unset: all of
+     * it); in place of offer() and offer_part(). */
+    void offer_picture(const std::shared_ptr<const cr::Picture> &picture, uint64_t id, const OutputPart &part,
+                       int64_t now_ms);
     /* The newest decoded frame, held for the layer to take when it can
      * (swapped, as offer does): a feed made after it starts from it. */
     void hold(std::vector<uint8_t> *atlas, uint64_t id);
@@ -352,6 +368,9 @@ private:
     bool sending() const;
     /* The newest picture to the layer: the held frame, else a repeat. */
     void send_newest();
+    /* The held frame to the layer, either way; false when it did not go. */
+    bool send_held();
+    void drop_held();
     /* Makes the layer visible once the newest frame has gone. */
     void show_when_sent();
     void follow_seen(int64_t now_ms);
@@ -402,6 +421,8 @@ private:
      * is one, unless another feed or the worker has it. */
     std::vector<uint8_t> held_;
     bool held_new_ = false;       /* the newest picture has not gone to the layer */
+    std::string failure_;
+    std::shared_ptr<const cr::Picture> held_pic_;   /* the newest, in the GPU's memory: held_ is none then */
     bool elsewhere_ = false;      /* another feed has it (changed) */
     bool in_worker_ = false;      /* the worker has it, given back with its scaled frame */
     uint64_t id_ = 0;             /* the newest frame's */

@@ -1,0 +1,3 @@
+robertnisipeanu/idrive-apps
+waze-on-cluster@0.21.17
+Asset SHA-256: aa86e4bc252dd6d3df485809a0243bac97b019b73fac535ab5dff7bc2f8bc282

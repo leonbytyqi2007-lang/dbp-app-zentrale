@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Robert Nisipeanu
-/* The producer's picture pace (picture_fps, picture_pace.h) against the fake
- * MSDK (fake_msdk.h), fed over its UDP source and its FIFO, as the phone's
+/* The producer's picture pace (picture_fps, picture_pace.h) over a fake
+ * video driver (fake_va.h), fed over its UDP source and its FIFO, as the phone's
  * stream reaches it.
  *
  * Over UDP (the decode thread): a frame the pace skips while a newer one
@@ -28,6 +28,7 @@
 #include <time.h>
 #include <unistd.h>
 
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -35,7 +36,7 @@
 #include <thread>
 #include <vector>
 
-#include "fake_msdk.h"
+#include "fake_va.h"
 #include "video_producer.h"
 #include "check.h"
 
@@ -47,7 +48,7 @@ int ias_avbbridge_register_H264_cb(void *, void (*)(void *, const void *, void *
 void ias_avbbridge_destroy_receiver(void *) { ++leaves; }
 }
 
-using fake_msdk::access_unit;
+using fake_va::access_unit;
 using woc::VideoConfig;
 using woc::VideoProducer;
 
@@ -65,7 +66,6 @@ static VideoConfig config(unsigned picture_fps)
     VideoConfig c;
     c.drm_device = "/dev/null";
     c.tex_level_bits = 0;
-    c.gpu_copy = false;
     c.picture_fps = picture_fps;
     return c;
 }
@@ -124,6 +124,32 @@ struct Rtp {
     }
     ~Rtp() { close(fd); }
 
+    /* A frame without the marker, its slice in n fragments gap_ms apart but
+     * for late_ms before the last; when that went. A byte each, past the
+     * slice's own the zeros that may follow it. */
+    int64_t send_slowly(uint8_t content, int n, int gap_ms, int late_ms)
+    {
+        std::string slice = access_unit(nullptr, false, content).substr(4);
+        slice.resize(std::max(slice.size(), (size_t)n + 1), '\0');
+        ts += 3000;
+        for (int k = 0; k < n; k++) {
+            sleep_ms(k == n - 1 ? late_ms : k ? gap_ms : 0);
+            std::string pkt(12, '\0');
+            pkt[0] = (char)0x80;
+            pkt[1] = (char)96;
+            pkt[2] = (char)(seq >> 8);
+            pkt[3] = (char)seq;
+            seq++;
+            for (int i = 0; i < 4; i++)
+                pkt[4 + i] = (char)(ts >> (24 - 8 * i));
+            pkt[8] = 1;
+            pkt += (char)((slice[0] & 0xe0) | 28);
+            pkt += (char)((slice[0] & 0x1f) | (k ? 0 : 0x80) | (k == n - 1 ? 0x40 : 0));
+            pkt += slice.substr(1 + (size_t)k, k == n - 1 ? std::string::npos : 1);
+            sendto(fd, pkt.data(), pkt.size(), 0, (const sockaddr *)&to, sizeof to);
+        }
+        return now_ms();
+    }
     void send(const char *sps, bool idr, uint8_t content, bool mark_slice = true)
     {
         const std::string au = access_unit(sps, idr, content);
@@ -327,6 +353,20 @@ static void rtp_idle_flush()
     const Picture p2 = next_picture(p, 500);
     ok("rtp idle flush: unmarked P-slice delivered without next frame", p2.got && p2.content == 41 && p2.at - t1 < 200);
     ok("rtp idle flush: each frame counted once", decoded(p) == 2);
+
+    /* A slice in packets that come one by one, and one with a pause longer
+     * than the idle time before its last. */
+    for (const int late : {2, 60}) {
+        sleep_ms(50);
+        const uint8_t content = (uint8_t)(42 + late);
+        int64_t sent = 0;
+        std::thread sender([&] { sent = rtp.send_slowly(content, 12, 2, late); });
+        const Picture slow = next_picture(p, 1000);
+        sender.join();
+        ok(late > 8 ? "rtp idle flush: a slice whose end is late, whole" : "rtp idle flush: a slice in many packets, whole, once its last is in",
+           slow.got && slow.content == content && slow.at - sent >= VideoProducer::kAuIdleFlushMs - 1 && slow.at - sent < 200);
+    }
+    ok("rtp idle flush: each of those counted once", decoded(p) == 4);
 }
 
 /* Frames whose size differs from tex_width x tex_height (!sized) must neither
@@ -448,8 +488,179 @@ static void two_projections()
     ok("projections: a stream of neither's size goes whole at the texture's size", r.got && r.content == 24 && r.w == 1088 && r.h == 480);
 }
 
-int main()
+/* Frames in the GPU's memory: once the stream has shown a picture, for as long
+ * as they are wanted and not blank. */
+static void in_gpu_memory()
 {
+    fake_va::patterned = true;
+    VideoConfig c = config(0);
+    c.udp_port = free_udp_port();
+    VideoProducer p(c);
+    Rtp rtp(c.udp_port);
+    std::vector<uint8_t> frame;
+    /* As the main loop does: whether the next frame came in the GPU's memory,
+     * its last byte, or -1. */
+    bool wanted = true, taken = true;
+    std::shared_ptr<const cr::Picture> last;
+    auto next = [&](int *content) {
+        *content = -1;
+        for (int i = 0; i < 100; i++) {
+            p.want_pictures(wanted);
+            const auto set = p.pictures();
+            p.use_pictures(taken ? set : nullptr);
+            uint64_t id;
+            bool same;
+            uint32_t w, h;
+            if (p.take(&frame, &id, &same, nullptr, &w, &h)) {
+                last = p.take_picture();
+                *content = same ? -2 : last ? 1000 : frame.back();
+                return last != nullptr;
+            }
+            sleep_ms(2);
+        }
+        return false;
+    };
+    int content = 0;
+    rtp.send("1088x480", true, 1);
+    next(&content);
+    /* Nothing of it for the first two seconds of a picture. */
+    bool early = false, missed = false;
+    const int64_t t0 = now_ms();
+    int n = 2;
+    while (now_ms() - t0 < 1800) {
+        rtp.send(nullptr, false, (uint8_t)(n++ % 90 + 2));
+        early = next(&content) || early;
+        missed = missed || content < 0;
+        sleep_ms(30);
+    }
+    ok("GPU memory: a stream's first two seconds whole", !early && !missed);
+    int in_gpu = 0;
+    for (int i = 0; i < 30; i++) {
+        rtp.send(nullptr, false, (uint8_t)(n++ % 90 + 2));
+        in_gpu = next(&content) ? in_gpu + 1 : 0;
+        missed = missed || content == -1;
+        sleep_ms(30);
+    }
+    ok("GPU memory: then in it, no frame missed", in_gpu >= 15 && !missed);
+    ok("GPU memory: a picture is shown", p.update_live(true, now_ms()).picture == woc::Picture::Shown);
+    /* No more wanted, and the phone sends nothing new: the last one whole. */
+    rtp.send(nullptr, false, 77);
+    next(&content);
+    wanted = false;
+    next(&content);
+    ok("GPU memory: wanted no more: the newest frame comes again whole", content == 77);
+    wanted = true;
+    next(&content);
+    bool again = false;
+    for (const uint8_t k : {78, 78, 79}) {   /* the set is made with the first */
+        rtp.send(nullptr, false, k);
+        again = next(&content);
+    }
+    ok("GPU memory: wanted again", again);
+    /* A renderer that lets go of the set. */
+    taken = false;
+    next(&content);
+    ok("GPU memory: the set not taken any more: whole again", content == 79);
+    taken = true;
+    /* The phone's picture goes blank: seen, and each frame looked at whole. */
+    for (int i = 0; i < 5; i++) {
+        rtp.send(nullptr, false, (uint8_t)(80 + i));
+        next(&content);
+    }
+    const bool on = last != nullptr;
+    int whole = 0;
+    for (int i = 0; i < 30; i++) {
+        rtp.send(nullptr, false, 127);
+        whole = next(&content) ? 0 : whole + 1;
+        sleep_ms(30);
+    }
+    ok("GPU memory: a blank picture ends it", on && whole >= 8);
+    /* Back in it, and the last picture before the phone sends no more is
+     * blank: looked at all the same. */
+    for (int i = 0; i < 80; i++) {
+        rtp.send(nullptr, false, (uint8_t)(i + 2));
+        next(&content);
+        sleep_ms(30);
+    }
+    bool back = last != nullptr, blank = false;
+    for (const int pause : {0, 700}) {   /* right after another, and alone after a pause */
+        last.reset();
+        sleep_ms(pause);
+        rtp.send(nullptr, false, 127);
+        blank = false;
+        for (int i = 0; i < 12 && !blank; i++)
+            blank = !next(&content) && content == 127;
+        ok(pause ? "GPU memory: and after a pause" : "GPU memory: a blank one with none after it is seen", back && blank);
+        for (int i = 0; i < 80 && !pause; i++) {
+            rtp.send(nullptr, false, (uint8_t)(i + 2));
+            next(&content);
+            sleep_ms(30);
+        }
+        back = last != nullptr;
+    }
+    /* Every picture held for a while: the newest frame gets one after. */
+    for (int i = 0; i < 80; i++) {
+        rtp.send(nullptr, false, (uint8_t)(i + 2));
+        next(&content);
+        sleep_ms(30);
+    }
+    std::vector<std::shared_ptr<const cr::Picture>> held;
+    bool ran_out = false;
+    for (int i = 0; i < 10; i++) {
+        rtp.send(nullptr, false, (uint8_t)(60 + i));
+        sleep_ms(20);
+        p.want_pictures(true);
+        p.use_pictures(p.pictures());
+        uint64_t id;
+        bool same;
+        if (p.take(&frame, &id, &same))
+            held.push_back(p.take_picture());
+        else
+            ran_out = true;
+    }
+    last.reset();
+    sleep_ms(100);
+    held.clear();
+    next(&content);
+    uint8_t px = 0;
+    ok("GPU memory: every picture held, then free: the newest frame comes",
+       ran_out && last && p.failure().empty() &&
+           pread(last->set->fds[last->index], &px, 1, last->set->uv_at) == 1 && px == 69);
+    fake_va::patterned = false;
+}
+
+/* A driver that gives no look at its pictures: a failure. */
+static void no_look()
+{
+    fake_va::patterned = fake_va::blind = true;
+    VideoConfig c = config(0);
+    c.udp_port = free_udp_port();
+    VideoProducer p(c);
+    Rtp rtp(c.udp_port);
+    std::vector<uint8_t> frame;
+    rtp.send("1088x480", true, 1);
+    for (int i = 0; i < 90 && p.failure().empty(); i++) {
+        p.want_pictures(true);
+        p.use_pictures(p.pictures());
+        rtp.send(nullptr, false, (uint8_t)(i + 2));
+        sleep_ms(30);
+        uint64_t id;
+        bool same;
+        if (p.take(&frame, &id, &same))
+            p.take_picture();
+    }
+    ok("GPU memory: no look at a picture is a failure", !p.failure().empty());
+    fake_va::patterned = fake_va::blind = false;
+}
+
+int main(int argc, char **argv)
+{
+    /* These wait on real time: apart from the others. */
+    if (argc > 1 && std::string(argv[1]) == "gpu") {
+        in_gpu_memory();
+        no_look();
+        return failures ? 1 : 0;
+    }
     {
         VideoConfig c = config(0);
         c.avb_stream = "media_transport.avb_streaming.15";

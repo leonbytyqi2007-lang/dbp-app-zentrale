@@ -1,4 +1,4 @@
 Robert Nisipeanu / idrive-apps
-https://github.com/robertnisipeanu/idrive-apps/releases/download/cluster-render%400.11.8/cluster-render%400.11.8.tgz
-SHA256 4d95e0bb3ab99484125a48a2a26bc2c3d69b6b5550221427707f3a75bebe5afd
+https://github.com/robertnisipeanu/idrive-apps/releases/download/cluster-render%400.11.17/cluster-render%400.11.17.tgz
+SHA256 07c8cd938c8345a2bc3aca3c5fe6622bb14b9e09b806385f768dbe2dca58533a
 Source and license: dbp-navigation/native/cluster-render

@@ -89,7 +89,7 @@
       "title": "DBP Navigation",
       "description": "CarPlay-Karte im Kombiinstrument; HUD experimentell. Basierend auf Maps on cluster von Robert Nisipeanu.",
       "requires": {
-        "waze-on-cluster": "0.21.8"
+        "waze-on-cluster": "0.21.17"
       },
       "uninstallable": true,
       "mguHmi": [
